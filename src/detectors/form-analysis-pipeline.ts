@@ -2,8 +2,7 @@ import { ActiveThreatContext, HeuristicResult, ThreatAssessment } from '../types
 import { FormSensitiveState, getFormFilledState } from '../heuristics/input-detector';
 import { VaultScanner } from '../heuristics/vault-scanner';
 import { RiskEngine } from '../core/risk-engine';
-import { isWhitelisted } from '../core/whitelist';
-import { UserWhitelistManager } from '../core/user-whitelist';
+import { DomainTrustService } from '../core/domain-trust.service';
 import { IFormDetector, FormDetectorContext } from './contracts/form-detector.interface';
 import { ActionMismatchDetector } from './action-mismatch.detector';
 import { HiddenFieldDetector } from './hidden-field.detector';
@@ -76,7 +75,7 @@ export class FormAnalysisPipeline {
 
     // Зшивання сесій (Tainted Context Window)
     let contextBonus = 0;
-    if (activeContext && !isWhitelisted(currentHost) && !UserWhitelistManager.isDomainAllowedSync(currentHost)) {
+    if (activeContext && !DomainTrustService.isTrusted(currentHost)) {
       contextBonus = 35;
       heuristics.push({
         name: 'tainted_context_window_active',

@@ -5,9 +5,7 @@ import { ActiveThreatContext } from '../types';
 import { SensitiveAssetDetector } from './sensitive-asset-detector';
 import { PersonalVaultManager } from '../core/personal-vault';
 import { VaultScanner } from './vault-scanner';
-import { isAccreditedPaymentGateway } from '../core/payment-gateways';
-import { UserWhitelistManager } from '../core/user-whitelist';
-import { isWhitelisted, isMonitoredPlatform } from '../core/whitelist';
+import { DomainTrustService } from '../core/domain-trust.service';
 import { HeuristicResult } from '../types';
 import { VaultItem } from '../types/vault';
 
@@ -53,23 +51,7 @@ export class GlobalInputInterceptor {
       host = 'file://' + (parts[parts.length - 1] || 'local-file');
     }
     if (!host) return false;
-
-    // 1. Ручне налаштування користувача в попапі
-    if (UserWhitelistManager.isDomainAllowedSync(host)) {
-      return true;
-    }
-
-    // 2. Платформи соціальної інженерії (OLX, Prom тощо) не мають автоматичного імунітету
-    if (isMonitoredPlatform(host)) {
-      return false;
-    }
-
-    // 3. Довірені системні сайти, шлюзи та .gov.ua
-    return (
-      isWhitelisted(host) ||
-      host.endsWith('.gov.ua') ||
-      isAccreditedPaymentGateway(host)
-    );
+    return DomainTrustService.isExemptFromFormScanning(host);
   }
 
   /**
@@ -174,7 +156,7 @@ export class GlobalInputInterceptor {
     } catch {}
 
     // Якщо домен форми акредитований або в білому списку — пропускаємо
-    if (isAccreditedPaymentGateway(targetHost) || UserWhitelistManager.isDomainAllowedSync(targetHost) || isWhitelisted(targetHost)) {
+    if (DomainTrustService.isExemptFromFormScanning(targetHost)) {
       return { shouldBlock: false };
     }
 

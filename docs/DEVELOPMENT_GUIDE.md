@@ -29,6 +29,7 @@ sova/
 │   │   ├── adapters/                 # Storage adapters (chrome.storage.session/local)
 │   │   ├── context-manager.ts        # Tainted Context Window and cross-tab lineage
 │   │   ├── crypto-service.ts         # PBKDF2, AES-GCM 256, and HMAC-SHA256 (WebCrypto)
+│   │   ├── domain-trust.service.ts   # Centralized domain trust, eTLD+1 same-site, and form/network exemption rules
 │   │   ├── payment-gateways.ts       # Registry of accredited payment gateways
 │   │   ├── personal-vault.ts         # Zero-knowledge DLP vault and blind signature engine
 │   │   ├── risk-engine.ts            # Mathematical risk scoring: f(R_tech, C_env, A_user)
@@ -96,6 +97,7 @@ Contains DOM-independent managers, storage abstractions, and cryptographic primi
 - `personal-vault.ts`: Zero-Knowledge DLP vault. In locked state, it retains zero plaintext in RAM, maintaining background protection using salted blind HMAC signatures. Employs Unicode word-boundary matching (`matchKeywordBoundary`) for short descriptors (`inn`, `dob`, `ssn`) to prevent false positives on substrings in ordinary words (`dinner`, `adobe`, `session`).
 - `risk-engine.ts`: Mathematical calculation of the integral threat score:
   $$\text{RiskScore} = f(R_{\text{tech}}, C_{\text{env}}, A_{\text{user}}) \in [0, 100]$$
+- `domain-trust.service.ts`: Centralizes domain trust policies, registrable domain resolution (eTLD+1), same-site verification, government portal immunity (`.gov.ua`), accredited payment gateway verification, and user whitelist precedence. Enforces that monitored platforms (`olx.ua`, `prom.ua`) never receive automatic form immunity while preserving safe cross-subdomain API/CDN traffic and form auditing across all modules.
 - `payment-gateways.ts` and `whitelist.ts`: Strict registries of accredited PCI DSS payment acquirers and trusted infrastructure domains.
 - `user-whitelist.ts`: Dynamic user whitelist stored in `chrome.storage.local`.
 - `secure-key-store.ts`: Dual-mode encryption (device-encrypted or master-password-encrypted) for external LLM API tokens.
@@ -117,7 +119,7 @@ DOM-aware and text-based heuristic analyzers operating synchronously in the cont
 - `sensitive-asset-detector.ts` & `bip39-wordlist.ts`: Regex-based outbound DLP and sensitive asset detection (Luhn cards, CVVs, OTPs, GPS coordinates, sabotage recruitment). Evaluates mnemonic seed phrases against the standardized 2048-word BIP-39 dictionary (`isBip39SeedPhrase`), preventing false alarms on regular English sentences.
 - `hidden-field-inspector.ts`: `HiddenFieldInspector` & `ProactiveFormScanner`. Detects and disarms cloaked autofill traps (`disarmForm`, `restoreForm`). Features active form verification (`isFormActive`) to avoid false positives on closed modals/tabs, form-boundary cloaking scoping, and strict descriptor token filtering (separating `cid`, `pin`, `pan`, and non-payment expiry dates like `ad_exp_date` from payment credentials).
 - `proactive-field-protector.ts`: Sanctuary Sealed Apertures. Proactively seals sensitive inputs (`readOnly = true`) on unaccredited sites before user input occurs.
-- `chat-channel.ts` and `chat-session-state.ts`: Passive `MutationObserver` inspecting web chats, buffering fragmented messages, and tracking conversation immunity.
+- `chat-channel.ts` and `chat-session-state.ts`: Passive `MutationObserver` inspecting web chats, buffering fragmented messages, and tracking conversation immunity. Features strict chat context filtering (`isChatContext`), ensuring generic DOM elements (`li`, `[role="row"]`, `.text-left`) on non-chat platforms (e.g. Wikipedia articles, tables) are never misclassified as inbound chat lures. Implements microtask-level mutation batching (`scheduleBatchedScan`) to eliminate CPU/DOM thrashing during rapid DOM updates.
 - `input-interceptor.ts`: Global capture-phase event listener (`keydown`, `input`, `paste`) enforcing Soft Lock and Hard Lock modes.
 - `session-outbound-memory.ts`: Tracks cumulative credential leakage across multi-step wizard forms.
 

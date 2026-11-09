@@ -8,6 +8,7 @@ import { GlobalInputInterceptor } from './input-interceptor';
 import { DebuggerOverlay } from '../ui/debugger-overlay';
 import { decideAIRoute } from './ai-routing-policy';
 import { getLocalFallbackAction } from './threat-mitigation-policy';
+import { DomainTrustService } from '../core/domain-trust.service';
 
 export type MessageDirection = 'inbound' | 'outbound' | 'unknown';
 
@@ -40,15 +41,147 @@ export class ChatChannelMonitor {
   private static onLureDetectedCallback: ((event: InboundLureEvent) => void) | null = null;
   private static sourceHost: string = '';
   public static debugMode = false;
+  private static pendingScanContainers: Set<HTMLElement> = new Set();
+  private static isMicrotaskScheduled = false;
 
   private static readonly controlsSelector =
     'button, input, textarea, select, [role="button"], [role="textbox"], [contenteditable="true"]';
 
+  private static readonly chatContainerSelector = [
+    '.chat',
+    '.chat-box',
+    '.chat-thread',
+    '.chat-history',
+    '.chat-container',
+    '.messages',
+    '.messages-list',
+    '.conversation',
+    '.im-messages',
+    '[role="log"]',
+    '[data-testid*="chat"]',
+    '[data-testid*="message-list"]',
+    '[data-testid*="conversation"]',
+    '[aria-label*="чат" i]',
+    '[aria-label*="chat" i]',
+    '[aria-label*="messages" i]',
+    '[aria-label*="листування" i]',
+  ].join(', ');
+
+  private static readonly explicitMessageSelector = [
+    '[data-testid="received-message"]',
+    '[data-testid="sent-message"]',
+    '[data-testid*="chat-message"]',
+    '[data-nx-name="ReceivedChatMessage"]',
+    '[data-nx-name="SentChatMessage"]',
+    '[data-cy="received-message"]',
+    '[data-cy="sent-message"]',
+    '.msg.received',
+    '.msg.sent',
+    '.msg-in',
+    '.msg-out',
+    '.chat-msg',
+    '.bubble',
+    '.chat-start',
+    '.chat-end',
+    '.messages > div',
+    '.chat-thread > div',
+    '.chat-history > div',
+    '[class*="chat-message"]',
+    '[class*="message-item"]',
+    '[class*="message-row"]',
+  ].join(', ');
+
+  private static readonly candidateSelector = [
+    '[data-testid="received-message"]',
+    '[data-testid="sent-message"]',
+    '[data-testid*="message"]',
+    '[data-nx-name="ReceivedChatMessage"]',
+    '[data-nx-name="SentChatMessage"]',
+    '[data-cy="received-message"]',
+    '[data-cy="sent-message"]',
+    '.msg.received',
+    '.msg.sent',
+    '.msg-in',
+    '.msg-out',
+    '.chat-msg',
+    '.message',
+    '[role="row"]',
+    '.bubble',
+    '.has-text-left',
+    '.has-text-right',
+    '.text-left',
+    '.text-right',
+    '.chat-start',
+    '.chat-end',
+    '.messages > div',
+    '.chat-thread > div',
+    '.chat-history > div',
+    '[class*="chat-message"]',
+    '[class*="message-item"]',
+    '[class*="message-row"]',
+    'li',
+  ].join(', ');
+
+  /**
+   * Перевіряє, чи має елемент або його оточення контекст реального чату.
+   * Запобігає помилковому скануванню звичайних списків (li), рядків таблиць ([role="row"])
+   * та лівовирівняних блоків (.text-left) на не-чатівських сторінках (Wikipedia, блоги тощо).
+   */
+  private static isChatContext(element: HTMLElement): boolean {
+    if (element.closest(this.chatContainerSelector)) {
+      return true;
+    }
+
+    if (this.sourceHost && DomainTrustService.isMonitoredPlatform(this.sourceHost)) {
+      return true;
+    }
+
+    if (
+      element.querySelector(this.explicitMessageSelector) ||
+      element.querySelector('.tag, .bubble, [data-direction], [data-author]') ||
+      element.hasAttribute('data-direction') ||
+      element.hasAttribute('data-author')
+    ) {
+      return true;
+    }
+
+    const parent = element.parentElement;
+    if (parent) {
+      if (parent.querySelector(this.explicitMessageSelector)) {
+        return true;
+      }
+      if (
+        (element.matches('.has-text-left, .text-left') && parent.querySelector('.has-text-right, .text-right')) ||
+        (element.matches('.has-text-right, .text-right') && parent.querySelector('.has-text-left, .text-left'))
+      ) {
+        return true;
+      }
+    }
+
+    return false;
+  }
+
   /** Alignment classes also occur on composers and send buttons, not just messages. */
   private static isMessageCandidate(element: HTMLElement): boolean {
-    return !element.closest(this.controlsSelector) &&
-      !element.querySelector('input, textarea, select, [role="textbox"], [contenteditable="true"]') &&
-      !element.closest('#threatshield-neuro-monitor');
+    if (
+      element.closest(this.controlsSelector) ||
+      element.querySelector('input, textarea, select, [role="textbox"], [contenteditable="true"]') ||
+      element.closest('#threatshield-neuro-monitor') ||
+      element.closest('#threat-shield-root')
+    ) {
+      return false;
+    }
+
+    const structuralParent = element.closest('nav, header, footer, aside, script, style, noscript');
+    if (structuralParent && !structuralParent.closest(this.chatContainerSelector)) {
+      return false;
+    }
+
+    if (element.matches(this.explicitMessageSelector)) {
+      return true;
+    }
+
+    return this.isChatContext(element);
   }
 
   private static extractMessageText(element: HTMLElement): string {
@@ -168,15 +301,15 @@ export class ChatChannelMonitor {
       if (
         style.alignSelf === 'flex-start' ||
         style.marginRight === 'auto' ||
-        style.textAlign === 'left' ||
-        style.float === 'left'
+        style.float === 'left' ||
+        (style.textAlign === 'left' && (element.closest(this.chatContainerSelector) || (this.sourceHost && DomainTrustService.isMonitoredPlatform(this.sourceHost))))
       ) {
         return 'inbound';
       }
     } catch {}
 
-    // Базовий fallback: якщо це елемент списку повідомлень, за замовчуванням перевіряємо як вхідне
-    if (element.closest('.chat-box, .messages-list, .chat-thread, [role="log"]')) {
+    // Базовий fallback: якщо це елемент списку повідомлень або чат-контейнера, перевіряємо як вхідне
+    if (element.closest(this.chatContainerSelector) || (this.sourceHost && DomainTrustService.isMonitoredPlatform(this.sourceHost))) {
       return 'inbound';
     }
 
@@ -198,59 +331,66 @@ export class ChatChannelMonitor {
     }
 
     // Початкове сканування вже наявних повідомлень у DOM
-    this.scanContainer(document.body);
+    if (typeof document !== 'undefined' && document.body) {
+      this.scanContainer(document.body);
+    }
 
-    // Спостереження за появою нових повідомлень від співрозмовника в реальному часі
+    // Спостереження за появою нових повідомлень від співрозмовника в реальному часі (з мікротаск-батчингом)
     this.observer = new MutationObserver((mutations) => {
       for (const mutation of mutations) {
         if (mutation.type === 'childList' && mutation.addedNodes.length > 0) {
           mutation.addedNodes.forEach((node) => {
             if (node.nodeType === Node.ELEMENT_NODE) {
-              this.scanContainer(node as HTMLElement);
+              this.scheduleBatchedScan(node as HTMLElement);
             }
           });
         }
       }
     });
 
-    this.observer.observe(document.body, {
-      childList: true,
-      subtree: true,
-    });
+    if (typeof document !== 'undefined' && document.body) {
+      this.observer.observe(document.body, {
+        childList: true,
+        subtree: true,
+      });
+    }
+  }
+
+  private static scheduleBatchedScan(container: HTMLElement): void {
+    this.pendingScanContainers.add(container);
+    if (!this.isMicrotaskScheduled) {
+      this.isMicrotaskScheduled = true;
+      queueMicrotask(() => {
+        this.isMicrotaskScheduled = false;
+        this.flushPendingScans();
+      });
+    }
+  }
+
+  public static flushPendingScans(): void {
+    if (this.pendingScanContainers.size === 0) return;
+    const containers = Array.from(this.pendingScanContainers);
+    this.pendingScanContainers.clear();
+
+    if (typeof document !== 'undefined' && document.body) {
+      if (containers.some((c) => c === document.body || c === document.documentElement)) {
+        this.scanContainer(document.body);
+        return;
+      }
+    }
+
+    for (const container of containers) {
+      if (container.isConnected !== false) {
+        this.scanContainer(container);
+      }
+    }
   }
 
   /**
    * Сканування контейнера з розмежуванням вхідних/вихідних елементів
    */
   public static scanContainer(container: HTMLElement): void {
-    const selector = [
-      '[data-testid="received-message"]',
-      '[data-testid="sent-message"]',
-      '[data-nx-name="ReceivedChatMessage"]',
-      '[data-nx-name="SentChatMessage"]',
-      '[data-cy="received-message"]',
-      '[data-cy="sent-message"]',
-      '.msg.received',
-      '.msg.sent',
-      '.msg-in',
-      '.msg-out',
-      '.chat-msg',
-      '.message',
-      '[role="row"]',
-      '.bubble',
-      '.has-text-left',
-      '.has-text-right',
-      '.text-left',
-      '.text-right',
-      '.chat-start',
-      '.chat-end',
-      '.messages > div',
-      '.chat-thread > div',
-      '[class*="chat-message"]',
-      '[class*="message-item"]',
-      '[class*="message-row"]',
-      'li',
-    ].join(', ');
+    const selector = this.candidateSelector;
 
     // Шукаємо потенційні повідомлення
     const rawCandidates = (container.matches(selector)
@@ -449,36 +589,7 @@ export class ChatChannelMonitor {
   public static extractDialogueFromDOM(): string[] {
     if (typeof document === 'undefined') return [];
 
-    const selector = [
-      '[data-testid="received-message"]',
-      '[data-testid="sent-message"]',
-      '[data-testid*="message"]',
-      '[data-nx-name="ReceivedChatMessage"]',
-      '[data-nx-name="SentChatMessage"]',
-      '[data-cy="received-message"]',
-      '[data-cy="sent-message"]',
-      '.msg.received',
-      '.msg.sent',
-      '.msg-in',
-      '.msg-out',
-      '.chat-msg',
-      '.bubble',
-      '.has-text-left',
-      '.has-text-right',
-      '.text-left',
-      '.text-right',
-      '.chat-start',
-      '.chat-end',
-      '.messages > div',
-      '.chat-thread > div',
-      '.chat-history > div',
-      '[class*="chat-message"]',
-      '[class*="message-item"]',
-      '[class*="message-row"]',
-      '.message',
-    ].join(', ');
-
-    const rawElements = Array.from(document.querySelectorAll<HTMLElement>(selector))
+    const rawElements = Array.from(document.querySelectorAll<HTMLElement>(this.candidateSelector))
       .filter((element) => this.isMessageCandidate(element));
     if (rawElements.length === 0) return [];
 
@@ -552,11 +663,15 @@ export class ChatChannelMonitor {
       this.observer.disconnect();
       this.observer = null;
     }
+    this.pendingScanContainers.clear();
+    this.isMicrotaskScheduled = false;
     this.processedElements = new WeakSet();
     this.recentLuresCache.clear();
   }
 
   public static reset(): void {
+    this.pendingScanContainers.clear();
+    this.isMicrotaskScheduled = false;
     this.processedElements = new WeakSet();
     this.recentLuresCache.clear();
     ChatSessionState.reset();

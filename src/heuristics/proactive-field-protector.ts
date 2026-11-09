@@ -2,9 +2,7 @@ import { ApprovalRegistry } from '../core/approval-registry';
 import { PersonalVaultManager } from '../core/personal-vault';
 import { VaultScanner } from './vault-scanner';
 import { ShadowHost } from '../ui/shadow-host';
-import { isWhitelisted, isMonitoredPlatform } from '../core/whitelist';
-import { isAccreditedPaymentGateway } from '../core/payment-gateways';
-import { UserWhitelistManager } from '../core/user-whitelist';
+import { DomainTrustService } from '../core/domain-trust.service';
 import { HiddenFieldInspector } from './hidden-field-inspector';
 import { FieldLivePill } from '../ui/field-live-pill';
 
@@ -53,23 +51,7 @@ export class ProactiveFieldProtector {
     if (!host) return false;
 
     const lower = host.toLowerCase().trim();
-
-    // 1. Ручне налаштування користувача в попапі має найвищий пріоритет
-    if (UserWhitelistManager.isDomainAllowedSync(lower)) {
-      return true;
-    }
-
-    // 2. Платформи соціальної інженерії (OLX, Prom, Facebook тощо) НІКОЛИ не мають автоматичного імунітету
-    if (isMonitoredPlatform(lower)) {
-      return false;
-    }
-
-    // 3. Державні портали (.gov.ua), акредитовані платіжні шлюзи та довірені системні домени
-    return (
-      isWhitelisted(lower) ||
-      lower.endsWith('.gov.ua') ||
-      isAccreditedPaymentGateway(lower)
-    );
+    return DomainTrustService.isExemptFromFormScanning(lower);
   }
 
   /**
@@ -162,7 +144,7 @@ export class ProactiveFieldProtector {
     }
 
     // 2. Якщо домен не є акредитованим платіжним шлюзом — перевіряємо запити реквізитів банківських карток
-    if (!isAccreditedPaymentGateway(this.currentHost)) {
+    if (!DomainTrustService.isPaymentGateway(this.currentHost)) {
       // CVV / CVC
       if (/(?:^|[^a-z0-9])(?:cvv|cvc|csc|cvv2|cvc2|cid)(?:$|[^a-z0-9])|код\s*безпеки|код\s*картки/i.test(descriptor)) {
         return {

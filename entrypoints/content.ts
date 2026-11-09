@@ -2,6 +2,7 @@ import { NetworkExfiltrationInterceptor } from '../src/interceptors/network-exfi
 import { isWhitelisted, isMonitoredPlatform } from '../src/core/whitelist';
 import { isAccreditedPaymentGateway } from '../src/core/payment-gateways';
 import { UserWhitelistManager } from '../src/core/user-whitelist';
+import { DomainTrustService } from '../src/core/domain-trust.service';
 import { PersonalVaultManager } from '../src/core/personal-vault';
 import { SecurityFriction } from '../src/ui/friction';
 import { DebuggerOverlay } from '../src/ui/debugger-overlay';
@@ -107,7 +108,7 @@ export default defineContentScript({
     console.log('[SOVA:Content] Ініціалізація на сайті:', currentHost || 'local file');
 
     const shouldDisplayContextBanner = (ctx: ActiveThreatContext): boolean => {
-      if (UserWhitelistManager.isDomainAllowedSync(currentHost) || isWhitelisted(currentHost)) {
+      if (DomainTrustService.isTrusted(currentHost)) {
         return false;
       }
       return true;
@@ -537,15 +538,7 @@ export default defineContentScript({
             );
           }
         },
-        isDomainAllowed: (domain) => {
-          if (!domain) return false;
-          if (UserWhitelistManager.isDomainAllowedSync(domain)) return true;
-          if (isMonitoredPlatform(domain)) return false;
-          return (
-            isAccreditedPaymentGateway(domain) ||
-            isWhitelisted(domain)
-          );
-        },
+        isDomainAllowed: (domain) => DomainTrustService.isExemptFromFormScanning(domain),
       },
       currentHost
     );

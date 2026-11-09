@@ -2,9 +2,7 @@ import { ApprovalRegistry } from '../core/approval-registry';
 import { FormAnalysisPipeline, FormAnalysisResult } from '../detectors/form-analysis-pipeline';
 import { ActiveThreatContext, ThreatAssessment } from '../types';
 import { FormSensitiveState } from '../heuristics/input-detector';
-import { isAccreditedPaymentGateway } from '../core/payment-gateways';
-import { isWhitelisted, isMonitoredPlatform } from '../core/whitelist';
-import { UserWhitelistManager } from '../core/user-whitelist';
+import { DomainTrustService } from '../core/domain-trust.service';
 import { SecurityFriction } from '../ui/friction';
 import { DebuggerOverlay } from '../ui/debugger-overlay';
 
@@ -41,18 +39,11 @@ export class FormSubmitInterceptor {
       }
     } catch {}
 
-    if (isAccreditedPaymentGateway(targetHost)) return true;
-    if (UserWhitelistManager.isDomainAllowedSync(targetHost) || UserWhitelistManager.isDomainAllowedSync(currentHost)) return true;
-
-    // Платформи соціальної інженерії (OLX, Prom тощо) не мають автоматичного імунітету
-    if (isMonitoredPlatform(currentHost) || isMonitoredPlatform(targetHost)) {
-      return false;
+    if (DomainTrustService.isExemptFromFormScanning(targetHost) || (currentHost && DomainTrustService.isExemptFromFormScanning(currentHost))) {
+      return true;
     }
 
-    return (
-      isWhitelisted(targetHost) ||
-      isWhitelisted(currentHost)
-    );
+    return false;
   }
 
   public static shouldBlock(
@@ -64,12 +55,9 @@ export class FormSubmitInterceptor {
     // 1. Повністю порожня форма не містить жодних даних для витоку — блокування скасовується
     if (formState.isEntirelyEmpty) return false;
 
-    if (UserWhitelistManager.isDomainAllowedSync(targetHost)) return false;
-    if (currentHost && UserWhitelistManager.isDomainAllowedSync(currentHost)) return false;
-    if (isAccreditedPaymentGateway(targetHost)) return false;
-
-    if (!isMonitoredPlatform(targetHost) && isWhitelisted(targetHost)) return false;
-    if (currentHost && !isMonitoredPlatform(currentHost) && isWhitelisted(currentHost)) return false;
+    if (DomainTrustService.isExemptFromFormScanning(targetHost) || (currentHost && DomainTrustService.isExemptFromFormScanning(currentHost))) {
+      return false;
+    }
 
     // Блокуємо якщо CRITICAL або HIGH при заповнених чутливих даних
     return assessment.level === 'CRITICAL' || (assessment.level === 'HIGH' && formState.hasFilledAnySensitive);
