@@ -81,9 +81,11 @@
 
 [`FormAnalysisPipeline`](../src/detectors/form-analysis-pipeline.ts) збирає результати окремих детекторів, зокрема перевірки дії форми, карткових даних, CVV, терміну дії та прихованих полів. Контентний скрипт і перехоплювачі подій можуть додатково перевірити дію перед надсиланням. Реакція залежить від конкретного сигналу, домену, білого списку та наявності фактичного чутливого значення — не кожна форма й не кожне поле блокуються.
 
+Детекція пасток автозаповнення ([`HiddenFieldInspector`](../src/heuristics/hidden-field-inspector.ts)) перевіряє активність форми (`isFormActive`), щоб виключити хибні спрацьовування на закритих модальних вікнах (`display: none`, `.modal:not(.show)`, `<dialog:not([open])>`) чи неактивних вкладках. Оскільки браузери ніколи не автозаповнюють нативні `<input type="hidden">` та вимкнені поля (`disabled`), вони ігноруються за відсутності явного платіжного `autocomplete`. Також діє сувора фільтрація дескрипторів, що відсікає аналітичні ID (`cid`), геолокаційні маркери (`pin`), не-банківські картки (`sim_card`, `gift_card`) та маркетингові терміни (`ad_exp_date`, `coupon_expiry`).
+
 Для Personal Vault користувач спершу має сам додати секрети до сховища. Система може шукати їхні збіги під час введення чи перед відправленням. Це не означає, що розширення вже знає всі паролі користувача або може надійно зупинити будь-який спосіб витоку.
 
-Ключові компоненти: [`form-analysis-pipeline.ts`](../src/detectors/form-analysis-pipeline.ts), [`input-interceptor.ts`](../src/heuristics/input-interceptor.ts), [`form-submit.interceptor.ts`](../src/interceptors/form-submit.interceptor.ts) та [`personal-vault.ts`](../src/core/personal-vault.ts).
+Ключові компоненти: [`form-analysis-pipeline.ts`](../src/detectors/form-analysis-pipeline.ts), [`hidden-field-inspector.ts`](../src/heuristics/hidden-field-inspector.ts), [`input-interceptor.ts`](../src/heuristics/input-interceptor.ts), [`form-submit.interceptor.ts`](../src/interceptors/form-submit.interceptor.ts) та [`personal-vault.ts`](../src/core/personal-vault.ts).
 
 ## Перехід між вкладками
 

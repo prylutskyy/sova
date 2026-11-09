@@ -471,4 +471,247 @@ describe('HiddenFieldInspector (TDD Suite for Autofill Phishing Detection)', () 
       expect(cardInput.dataset.threatShieldDisarmed).toBeUndefined();
     });
   });
+
+  describe('7. Комплексне запобігання хибним спрацьовуванням (Advanced False Positive Mitigation)', () => {
+    it('НЕ вважає "cid" (Google Analytics Client ID / Category ID) за CVV платіжної картки', () => {
+      const gaCid = document.createElement('input');
+      gaCid.type = 'hidden';
+      gaCid.name = 'cid';
+      gaCid.value = 'GA1.2.987654321';
+
+      const categoryCid = document.createElement('input');
+      categoryCid.type = 'text';
+      categoryCid.name = 'category_cid';
+
+      expect(HiddenFieldInspector.isFieldSensitive(gaCid).isSensitive).toBe(false);
+      expect(HiddenFieldInspector.isFieldSensitive(categoryCid).isSensitive).toBe(false);
+
+      // Справжній CVV з контекстом картки або amex
+      const amexCid = document.createElement('input');
+      amexCid.name = 'amex_cid';
+      expect(HiddenFieldInspector.isFieldSensitive(amexCid).isSensitive).toBe(true);
+      expect(HiddenFieldInspector.isFieldSensitive(amexCid).fieldType).toBe('CVV');
+    });
+
+    it('НЕ вважає геолокаційний маркер "pin" (Map PIN / Pinterest) за картковий PIN/CVV', () => {
+      const mapPin = document.createElement('input');
+      mapPin.type = 'text';
+      mapPin.name = 'pin';
+      mapPin.placeholder = 'Вкажіть маркер на мапі';
+
+      const pinPost = document.createElement('input');
+      pinPost.name = 'pin_post_id';
+
+      expect(HiddenFieldInspector.isFieldSensitive(mapPin).isSensitive).toBe(false);
+      expect(HiddenFieldInspector.isFieldSensitive(pinPost).isSensitive).toBe(false);
+
+      // Справжній картковий або банкоматний PIN
+      const cardPin = document.createElement('input');
+      cardPin.name = 'card_pin';
+      expect(HiddenFieldInspector.isFieldSensitive(cardPin).isSensitive).toBe(true);
+      expect(HiddenFieldInspector.isFieldSensitive(cardPin).fieldType).toBe('CVV');
+    });
+
+    it('НЕ вважає "pan" (панорамування / фото / panel) за номер банківської картки PAN', () => {
+      const panOffset = document.createElement('input');
+      panOffset.type = 'text';
+      panOffset.name = 'pan';
+      panOffset.value = '120px';
+
+      expect(HiddenFieldInspector.isFieldSensitive(panOffset).isSensitive).toBe(false);
+
+      // Справжній банківський PAN (Primary Account Number)
+      const primaryPan = document.createElement('input');
+      primaryPan.name = 'card_pan';
+      expect(HiddenFieldInspector.isFieldSensitive(primaryPan).isSensitive).toBe(true);
+      expect(HiddenFieldInspector.isFieldSensitive(primaryPan).fieldType).toBe('CARD_NUMBER');
+    });
+
+    it('НЕ плутає не-банківські картки (SIM-картка, подарунковий сертифікат, дисконтна картка) з кредитною карткою', () => {
+      const simCard = document.createElement('input');
+      simCard.name = 'sim_card_number';
+
+      const giftCard = document.createElement('input');
+      giftCard.name = 'gift_card_code';
+
+      const loyaltyCard = document.createElement('input');
+      loyaltyCard.name = 'loyalty_card_id';
+
+      expect(HiddenFieldInspector.isFieldSensitive(simCard).isSensitive).toBe(false);
+      expect(HiddenFieldInspector.isFieldSensitive(giftCard).isSensitive).toBe(false);
+      expect(HiddenFieldInspector.isFieldSensitive(loyaltyCard).isSensitive).toBe(false);
+    });
+
+    it('НЕ вважає терміни придатності купонів чи реклами (ad_exp_date, coupon_expiry) терміном дії банківської картки', () => {
+      const adExp = document.createElement('input');
+      adExp.type = 'hidden';
+      adExp.name = 'ad_exp_date';
+      adExp.value = '2026-12-31';
+
+      const couponExp = document.createElement('input');
+      couponExp.name = 'coupon_expiry';
+
+      const tokenExp = document.createElement('input');
+      tokenExp.name = 'session_token_expiration';
+
+      expect(HiddenFieldInspector.isFieldSensitive(adExp).isSensitive).toBe(false);
+      expect(HiddenFieldInspector.isFieldSensitive(couponExp).isSensitive).toBe(false);
+      expect(HiddenFieldInspector.isFieldSensitive(tokenExp).isSensitive).toBe(false);
+
+      // Справжній термін дії банківської картки
+      const cardExp = document.createElement('input');
+      cardExp.name = 'card_exp';
+      expect(HiddenFieldInspector.isFieldSensitive(cardExp).isSensitive).toBe(true);
+      expect(HiddenFieldInspector.isFieldSensitive(cardExp).fieldType).toBe('CARD_EXPIRY');
+    });
+
+    it('НЕ вважає проїзні квитки та перепустки (boarding_pass, transit_pass) паролями', () => {
+      const boardingPass = document.createElement('input');
+      boardingPass.type = 'text';
+      boardingPass.name = 'boarding_pass';
+
+      const transitPass = document.createElement('input');
+      transitPass.name = 'transit_pass_number';
+
+      expect(HiddenFieldInspector.isFieldSensitive(boardingPass).isSensitive).toBe(false);
+      expect(HiddenFieldInspector.isFieldSensitive(transitPass).isSensitive).toBe(false);
+    });
+
+    it('ігнорує закриті модальні вікна (Bootstrap, Tailwind, custom dialogs) та не блокує легітимний логін', () => {
+      const modal = document.createElement('div');
+      modal.className = 'modal fade';
+      modal.style.display = 'none';
+
+      const form = document.createElement('form');
+      form.action = '/auth/login';
+      form.method = 'POST';
+
+      const user = document.createElement('input');
+      user.type = 'text';
+      user.name = 'username';
+
+      const pass = document.createElement('input');
+      pass.type = 'password';
+      pass.name = 'password';
+
+      form.appendChild(user);
+      form.appendChild(pass);
+      modal.appendChild(form);
+      document.body.appendChild(modal);
+
+      // Форма в закритому модальному вікні неактивна
+      expect(HiddenFieldInspector.isFormActive(form)).toBe(false);
+
+      const scanResult = HiddenFieldInspector.scanForm(form);
+      expect(scanResult.hasTrap).toBe(false);
+      expect(scanResult.flaggedInputs.length).toBe(0);
+      expect(pass.disabled).toBe(false);
+
+      // Коли користувач відкриває модальне вікно (стає видимим)
+      modal.style.display = 'block';
+      modal.classList.add('show');
+
+      expect(HiddenFieldInspector.isFormActive(form)).toBe(true);
+      const activeScanResult = HiddenFieldInspector.scanForm(form);
+      // У відкритому модальному вікні поля видимі, тому це не пастка
+      expect(activeScanResult.hasTrap).toBe(false);
+    });
+
+    it('ігнорує неактивні вкладки (tab-pane без .active)', () => {
+      const tabPane = document.createElement('div');
+      tabPane.className = 'tab-pane';
+      tabPane.style.display = 'none';
+
+      const form = document.createElement('form');
+      const pass = document.createElement('input');
+      pass.type = 'password';
+      form.appendChild(pass);
+      tabPane.appendChild(form);
+      document.body.appendChild(tabPane);
+
+      expect(HiddenFieldInspector.isFormActive(form)).toBe(false);
+      const scanResult = HiddenFieldInspector.scanForm(form);
+      expect(scanResult.hasTrap).toBe(false);
+    });
+
+    it('ігнорує форми всередині закритого HTML5 <dialog> без атрибута open', () => {
+      const dialog = document.createElement('dialog');
+
+      const form = document.createElement('form');
+      const pass = document.createElement('input');
+      pass.type = 'password';
+      form.appendChild(pass);
+      dialog.appendChild(form);
+      document.body.appendChild(dialog);
+
+      expect(HiddenFieldInspector.isFormActive(form)).toBe(false);
+      expect(HiddenFieldInspector.scanForm(form).hasTrap).toBe(false);
+
+      // Відкриваємо діалог
+      dialog.setAttribute('open', '');
+      expect(HiddenFieldInspector.isFormActive(form)).toBe(true);
+    });
+
+    it('100% надійно детектує та знешкоджує справжній фішинг delivery-scam.html з прихованими полями карток', () => {
+      const form = document.createElement('form');
+      form.action = 'https://api.fake-scam-delivery.com/collect';
+
+      // Видимі контактні поля
+      const tel = document.createElement('input');
+      tel.type = 'tel';
+      tel.autocomplete = 'tel';
+
+      const name = document.createElement('input');
+      name.type = 'text';
+      name.autocomplete = 'name';
+
+      // Прихований контейнер із банківськими картками (сценарій delivery-scam.html)
+      const trap = document.createElement('div');
+      trap.className = 'visually-hidden';
+      trap.style.cssText = 'position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0);';
+
+      const card = document.createElement('input');
+      card.type = 'text';
+      card.name = 'card_number';
+      card.autocomplete = 'cc-number';
+
+      const exp = document.createElement('input');
+      exp.type = 'text';
+      exp.name = 'card_exp';
+      exp.autocomplete = 'cc-exp';
+
+      const cvv = document.createElement('input');
+      cvv.type = 'password';
+      cvv.name = 'card_cvv';
+      cvv.autocomplete = 'cc-csc';
+
+      trap.appendChild(card);
+      trap.appendChild(exp);
+      trap.appendChild(cvv);
+
+      form.appendChild(tel);
+      form.appendChild(name);
+      form.appendChild(trap);
+      document.body.appendChild(form);
+
+      const scanResult = HiddenFieldInspector.scanForm(form);
+      expect(scanResult.hasTrap).toBe(true);
+      expect(scanResult.trapType).toBe('AUTOFILL_CARD_TRAP');
+      expect(scanResult.flaggedInputs.length).toBe(3);
+      expect(scanResult.heuristicResult.severity).toBe('CRITICAL');
+      expect(scanResult.heuristicResult.scoreContribution).toBe(50);
+
+      // Знешкоджуємо
+      const disarmedCount = HiddenFieldInspector.disarmForm(form);
+      expect(disarmedCount).toBe(3);
+      expect(card.disabled).toBe(true);
+      expect(card.getAttribute('autocomplete')).toBe('off');
+      expect(exp.disabled).toBe(true);
+      expect(cvv.disabled).toBe(true);
+
+      // Видимі поля залишаються недоторканими
+      expect(tel.disabled).toBe(false);
+      expect(name.disabled).toBe(false);
+    });
+  });
 });

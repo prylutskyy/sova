@@ -104,7 +104,7 @@ Contains DOM-independent managers, storage abstractions, and cryptographic primi
 Implements the Chain of Responsibility pattern for inspecting HTML forms:
 - `form-analysis-pipeline.ts`: Coordinates registered `IFormDetector` implementations, evaluates filled sensitive inputs, integrates active threat context bonuses (+35 points), and invokes `RiskEngine`.
 - `action-mismatch.detector.ts`: Detects forms directing sensitive payment or credential data to untrusted third-party hosts.
-- `hidden-field.detector.ts`: Discovers Autofill Phishing Traps hidden via CSS (`display: none`, `visibility: hidden`, `opacity: 0`, off-screen negative offsets, zero dimensions).
+- `hidden-field.detector.ts`: Discovers Autofill Phishing Traps hidden via CSS (`display: none`, `visibility: hidden`, `opacity: 0`, off-screen negative offsets, zero dimensions). Delegates core analysis to `HiddenFieldInspector`, adhering to active-form validation (`isFormActive`), container boundary isolation, native `type="hidden"` bypassing (since browsers do not autofill native hidden inputs unless explicit payment/auth autocomplete is specified), and strict token matching.
 - `card-cvv.detector.ts`: Validates 16-digit card numbers with the Luhn algorithm and detects CVV/expiry inputs.
 - `urgency.detector.ts`: Identifies dark patterns, countdown clocks, and artificial urgency.
 - `vault-marker.detector.ts`: Inspects field descriptors for recovery marker requests (mother's maiden name, tax ID, secret word).
@@ -114,6 +114,7 @@ DOM-aware and text-based heuristic analyzers operating synchronously in the cont
 - `intent-classifier.ts`: Semantic NLP classifier matching 8 threat categories without relying on broken `\b` word boundaries for Cyrillic scripts.
 - `semantic-trigger.ts`: Tier 1.5 Subword N-Gram and 10D Concept Cosine Vectorizer. High-speed local engine operating with a rigid Action Directive Blocker, focusing strictly on orthogonal vectors (Military Sabotage Recruitment and Payment Credential Theft).
 - `fuzzy-matcher.ts`: Linguistic engine providing homoglyph canonical folding, phonetic vowel normalization, sliding n-grams ($n=2..4$), Damerau-Levenshtein distance, and typo-tolerant tax ID checking.
+- `hidden-field-inspector.ts`: `HiddenFieldInspector` & `ProactiveFormScanner`. Detects and disarms cloaked autofill traps (`disarmForm`, `restoreForm`). Features active form verification (`isFormActive`) to avoid false positives on closed modals/tabs, form-boundary cloaking scoping, and strict descriptor token filtering (separating `cid`, `pin`, `pan`, and non-payment expiry dates like `ad_exp_date` from payment credentials).
 - `proactive-field-protector.ts`: Sanctuary Sealed Apertures. Proactively seals sensitive inputs (`readOnly = true`) on unaccredited sites before user input occurs.
 - `chat-channel.ts` and `chat-session-state.ts`: Passive `MutationObserver` inspecting web chats, buffering fragmented messages, and tracking conversation immunity.
 - `input-interceptor.ts`: Global capture-phase event listener (`keydown`, `input`, `paste`) enforcing Soft Lock and Hard Lock modes.

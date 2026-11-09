@@ -36,7 +36,7 @@ export interface HiddenFieldScanResult {
 export class HiddenFieldInspector {
   // Regex for safe CSRF, technical tokens, search filters, and anti-forgery fields
   private static readonly SAFE_TOKEN_REGEX =
-    /(?:^|[_\-.])(csrf|xsrf|_token|authenticity_token|csrfmiddlewaretoken|recaptcha|cf[-_]?turnstile|turnstile|timestamp|form_id|form_build_id|__viewstate|__requestverificationtoken)(?:$|[_\-.])/i;
+    /(?:^|[_\-.])(csrf|xsrf|_token|authenticity_token|csrfmiddlewaretoken|recaptcha|cf[-_]?turnstile|turnstile|timestamp|form_id|form_build_id|__viewstate|__requestverificationtoken|session_id|sessionid|nonce|fingerprint|analytics|tracking_id|client_id|visitor_id)(?:$|[_\-.])/i;
 
   // Words that contain 'pass' or 'pin' or 'pan' or 'exp' but are definitely NOT payment/auth credentials
   private static readonly NON_SENSITIVE_WORDS = new Set([
@@ -56,6 +56,12 @@ export class HiddenFieldInspector {
     'companions',
     'pancake',
     'panorama',
+    'panoramic',
+    'pan',
+    'panning',
+    'panama',
+    'panther',
+    'pantyhose',
     'participant',
     'participants',
     'pantry',
@@ -71,6 +77,11 @@ export class HiddenFieldInspector {
     'alpine',
     'spinning',
     'spine',
+    'pinpoint',
+    'pinball',
+    'spinach',
+    'pinnacle',
+    'pushpin',
     'passport',
     'passports',
     'passenger',
@@ -83,7 +94,15 @@ export class HiddenFieldInspector {
     'passages',
     'passive',
     'passing',
+    'passer',
+    'overpass',
+    'underpass',
+    'surpass',
     'trespass',
+    'boarding',
+    'visitor',
+    'transit',
+    'train',
     'experience',
     'experiences',
     'expert',
@@ -98,6 +117,23 @@ export class HiddenFieldInspector {
     'expressions',
     'expected',
     'expectations',
+    'explore',
+    'explorer',
+    'exploration',
+    'explode',
+    'explicit',
+    'exploit',
+    'exposure',
+    'expose',
+    'exponential',
+    'express',
+    'expressway',
+    'client',
+    'customer',
+    'category',
+    'campaign',
+    'content',
+    'conversation',
   ]);
 
   /**
@@ -115,14 +151,29 @@ export class HiddenFieldInspector {
     if (autocomplete === 'cc-number') return true;
     if (/(?:номер|nomer)[-_\s]*(?:карт|kart)/i.test(rawDescriptor)) return true;
 
-    const hasPanToken = tokens.includes('pan');
-    if (hasPanToken) {
-      const isStandalonePan = tokens.length === 1;
-      const isCardPan = tokens.some((t) => ['card', 'cc', 'primary', 'account', 'number', 'num', 'no'].includes(t));
-      if (isStandalonePan || isCardPan) return true;
+    // Non-payment card modifiers (SIM card, gift card, memory card, loyalty card, etc.)
+    const nonPaymentCardModifiers = [
+      'sim', 'gift', 'memory', 'sd', 'loyalty', 'id', 'smart', 'discount', 'bonus', 'club', 'reward', 'rewards', 'membership',
+    ];
+    if (tokens.some((t) => nonPaymentCardModifiers.includes(t))) {
+      return false;
     }
 
-    if (tokens.includes('iban') || tokens.some((t) => t.endsWith('iban'))) {
+    const hasPanToken = tokens.includes('pan');
+    if (hasPanToken) {
+      // Standalone 'pan' is NOT enough (panorama, panning, kitchenware, panel)
+      // Must have explicit card or primary account context
+      const isCardPan = tokens.some((t) =>
+        ['card', 'cc', 'primary', 'account', 'number', 'num', 'no', 'credit', 'debit'].includes(t)
+      );
+      if (isCardPan) return true;
+    }
+
+    // IBAN check with word boundary/separator safety (prevents matching words like 'caliban')
+    if (
+      tokens.includes('iban') ||
+      tokens.some((t) => t === 'iban' || t.startsWith('iban') || t.endsWith('_iban') || t.endsWith('-iban'))
+    ) {
       return true;
     }
 
@@ -130,7 +181,11 @@ export class HiddenFieldInspector {
     const hasNum = tokens.some((t) => ['number', 'num', 'no', 'nbr', 'digits'].includes(t));
     if (hasCard && hasNum) return true;
 
-    if (/(?:^|[^a-z0-9])(?:card[-_]?num(?:ber)?|cc[-_]?num(?:ber)?|credit[-_]?card|debit[-_]?card)(?:$|[^a-z0-9])/i.test(rawDescriptor)) {
+    if (
+      /(?:^|[^a-z0-9])(?:card[-_]?num(?:ber)?|cc[-_]?num(?:ber)?|credit[-_]?card|debit[-_]?card)(?:$|[^a-z0-9])/i.test(
+        rawDescriptor
+      )
+    ) {
       return true;
     }
 
@@ -141,16 +196,32 @@ export class HiddenFieldInspector {
     if (['cc-csc', 'cc-cvv', 'cc-cvc'].includes(autocomplete)) return true;
     if (/(?:код|kod)[-_\s]*(?:безпек|карт|bezpek)/i.test(rawDescriptor)) return true;
 
-    const hasCvvToken = tokens.some((t) => ['cvv', 'cvc', 'csc', 'cvv2', 'cvc2', 'cid'].includes(t));
-    if (hasCvvToken) return true;
+    // Direct CVV tokens: 'cvv', 'cvc', 'csc', 'cvv2', 'cvc2'
+    // NOTE: 'cid' is excluded from direct match because 'cid' in 99% of web forms
+    // stands for Client ID, Category ID, or Campaign ID!
+    const hasDirectCvvToken = tokens.some((t) => ['cvv', 'cvc', 'csc', 'cvv2', 'cvc2'].includes(t));
+    if (hasDirectCvvToken) return true;
+
+    // 'cid' is only CVV if accompanied by card/amex/security context
+    if (tokens.includes('cid')) {
+      const isCardCid = tokens.some((t) => ['card', 'cc', 'amex', 'security', 'code'].includes(t));
+      if (isCardCid || /(?:amex|card|cc)[-_]?cid/i.test(rawDescriptor)) {
+        return true;
+      }
+    }
 
     if (tokens.includes('security') && tokens.some((t) => ['code', 'num', 'number'].includes(t))) return true;
 
+    // PIN check: standalone 'pin' is NOT CVV (map pin, post pin, pinterest pin)
+    // Must have card / ATM / security / banking context
     const hasPinToken = tokens.includes('pin') || tokens.includes('пин') || tokens.includes('пін');
     if (hasPinToken) {
-      const isStandalonePin = tokens.length === 1;
-      const isCardOrCodePin = tokens.some((t) => ['card', 'code', 'atm', 'security', 'код'].includes(t));
-      if (isStandalonePin || isCardOrCodePin) return true;
+      const isCardOrSecurityPin = tokens.some((t) =>
+        ['card', 'atm', 'security', 'код', 'карт', 'bank', 'cc', 'terminal'].includes(t)
+      );
+      if (isCardOrSecurityPin || /(?:card|atm|bank|cc)[-_]?pin/i.test(rawDescriptor)) {
+        return true;
+      }
     }
 
     if (/(?:^|[^a-z0-9])(?:cc[-_]?csc|cvv2?|cvc2?|security[-_]?code)(?:$|[^a-z0-9])/i.test(rawDescriptor)) {
@@ -164,15 +235,37 @@ export class HiddenFieldInspector {
     if (['cc-exp', 'cc-exp-month', 'cc-exp-year'].includes(autocomplete)) return true;
     if (/(?:термін|срок)[-_\s]*(?:дії|действ)/i.test(rawDescriptor)) return true;
 
-    if (tokens.includes('expiry') || tokens.includes('expiration')) return true;
+    // Exclude non-payment expirations (coupons, ads, cookies, tokens, sessions, etc.)
+    const nonPaymentExpiryModifiers = [
+      'coupon', 'promo', 'discount', 'voucher', 'ad', 'campaign', 'token', 'session',
+      'cookie', 'license', 'passport', 'post', 'job', 'membership', 'subscription',
+      'warranty', 'password', 'cert', 'certificate', 'offer', 'deal', 'quote',
+    ];
+    if (tokens.some((t) => nonPaymentExpiryModifiers.includes(t))) {
+      return false;
+    }
+
+    const hasCardContext = tokens.some((t) => ['card', 'cc', 'payment', 'credit', 'debit'].includes(t));
+
+    if (tokens.includes('expiry') || tokens.includes('expiration')) {
+      const hasDateContext = tokens.some((t) => ['month', 'year', 'date', 'valid', 'thru'].includes(t));
+      if (hasCardContext || hasDateContext || tokens.length <= 2) {
+        return true;
+      }
+    }
 
     const hasExpToken = tokens.includes('exp');
     if (hasExpToken) {
-      const isExpDate = tokens.some((t) => ['month', 'year', 'date', 'card', 'cc'].includes(t));
-      if (isExpDate || tokens.length === 1) return true;
+      // Standalone 'exp' is NOT card expiry (experience, experiment, export)
+      const isCardExpDate = tokens.some((t) => ['month', 'year', 'card', 'cc'].includes(t));
+      if (isCardExpDate) return true;
+
+      if (tokens.includes('date') && hasCardContext) {
+        return true;
+      }
     }
 
-    if (/(?:cc[-_]?exp|card[-_]?exp(?:ir(?:y|ation))?|exp[-_]?(?:month|year|date))(?:$|[^a-z0-9])/i.test(rawDescriptor)) {
+    if (/(?:cc[-_]?exp|card[-_]?exp(?:ir(?:y|ation))?|exp[-_]?(?:month|year))(?:$|[^a-z0-9])/i.test(rawDescriptor)) {
       return true;
     }
 
@@ -184,13 +277,25 @@ export class HiddenFieldInspector {
     if (['current-password', 'new-password'].includes(autocomplete)) return true;
     if (/(?:парол|parol)/i.test(rawDescriptor)) return true;
 
+    // Exclude non-password words containing 'pass'
+    const nonPasswordModifiers = [
+      'boarding', 'visitor', 'transit', 'train', 'bus', 'mountain', 'gate', 'grade',
+      'fail', 'skip', 'through', 'bypass', 'compass', 'passport', 'passenger',
+    ];
+    if (tokens.some((t) => nonPasswordModifiers.includes(t))) {
+      return false;
+    }
+
     if (tokens.includes('password') || tokens.includes('passwd') || tokens.includes('pwd') || tokens.includes('passcode')) {
       return true;
     }
 
     const hasPassToken = tokens.includes('pass');
     if (hasPassToken) {
-      const isPasswordContext = tokens.length === 1 || tokens.some((t) => ['user', 'confirm', 'confirmation', 'new', 'current', 'auth', 'login'].includes(t));
+      // Standalone 'pass' on text input is NOT password (could be boarding pass, transit pass, pass/fail)
+      const isPasswordContext = tokens.some((t) =>
+        ['user', 'confirm', 'confirmation', 'new', 'current', 'auth', 'login', 'secret'].includes(t)
+      );
       if (isPasswordContext) return true;
     }
 
@@ -210,14 +315,24 @@ export class HiddenFieldInspector {
       };
     }
 
-    // 2. Перевірка самого елемента та його предків (Parent Container Cloaking)
-    let current: HTMLElement | null = element;
-    while (current && current !== document.body && current !== document.documentElement) {
+    // 2. Перевірка самого елемента
+    const selfCheck = this.checkSingleElementCloaking(element);
+    if (selfCheck.isCloaked) {
+      return selfCheck;
+    }
+
+    // 3. Перевірка предків всередині форми (Parent Container Cloaking)
+    // Межею перевірки є форма (або document.body якщо елемент поза формою).
+    // Батьківські контейнери над самою формою (наприклад, закрите модальне вікно)
+    // обробляються методом isFormActive(form).
+    const boundary = (element as HTMLInputElement).form || (element.closest ? element.closest('form') : null) || document.body;
+    let current: HTMLElement | null = element.parentElement;
+    while (current && current !== boundary && current !== document.body && current !== document.documentElement) {
       const cloakCheck = this.checkSingleElementCloaking(current);
       if (cloakCheck.isCloaked) {
         return {
           isCloaked: true,
-          reason: current === element ? cloakCheck.reason : `parent container cloaked: ${cloakCheck.reason}`,
+          reason: `parent container cloaked: ${cloakCheck.reason}`,
           cloakingTechnique: cloakCheck.cloakingTechnique,
         };
       }
@@ -376,9 +491,41 @@ export class HiddenFieldInspector {
       return { isSensitive: false };
     }
 
+    const autocomplete = (input.getAttribute('autocomplete') || '').toLowerCase();
+
+    // 1b. Браузерні рушії автозаповнення (Chromium, Firefox, Safari) НІКОЛИ не автозаповнюють
+    // елементи <input type="hidden">. Легітимні веб-сайти повсюдно використовують type="hidden"
+    // для аналітики (cid), фільтрів (exp), токенів тощо.
+    // Позначати type="hidden" як пастку автозаповнення дозволено виключно за наявності
+    // явного атрибута autocomplete платіжного або облікового типу.
+    if (type === 'hidden') {
+      const hasExplicitPaymentOrAuthAutocomplete = [
+        'cc-number',
+        'cc-csc',
+        'cc-cvv',
+        'cc-cvc',
+        'cc-exp',
+        'cc-exp-month',
+        'cc-exp-year',
+        'current-password',
+        'new-password',
+      ].includes(autocomplete);
+
+      if (!hasExplicitPaymentOrAuthAutocomplete) {
+        return { isSensitive: false };
+      }
+    }
+
+    // Інпути, вимкнені авторами сайту (disabled), не можуть отримати автозаповнення
+    if (
+      (input as HTMLInputElement).disabled &&
+      !(input as HTMLInputElement).dataset?.threatShieldDisarmed
+    ) {
+      return { isSensitive: false };
+    }
+
     const name = (input.getAttribute('name') || '').toLowerCase();
     const id = (input.getAttribute('id') || '').toLowerCase();
-    const autocomplete = (input.getAttribute('autocomplete') || '').toLowerCase();
     const placeholder = (input.getAttribute('placeholder') || '').toLowerCase();
     const ariaLabel = (input.getAttribute('aria-label') || '').toLowerCase();
 
@@ -438,9 +585,109 @@ export class HiddenFieldInspector {
   }
 
   /**
+   * Перевіряє, чи є форма активною та видимою для взаємодії користувача.
+   * Неактивні форми (у закритих модальних вікнах, неактивних табах, закритих <dialog>,
+   * або контейнерах з display: none) не можуть бути об'єктом автозаповнення користувачем
+   * доки не будуть відкриті, тому їх превентивне блокування спричиняє хибні тривоги.
+   */
+  public static isFormActive(form: HTMLFormElement): boolean {
+    if (!form) return false;
+
+    // 1. Форма всередині тегу <template>
+    if (form.closest && form.closest('template')) return false;
+
+    // 2. Форма всередині закритого діалогу <dialog>
+    const dialog = form.closest ? form.closest('dialog') : null;
+    if (dialog && !dialog.hasAttribute('open')) return false;
+
+    // 3. Сама форма прихована атрибутом hidden або CSS-стилями
+    if (form.hasAttribute('hidden')) return false;
+
+    const formInline = form.style;
+    const formComputed = typeof window !== 'undefined' && window.getComputedStyle ? window.getComputedStyle(form) : formInline;
+    if (formInline.display === 'none' || formComputed?.display === 'none') return false;
+    if (formInline.visibility === 'hidden' || formComputed?.visibility === 'hidden') return false;
+    const formOpacity = parseFloat(formInline.opacity || formComputed?.opacity || '1');
+    if (!isNaN(formOpacity) && formOpacity <= 0.05 && (formInline.opacity !== '' || formComputed?.opacity !== '')) return false;
+
+    // 4. Перевірка предків форми (модальні вікна, вкладки, акордеони, оверлеї)
+    let current: HTMLElement | null = form.parentElement;
+    while (current && current !== document.body && current !== document.documentElement) {
+      if (current.hasAttribute('hidden')) return false;
+
+      const classList = current.classList;
+      // Bootstrap, Tailwind та кастомні модальні вікна (якщо немає маркерів активності)
+      if (
+        classList.contains('modal') &&
+        !classList.contains('show') &&
+        !classList.contains('in') &&
+        !classList.contains('is-active') &&
+        !classList.contains('open') &&
+        !classList.contains('active')
+      ) {
+        return false;
+      }
+
+      // Неактивні таб-панелі
+      if (
+        classList.contains('tab-pane') &&
+        !classList.contains('active') &&
+        !classList.contains('show')
+      ) {
+        return false;
+      }
+
+      // Radix / Shadcn / Headless UI закриті компоненти
+      if (current.getAttribute('data-state') === 'closed') {
+        return false;
+      }
+
+      // Модальні контейнери з aria-hidden="true"
+      if (
+        current.getAttribute('aria-hidden') === 'true' &&
+        (classList.contains('modal') || classList.contains('popup') || classList.contains('drawer') || classList.contains('dialog'))
+      ) {
+        return false;
+      }
+
+      const inline = current.style;
+      const computed = typeof window !== 'undefined' && window.getComputedStyle ? window.getComputedStyle(current) : inline;
+
+      if (inline.display === 'none' || computed?.display === 'none') return false;
+      if (inline.visibility === 'hidden' || computed?.visibility === 'hidden') return false;
+
+      current = current.parentElement;
+    }
+
+    return true;
+  }
+
+  /**
    * Комплексне сканування форми на наявність пасток з прихованими полями (Autofill Phishing)
    */
   public static scanForm(form: HTMLFormElement): HiddenFieldScanResult {
+    // Якщо форма неактивна (закрите модальне вікно, неактивна вкладка тощо),
+    // користувач не може її автозаповнити — пропускаємо без хибної тривоги
+    if (!this.isFormActive(form)) {
+      return {
+        hasTrap: false,
+        trapType: 'NONE',
+        flaggedInputs: [],
+        flaggedTypes: [],
+        heuristicResult: {
+          name: 'hidden_sensitive_fields',
+          triggered: false,
+          severity: 'LOW',
+          scoreContribution: 0,
+          message: 'Форма неактивна або прихована (модальне вікно або вкладку закрито).',
+          details: {
+            flaggedInputs: [],
+            flaggedTypes: [],
+          },
+        },
+      };
+    }
+
     const inputs = Array.from(
       form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input, textarea, select')
     );
@@ -592,6 +839,12 @@ export class ProactiveFormScanner {
 
     for (const form of forms) {
       if (this.scannedForms.has(form)) continue;
+
+      // Якщо форма зараз неактивна (закрите модальне вікно / таб), не помічаємо її як фінально проскановану,
+      // щоб коли користувач відкриє модальне вікно, вона була належно перевірена
+      if (!HiddenFieldInspector.isFormActive(form)) {
+        continue;
+      }
       this.scannedForms.add(form);
 
       const targetHost = this.getFormTargetHost(form);
@@ -629,6 +882,10 @@ export class ProactiveFormScanner {
               }
             }
           }
+        } else if (mutation.type === 'attributes') {
+          // Відкриття модальних вікон або перемикання вкладок
+          shouldScan = true;
+          break;
         }
       }
       if (shouldScan) {
@@ -639,7 +896,12 @@ export class ProactiveFormScanner {
     try {
       const targetNode = document.body || document.documentElement;
       if (targetNode) {
-        this.observer.observe(targetNode, { childList: true, subtree: true });
+        this.observer.observe(targetNode, {
+          childList: true,
+          subtree: true,
+          attributes: true,
+          attributeFilter: ['style', 'class', 'hidden', 'open'],
+        });
       }
     } catch (e) {}
 
