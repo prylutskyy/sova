@@ -1,5 +1,6 @@
 import { VaultItem } from '../types/vault';
 import { PersonalVaultManager } from '../core/personal-vault';
+import { isBip39SeedPhrase } from './bip39-wordlist';
 
 
 export interface OutboundAssetDetectionResult {
@@ -130,19 +131,34 @@ export class SensitiveAssetDetector {
   }
 
   /**
-   * Детекція Seed-фрази від криптогаманця (12 або 24 слова)
+   * Детекція Seed-фрази від криптогаманця (12, 15, 18 або 24 слова за стандартом BIP-39)
    */
   public static detectSeedPhrase(text: string): { detected: boolean; match?: string } {
     if (!text) return { detected: false };
-    
-    // Спершу шукаємо з контекстними словами
-    let match = text.match(SEED_PHRASE_REGEX);
-    if (match) return { detected: true, match: match[0].trim() };
-    
-    // Потім шукаємо просто 12/24 слова автономно
-    match = text.match(STANDALONE_SEED_PHRASE_REGEX);
-    if (match) return { detected: true, match: match[1].trim() };
-    
+
+    // 1. Спершу шукаємо фрази з явним контекстним маркером (наприклад, "seed phrase:", "фраза відновлення:")
+    const contextMatch = text.match(SEED_PHRASE_REGEX);
+    if (contextMatch) {
+      const fullMatch = contextMatch[0].trim();
+      // Відокремлюємо саму послідовність англійських слів від контекстного префікса
+      const wordsOnlyMatch = fullMatch.match(/(?:[a-zA-Z]{3,8}\s+){10,23}[a-zA-Z]{3,8}/iu);
+      const candidateWords = wordsOnlyMatch ? wordsOnlyMatch[0].trim() : fullMatch;
+      if (isBip39SeedPhrase(candidateWords, true) || isBip39SeedPhrase(fullMatch, true)) {
+        return { detected: true, match: fullMatch };
+      }
+    }
+
+    // 2. Потім шукаємо автономні 12, 15, 18 або 24 слова без префікса
+    const standaloneMatch = text.match(STANDALONE_SEED_PHRASE_REGEX);
+    if (standaloneMatch && standaloneMatch[1]) {
+      const candidate = standaloneMatch[1].trim();
+      // Для автономної фрази обов'язкова 100% відповідність словам зі стандарту BIP-39!
+      // Це унеможливлює хибні спрацьовування на звичайні англійські речення.
+      if (isBip39SeedPhrase(candidate, false)) {
+        return { detected: true, match: candidate };
+      }
+    }
+
     return { detected: false };
   }
 

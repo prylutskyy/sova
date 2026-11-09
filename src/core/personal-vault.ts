@@ -726,6 +726,23 @@ export class PersonalVaultManager {
   }
 
   /**
+   * Перевірка входження ключового слова з урахуванням меж слів (Unicode Word Boundaries).
+   * Запобігає хибним спрацьовуванням для коротких абревіатур та маркерів:
+   * "dinner" / "winner" / "spinner" -> НЕ збігається з "inn" (TAX_ID)
+   * "adobe" / "wardrobe" -> НЕ збігається з "dob" (DATE_OF_BIRTH)
+   * "session" / "lesson" -> НЕ збігається з "ssn" (TAX_ID)
+   */
+  public static matchKeywordBoundary(text: string, keyword: string): boolean {
+    if (!text || !keyword) return false;
+    const kw = keyword.toLowerCase().trim();
+    if (!kw) return false;
+
+    const escaped = kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '[\\s_\\-]+');
+    const regex = new RegExp(`(?<![\\p{L}\\p{N}])${escaped}(?![\\p{L}\\p{N}])`, 'iu');
+    return regex.test(text);
+  }
+
+  /**
    * Пошук збігів за ключовими словами поля введення (Field Inspection)
    * Працює як у розблокованому, так і у заблокованому (Zero-Knowledge) стані
    */
@@ -740,7 +757,7 @@ export class PersonalVaultManager {
     );
     for (const item of activeItems) {
       for (const kw of item.keywords) {
-        if (kw && lower.includes(kw.toLowerCase())) {
+        if (kw && this.matchKeywordBoundary(lower, kw)) {
           return item;
         }
       }
@@ -749,7 +766,7 @@ export class PersonalVaultManager {
     if (includeTemplates) {
       for (const item of DEFAULT_VAULT_ITEMS) {
         for (const kw of item.keywords) {
-          if (kw && lower.includes(kw.toLowerCase())) {
+          if (kw && this.matchKeywordBoundary(lower, kw)) {
             return item;
           }
         }

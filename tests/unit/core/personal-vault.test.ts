@@ -694,6 +694,48 @@ describe('PersonalVaultManager', () => {
       expect(PersonalVaultManager.getMasterKey()).toBeNull();
     });
   });
+
+  describe('Word-Boundary Keyword Matching (False Positive Prevention for inn / dob / ssn)', () => {
+    it('does NOT match substrings inside normal words (dinner, winner, adobe, wardrobe, session, lessons)', () => {
+      // dinner / winner / beginner contain 'inn' (TAX_ID)
+      expect(PersonalVaultManager.findMatchingVaultItemForField('dinner_preferences', DEFAULT_VAULT_ITEMS, true)).toBeNull();
+      expect(PersonalVaultManager.findMatchingVaultItemForField('winner_name', DEFAULT_VAULT_ITEMS, true)).toBeNull();
+      expect(PersonalVaultManager.findMatchingVaultItemForField('beginner_course', DEFAULT_VAULT_ITEMS, true)).toBeNull();
+      expect(PersonalVaultManager.findMatchingVaultItemForField('spinner_speed', DEFAULT_VAULT_ITEMS, true)).toBeNull();
+
+      // adobe / wardrobe contain 'dob' (DATE_OF_BIRTH)
+      expect(PersonalVaultManager.findMatchingVaultItemForField('adobe_account_id', DEFAULT_VAULT_ITEMS, true)).toBeNull();
+      expect(PersonalVaultManager.findMatchingVaultItemForField('wardrobe_color', DEFAULT_VAULT_ITEMS, true)).toBeNull();
+      expect(PersonalVaultManager.findMatchingVaultItemForField('microbiology_doberman', DEFAULT_VAULT_ITEMS, true)).toBeNull();
+
+      // session / lessons / assessment contain 'ssn' (TAX_ID)
+      expect(PersonalVaultManager.findMatchingVaultItemForField('session_token', DEFAULT_VAULT_ITEMS, true)).toBeNull();
+      expect(PersonalVaultManager.findMatchingVaultItemForField('lesson_id', DEFAULT_VAULT_ITEMS, true)).toBeNull();
+      expect(PersonalVaultManager.findMatchingVaultItemForField('assessment_score', DEFAULT_VAULT_ITEMS, true)).toBeNull();
+    });
+
+    it('DOES match legitimate isolated keywords with delimiters or standalone (inn, user_inn, dob, user_dob, ssn)', () => {
+      const matchInn = PersonalVaultManager.findMatchingVaultItemForField('user_inn', DEFAULT_VAULT_ITEMS, true);
+      expect(matchInn).not.toBeNull();
+      expect(matchInn?.category).toBe('TAX_ID');
+
+      const matchTaxInn = PersonalVaultManager.findMatchingVaultItemForField('tax-inn-code', DEFAULT_VAULT_ITEMS, true);
+      expect(matchTaxInn).not.toBeNull();
+      expect(matchTaxInn?.category).toBe('TAX_ID');
+
+      const matchDob = PersonalVaultManager.findMatchingVaultItemForField('user_dob', DEFAULT_VAULT_ITEMS, true);
+      expect(matchDob).not.toBeNull();
+      expect(matchDob?.category).toBe('DATE_OF_BIRTH');
+
+      const matchSsn = PersonalVaultManager.findMatchingVaultItemForField('applicant_ssn', DEFAULT_VAULT_ITEMS, true);
+      expect(matchSsn).not.toBeNull();
+      expect(matchSsn?.category).toBe('TAX_ID');
+
+      const matchIpn = PersonalVaultManager.findMatchingVaultItemForField('вкажіть ваш іпн', DEFAULT_VAULT_ITEMS, true);
+      expect(matchIpn).not.toBeNull();
+      expect(matchIpn?.category).toBe('TAX_ID');
+    });
+  });
 });
 
 

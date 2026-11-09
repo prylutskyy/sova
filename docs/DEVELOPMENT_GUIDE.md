@@ -93,7 +93,7 @@ sova/
 Contains DOM-independent managers, storage abstractions, and cryptographic primitives:
 - `context-manager.ts`: Manages the Tainted Context Window across tabs (`chrome.storage.session`). Coordinates Tab Lineage so child tabs inherit the threat context of an antecedent social engineering conversation.
 - `crypto-service.ts`: WebCrypto API service providing PBKDF2 key derivation (100,000 iterations), AES-GCM 256 encryption, and synchronous salted HMAC-SHA256 computation.
-- `personal-vault.ts`: Zero-Knowledge DLP vault. In locked state, it retains zero plaintext in RAM, maintaining background protection using salted blind HMAC signatures.
+- `personal-vault.ts`: Zero-Knowledge DLP vault. In locked state, it retains zero plaintext in RAM, maintaining background protection using salted blind HMAC signatures. Employs Unicode word-boundary matching (`matchKeywordBoundary`) for short descriptors (`inn`, `dob`, `ssn`) to prevent false positives on substrings in ordinary words (`dinner`, `adobe`, `session`).
 - `risk-engine.ts`: Mathematical calculation of the integral threat score:
   $$\text{RiskScore} = f(R_{\text{tech}}, C_{\text{env}}, A_{\text{user}}) \in [0, 100]$$
 - `payment-gateways.ts` and `whitelist.ts`: Strict registries of accredited PCI DSS payment acquirers and trusted infrastructure domains.
@@ -106,7 +106,7 @@ Implements the Chain of Responsibility pattern for inspecting HTML forms:
 - `action-mismatch.detector.ts`: Detects forms directing sensitive payment or credential data to untrusted third-party hosts.
 - `hidden-field.detector.ts`: Discovers Autofill Phishing Traps hidden via CSS (`display: none`, `visibility: hidden`, `opacity: 0`, off-screen negative offsets, zero dimensions). Delegates core analysis to `HiddenFieldInspector`, adhering to active-form validation (`isFormActive`), container boundary isolation, native `type="hidden"` bypassing (since browsers do not autofill native hidden inputs unless explicit payment/auth autocomplete is specified), and strict token matching.
 - `card-cvv.detector.ts`: Validates 16-digit card numbers with the Luhn algorithm and detects CVV/expiry inputs.
-- `urgency.detector.ts`: Identifies dark patterns, countdown clocks, and artificial urgency.
+- `urgency.detector.ts`: Identifies dark patterns, countdown clocks, and artificial urgency. Uses scoped container analysis and wall-clock filtering (`isWallClockOrNonUrgencyTime`) to disregard regular wall clocks, publication timestamps (`<time>`), and working hours.
 - `vault-marker.detector.ts`: Inspects field descriptors for recovery marker requests (mother's maiden name, tax ID, secret word).
 
 ### 2.3. `src/heuristics/` (Threat Scanners and Linguistic Engines)
@@ -114,11 +114,18 @@ DOM-aware and text-based heuristic analyzers operating synchronously in the cont
 - `intent-classifier.ts`: Semantic NLP classifier matching 8 threat categories without relying on broken `\b` word boundaries for Cyrillic scripts.
 - `semantic-trigger.ts`: Tier 1.5 Subword N-Gram and 10D Concept Cosine Vectorizer. High-speed local engine operating with a rigid Action Directive Blocker, focusing strictly on orthogonal vectors (Military Sabotage Recruitment and Payment Credential Theft).
 - `fuzzy-matcher.ts`: Linguistic engine providing homoglyph canonical folding, phonetic vowel normalization, sliding n-grams ($n=2..4$), Damerau-Levenshtein distance, and typo-tolerant tax ID checking.
+- `sensitive-asset-detector.ts` & `bip39-wordlist.ts`: Regex-based outbound DLP and sensitive asset detection (Luhn cards, CVVs, OTPs, GPS coordinates, sabotage recruitment). Evaluates mnemonic seed phrases against the standardized 2048-word BIP-39 dictionary (`isBip39SeedPhrase`), preventing false alarms on regular English sentences.
 - `hidden-field-inspector.ts`: `HiddenFieldInspector` & `ProactiveFormScanner`. Detects and disarms cloaked autofill traps (`disarmForm`, `restoreForm`). Features active form verification (`isFormActive`) to avoid false positives on closed modals/tabs, form-boundary cloaking scoping, and strict descriptor token filtering (separating `cid`, `pin`, `pan`, and non-payment expiry dates like `ad_exp_date` from payment credentials).
 - `proactive-field-protector.ts`: Sanctuary Sealed Apertures. Proactively seals sensitive inputs (`readOnly = true`) on unaccredited sites before user input occurs.
 - `chat-channel.ts` and `chat-session-state.ts`: Passive `MutationObserver` inspecting web chats, buffering fragmented messages, and tracking conversation immunity.
 - `input-interceptor.ts`: Global capture-phase event listener (`keydown`, `input`, `paste`) enforcing Soft Lock and Hard Lock modes.
 - `session-outbound-memory.ts`: Tracks cumulative credential leakage across multi-step wizard forms.
+
+### 2.4. `src/interceptors/` (Network and Form Submission Interceptors)
+- `network-exfiltration.interceptor.ts`: Injected page script and content listener intercepting `fetch`, `XMLHttpRequest`, and `WebSocket` data exfiltration. Integrates eTLD+1 same-site resolution (`isSameSite`, `getRegistrableDomain`) to allow legitimate requests to related subdomains (API, auth, CDN) without false positives.
+- `form-submit.interceptor.ts`: Captures form submission events and invokes the form analysis pipeline.
+- `chat-submit.interceptor.ts`: Intercepts outgoing chat messages on monitored platforms.
+- `clipboard.interceptor.ts`: Monitors clipboard copy/paste events for malicious links and lures.
 
 ### 2.4. `src/privacy/` (Outbound Data Sanitization)
 - `outbound-data-sanitizer.ts`: Pre-flight DLP gateway. Strips and redacts real payment cards (Luhn-verified), CVVs, phone numbers, IBANs, passports, and vault secrets before constructing prompts for external LLMs.

@@ -106,4 +106,14 @@ describe('NetworkExfiltrationInterceptor (Phase 2: Network-Level Interception)',
     expect(VaultScanner.scanTextSync).not.toHaveBeenCalled();
     expect(UnifiedFrictionModal.show).not.toHaveBeenCalled();
   });
+
+  it('should ignore legitimate same-site subdomains (api.example.com, auth.olx.ua)', () => {
+    expect(NetworkExfiltrationInterceptor.isSameSite('api.example.com', 'example.com')).toBe(true);
+    expect(NetworkExfiltrationInterceptor.isSameSite('auth.example.com', 'shop.example.com')).toBe(true);
+    expect(NetworkExfiltrationInterceptor.isSameSite('api.olx.ua', 'olx.ua')).toBe(true);
+    expect(NetworkExfiltrationInterceptor.isSameSite('auth.olx.ua', 'checkout.olx.ua')).toBe(true);
+    expect(NetworkExfiltrationInterceptor.isSameSite('api.rozetka.com.ua', 'rozetka.com.ua')).toBe(true);
+    expect(NetworkExfiltrationInterceptor.isSameSite('evil.com', 'example.com')).toBe(false);
+    expect(NetworkExfiltrationInterceptor.isSameSite('phishing-olx.com', 'olx.ua')).toBe(false);
+  });
 });

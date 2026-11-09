@@ -79,12 +79,62 @@ export class UrgencyDetector {
   }
 
   /**
+   * Перевіряє, чи є елемент звичайним годинником поточного часу, міткою дати публікації або графіком роботи,
+   * а не фіктивним таймером зворотного відліку.
+   */
+  private static isWallClockOrNonUrgencyTime(el: HTMLElement, text: string): boolean {
+    const rawClass = (el.className || '').toString();
+    const id = el.id || '';
+    const tag = el.tagName || '';
+
+    // 1. Елементи дат і публікацій: <time datetime="...">
+    if (tag === 'TIME' || el.hasAttribute('datetime') || (el.closest && el.closest('time'))) {
+      return true;
+    }
+
+    // 2. Класи та id звичайних годинників, розкладу та міток часу
+    const clockRegex = /(?:header[-_]?clock|wall[-_]?clock|current[-_]?time|live[-_]?clock|realtime|time[-_]?now|post[-_]?(?:time|date)|pubdate|timestamp|datetime|date[-_]?time|schedule|working[-_]?hours|opening[-_]?hours|work[-_]?time|local[-_]?time|server[-_]?time|system[-_]?time)/i;
+    if (clockRegex.test(rawClass) || clockRegex.test(id)) {
+      return true;
+    }
+
+    if (el.closest) {
+      const parentClock = el.closest('[class*="schedule" i], [class*="working" i], [class*="timestamp" i], [class*="post-time" i], [class*="pubdate" i], [class*="header" i], [id*="header" i]');
+      if (parentClock) {
+        return true;
+      }
+    }
+
+    // 3. Формат робочих годин (напр. 09:00 - 18:00 або 10:00–19:00)
+    if (/\d{1,2}:\d{2}\s*[-–—]\s*\d{1,2}:\d{2}/.test(text)) {
+      return true;
+    }
+
+    // 4. Час із часовими поясами чи форматом AM/PM (напр. 02:30 PM, 14:15 UTC)
+    if (/\b\d{1,2}:\d{2}(?::\d{2})?\s*(?:am|pm|utc|gmt|eest|eet|cet|est|pst)\b/i.test(text)) {
+      return true;
+    }
+
+    // 5. Звичайні віджети годинника з класом "clock", де немає маркерів зворотного відліку
+    const hasCountdownClass = /(?:countdown|expire|scarcity)/i.test(rawClass) || /(?:countdown|expire|scarcity)/i.test(id);
+    const hasCountdownWords = /(?:залишилось|залишилося|час|таймер|термін|спливає|expires?|remaining|hurry|left)/i.test(text);
+
+    if (!hasCountdownClass && !hasCountdownWords) {
+      if (/(?:clock|time)/i.test(rawClass) || /(?:clock|time)/i.test(id)) {
+        return true;
+      }
+    }
+
+    return false;
+  }
+
+  /**
    * Аналіз форми та її найближчого оточення у DOM
    */
   private static analyzeFormAndSurroundings(form: HTMLFormElement): UrgencyScanResult {
-    // Шукаємо контекст форми: форма, її картка, або секція сторінки
+    // Шукаємо контекст форми: форма, її картка, або секція замовлення (без виходу на глобальні main/body сторінки)
     const scopeContainer =
-      form.closest('.reddit-post, .card, .checkout-container, .order-box, form, section, main, body') || form;
+      (form.closest && form.closest('.reddit-post, .card, .checkout-container, .order-box, .order-card, .warning-box, .alert-box, .payment-box, .modal-content, .modal, [role="dialog"]')) || form;
 
     let hasCountdownTimer = false;
     let timerText: string | undefined = undefined;
@@ -99,6 +149,10 @@ export class UrgencyDetector {
 
     for (const el of timerCandidates) {
       const text = el.innerText?.trim() || el.textContent?.trim() || '';
+      if (this.isWallClockOrNonUrgencyTime(el, text)) {
+        continue;
+      }
+
       if (TIMER_REGEX.test(text) || TEXT_TIME_REGEX.test(text)) {
         hasCountdownTimer = true;
         const match = text.match(TIMER_REGEX) || text.match(TEXT_TIME_REGEX);

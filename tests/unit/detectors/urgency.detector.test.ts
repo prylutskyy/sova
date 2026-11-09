@@ -79,4 +79,35 @@ describe('UrgencyPatternDetector - Dedicated Unit Tests', () => {
     const tags = results[0].details?.matchedTags as string[];
     expect(tags).toContain('en_urgency_pressure');
   });
+
+  it('does NOT trigger on ordinary wall clocks, post timestamps, or working hours', () => {
+    // 1. Годинник поточного часу в хедері або віджеті
+    form.innerHTML = `
+      <div class="header-clock">14:30:15</div>
+      <input type="text" name="query" />
+      <button type="submit">Пошук</button>
+    `;
+    expect(detector.scan(form, dummyContext)).toEqual([]);
+
+    // 2. Годинник з форматом AM/PM
+    form.innerHTML = `
+      <div class="live-clock">10:15 AM</div>
+      <input type="text" name="notes" />
+    `;
+    expect(detector.scan(form, dummyContext)).toEqual([]);
+
+    // 3. Розклад або графік роботи
+    form.innerHTML = `
+      <div class="working-hours">Графік прийому: 09:00 - 18:00</div>
+      <input type="text" name="visitor" />
+    `;
+    expect(detector.scan(form, dummyContext)).toEqual([]);
+
+    // 4. Тег <time> з датою та часом публікації
+    form.innerHTML = `
+      <time class="post-time" datetime="2026-11-09T14:30:00">14:30</time>
+      <input type="text" name="comment" />
+    `;
+    expect(detector.scan(form, dummyContext)).toEqual([]);
+  });
 });

@@ -338,5 +338,27 @@ describe('SensitiveAssetDetector (TDD Unit Suite)', () => {
       expect(result.detectedAssets.hasSeedPhrase).toBe(false);
       expect(result.detectedAssets.hasPassword).toBe(false);
     });
+
+    it('НЕ блокує звичайні 12-слівні англійські речення, які не є валідними мнемоніками BIP-39', () => {
+      // 12 звичайних слів підряд, які раніше помилково сприймалися як seed-фраза через STANDALONE_SEED_PHRASE_REGEX
+      const normalSentence1 = 'please check the configuration settings and restart your computer to apply changes';
+      const res1 = SensitiveAssetDetector.evaluateOutboundPayload({ text: normalSentence1 });
+      expect(res1.shouldBlock).toBe(false);
+      expect(res1.detectedAssets.hasSeedPhrase).toBe(false);
+
+      const normalSentence2 = 'we must always verify all system updates before deploying them to production today';
+      const res2 = SensitiveAssetDetector.evaluateOutboundPayload({ text: normalSentence2 });
+      expect(res2.shouldBlock).toBe(false);
+      expect(res2.detectedAssets.hasSeedPhrase).toBe(false);
+    });
+
+    it('100% надійно блокує справжню 12-слівну мнемонічну BIP-39 seed-фразу', () => {
+      const realBip39Seed = 'abandon ability able about above absent absorb abstract absurd abuse access accident';
+      const res = SensitiveAssetDetector.evaluateOutboundPayload({ text: realBip39Seed });
+      expect(res.shouldBlock).toBe(true);
+      expect(res.action).toBe('BLOCK');
+      expect(res.riskLevel).toBe('CRITICAL');
+      expect(res.detectedAssets.hasSeedPhrase).toBe(true);
+    });
   });
 });

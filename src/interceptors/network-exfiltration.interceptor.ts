@@ -115,6 +115,59 @@ export class NetworkExfiltrationInterceptor {
     script.remove();
   }
 
+  /**
+   * Отримує реєстрований домен верхнього рівня (eTLD+1).
+   * Підтримує складені ccTLD (наприклад: com.ua, co.uk, org.ua тощо)
+   */
+  public static getRegistrableDomain(hostname: string): string {
+    if (!hostname) return '';
+    const clean = hostname.toLowerCase().trim().replace(/^www\./, '');
+    if (!clean) return '';
+
+    if (/^(?:\d{1,3}\.){3}\d{1,3}$/.test(clean) || clean === 'localhost') {
+      return clean;
+    }
+
+    const parts = clean.split('.');
+    if (parts.length <= 2) {
+      return clean;
+    }
+
+    const twoPartSuffixes = new Set([
+      'com.ua', 'co.uk', 'org.ua', 'net.ua', 'gov.ua', 'edu.ua', 'in.ua', 'biz.ua',
+      'co.ua', 'pp.ua', 'kiev.ua', 'dn.ua', 'lviv.ua', 'kh.ua', 'od.ua', 'dp.ua',
+      'com.pl', 'co.in', 'com.br', 'co.jp', 'com.au', 'co.nz', 'co.za', 'com.tr',
+    ]);
+
+    const lastTwo = parts.slice(-2).join('.');
+    if (twoPartSuffixes.has(lastTwo)) {
+      return parts.slice(-3).join('.');
+    }
+
+    return parts.slice(-2).join('.');
+  }
+
+  /**
+   * Перевіряє, чи належать два хости до одного сайту (Same-Site / eTLD+1).
+   * Запобігає хибним спрацьовуванням для запитів на власні субдомени (api, auth, cdn тощо).
+   */
+  public static isSameSite(targetHost: string, currentHost: string): boolean {
+    if (!targetHost || !currentHost) return false;
+    const cleanTarget = targetHost.toLowerCase().trim();
+    const cleanCurrent = currentHost.toLowerCase().trim();
+
+    if (cleanTarget === cleanCurrent) return true;
+
+    if (cleanTarget.endsWith('.' + cleanCurrent) || cleanCurrent.endsWith('.' + cleanTarget)) {
+      return true;
+    }
+
+    const regTarget = this.getRegistrableDomain(cleanTarget);
+    const regCurrent = this.getRegistrableDomain(cleanCurrent);
+
+    return Boolean(regTarget && regCurrent && regTarget === regCurrent);
+  }
+
   private static listenForExfiltration(): void {
     if (typeof window === 'undefined') return;
 
@@ -129,9 +182,12 @@ export class NetworkExfiltrationInterceptor {
         targetHost = url;
       }
 
+      const currentHost = (typeof window !== 'undefined' && window.location ? window.location.hostname : '').toLowerCase();
+
       if (
         !targetHost ||
-        targetHost === window.location.hostname ||
+        targetHost === currentHost ||
+        NetworkExfiltrationInterceptor.isSameSite(targetHost, currentHost) ||
         isWhitelisted(targetHost) ||
         isAccreditedPaymentGateway(targetHost) ||
         UserWhitelistManager.isDomainAllowedSync(targetHost)
