@@ -98,4 +98,17 @@ describe('HiddenFieldDetector - Dedicated Unit Tests', () => {
     expect(results[0].triggered).toBe(true);
     expect((results[0].details?.cloakingTechniques as string[])[0]).toContain('opacity');
   });
+
+  it('detects cloaked input hidden via clip-path: inset(100%)', () => {
+    const hiddenInput = document.createElement('input');
+    hiddenInput.type = 'text';
+    hiddenInput.name = 'card_number';
+    hiddenInput.style.clipPath = 'inset(100%)';
+    form.appendChild(hiddenInput);
+
+    const results = detector.scan(form, dummyContext);
+    expect(results).toHaveLength(1);
+    expect(results[0].triggered).toBe(true);
+    expect((results[0].details?.cloakingTechniques as string[])[0]).toContain('clip-path');
+  });
 });

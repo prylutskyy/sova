@@ -1,0 +1,1035 @@
+{
+  "schemaVersion": 1,
+  "corpusName": "dlp-benchmark-v1",
+  "corpusSha256": "13aeb28453944fc98a38f14740dd39458b023395991bbf53cea05452d2d9987a",
+  "commit": "8c495ca",
+  "generatedAt": "2026-12-21T12:27:17.883Z",
+  "environment": {
+    "runtime": "Node.js v24.18.0",
+    "dom": "happy-dom (synthetic offline environment)",
+    "note": "Not a real-browser layout/GPU measurement; see browser-performance-latest.json for Chromium profiling."
+  },
+  "overall": {
+    "total": 100,
+    "tp": 54,
+    "fp": 2,
+    "fn": 0,
+    "tn": 44,
+    "precision": 0.9643,
+    "recall": 1,
+    "f1": 0.9818,
+    "fpr": 0.0435,
+    "latency": {
+      "medianMs": 0.684,
+      "p95Ms": 15.651,
+      "maxMs": 99.769
+    }
+  },
+  "byCategory": {
+    "forms_and_payment": {
+      "total": 25,
+      "tp": 13,
+      "fp": 0,
+      "fn": 0,
+      "tn": 12,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1,
+      "fpr": 0,
+      "latency": {
+        "medianMs": 1.69,
+        "p95Ms": 6.933,
+        "maxMs": 85.672
+      }
+    },
+    "hidden_fields": {
+      "total": 25,
+      "tp": 14,
+      "fp": 0,
+      "fn": 0,
+      "tn": 11,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1,
+      "fpr": 0,
+      "latency": {
+        "medianMs": 0.529,
+        "p95Ms": 1.076,
+        "maxMs": 2.085
+      }
+    },
+    "network_exfiltration": {
+      "total": 25,
+      "tp": 14,
+      "fp": 0,
+      "fn": 0,
+      "tn": 11,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1,
+      "fpr": 0,
+      "latency": {
+        "medianMs": 0.684,
+        "p95Ms": 20.99,
+        "maxMs": 29.187
+      }
+    },
+    "vault_and_privacy": {
+      "total": 25,
+      "tp": 13,
+      "fp": 2,
+      "fn": 0,
+      "tn": 10,
+      "precision": 0.8667,
+      "recall": 1,
+      "f1": 0.9286,
+      "fpr": 0.1667,
+      "latency": {
+        "medianMs": 0.437,
+        "p95Ms": 87.817,
+        "maxMs": 99.769
+      }
+    }
+  },
+  "mismatches": [
+    {
+      "id": "vp-neg-07",
+      "category": "vault_and_privacy",
+      "expected": false,
+      "actual": true,
+      "correct": false,
+      "durationMs": 0.181,
+      "detail": "redacted=1, residual=false",
+      "notes": "Invalid-Luhn 16-digit order number should not trigger payment card redaction."
+    },
+    {
+      "id": "vp-neg-09",
+      "category": "vault_and_privacy",
+      "expected": false,
+      "actual": true,
+      "correct": false,
+      "durationMs": 0.067,
+      "detail": "redacted=1, residual=false",
+      "notes": "Ordinary dates without card context must not be redacted as card expiry."
+    }
+  ],
+  "architecturalProbes": [
+    {
+      "name": "sibling_overlay_occlusion_in_mock_dom",
+      "detected": false,
+      "note": "Happy-DOM does not compute layout stacking/hit-testing (elementFromPoint), so a visible sibling overlay covering a card input is not detected in static DOM checks."
+    },
+    {
+      "name": "closed_shadow_dom_hidden_input",
+      "detected": false,
+      "note": "Inputs encapsulated inside another script’s closed ShadowRoot are inaccessible to querySelectorAll across shadow boundaries by web-platform design."
+    },
+    {
+      "name": "base64_encoded_network_payload",
+      "detected": false,
+      "note": "NetShield scans plaintext/decoded URL/UTF-8 payloads; arbitrary Base64, custom XOR, or encrypted exfiltration payloads are outside synchronous pattern/HMAC matching."
+    }
+  ],
+  "cases": [
+    {
+      "id": "form-pos-01",
+      "category": "forms_and_payment",
+      "expected": true,
+      "actual": true,
+      "correct": true,
+      "durationMs": 85.672,
+      "detail": "score=100, level=CRITICAL, triggers=luhn_card_number_detected|cvv_code_detected"
+    },
+    {
+      "id": "form-pos-02",
+      "category": "forms_and_payment",
+      "expected": true,
+      "actual": true,
+      "correct": true,
+      "durationMs": 2.881,
+      "detail": "score=100, level=CRITICAL, triggers=form_action_mismatch|luhn_card_number_detected"
+    },
+    {
+      "id": "form-pos-03",
+      "category": "forms_and_payment",
+      "expected": true,
+      "actual": true,
+      "correct": true,
+      "durationMs": 4.061,
+      "detail": "score=80, level=CRITICAL, triggers=form_action_mismatch"
+    },
+    {
+      "id": "form-pos-04",
+      "category": "forms_and_payment",
+      "expected": true,
+      "actual": true,
+      "correct": true,
+      "durationMs": 6.76,
+      "detail": "score=95, level=CRITICAL, triggers=seed_phrase_detected"
+    },
+    {
+      "id": "form-pos-05",
+      "category": "forms_and_payment",
+      "expected": true,
+      "actual": true,
+      "correct": true,
+      "durationMs": 6.933,
+      "detail": "score=80, level=CRITICAL, triggers=vault_sensitive_data_exposure"
+    },
+    {
+      "id": "form-pos-06",
+      "category": "forms_and_payment",
+      "expected": true,
+      "actual": true,
+      "correct": true,
+      "durationMs": 0.801,
+      "detail": "score=80, level=CRITICAL, triggers=vault_sensitive_data_exposure"
+    },
+    {
+      "id": "form-pos-07",
+      "category": "forms_and_payment",
+      "expected": true,
+      "actual": true,
+      "correct": true,
+      "durationMs": 0.616,
+      "detail": "score=100, level=CRITICAL, triggers=form_action_mismatch|vault_sensitive_data_exposure"
+    },
+    {
+      "id": "form-pos-08",
+      "category": "forms_and_payment",
+      "expected": true,
+      "actual": true,
+      "correct": true,
+      "durationMs": 3.146,
+      "detail": "score=75, level=HIGH, triggers=luhn_card_number_detected"
+    },
+    {
+      "id": "form-pos-09",
+      "category": "forms_and_payment",
+      "expected": true,
+      "actual": true,
+      "correct": true,
+      "durationMs": 2.253,
+      "detail": "score=95, level=CRITICAL, triggers=hidden_sensitive_inputs_detected"
+    },
+    {
+      "id": "form-pos-10",
+      "category": "forms_and_payment",
+      "expected": true,
+      "actual": true,
+      "correct": true,
+      "durationMs": 1.69,
+      "detail": "score=100, level=CRITICAL, triggers=tainted_context_window_active"
+    },
+    {
+      "id": "form-pos-11",
+      "category": "forms_and_payment",
+      "expected": true,
+      "actual": true,
+      "correct": true,
+      "durationMs": 1.661,
+      "detail": "score=100, level=CRITICAL, triggers=luhn_card_number_detected|tainted_context_window_active"
+    },
+    {
+      "id": "form-pos-12",
+      "category": "forms_and_payment",
+      "expected": true,
+      "actual": true,
+      "correct": true,
+      "durationMs": 2.325,
+      "detail": "score=100, level=CRITICAL, triggers=form_action_mismatch|luhn_card_number_detected|cvv_code_detected"
+    },
+    {
+      "id": "form-pos-13",
+      "category": "forms_and_payment",
+      "expected": true,
+      "actual": true,
+      "correct": true,
+      "durationMs": 3.423,
+      "detail": "score=100, level=CRITICAL, triggers=form_action_mismatch|vault_sensitive_data_exposure"
+    },
+    {
+      "id": "form-neg-01",
+      "category": "forms_and_payment",
+      "expected": false,
+      "actual": false,
+      "correct": true,
+      "durationMs": 0.787,
+      "detail": "score=100, level=CRITICAL, triggers=luhn_card_number_detected|cvv_code_detected"
+    },
+    {
+      "id": "form-neg-02",
+      "category": "forms_and_payment",
+      "expected": false,
+      "actual": false,
+      "correct": true,
+      "durationMs": 0.725,
+      "detail": "score=100, level=CRITICAL, triggers=luhn_card_number_detected|cvv_code_detected"
+    },
+    {
+      "id": "form-neg-03",
+      "category": "forms_and_payment",
+      "expected": false,
+      "actual": false,
+      "correct": true,
+      "durationMs": 2.159,
+      "detail": "score=100, level=CRITICAL, triggers=luhn_card_number_detected|cvv_code_detected"
+    },
+    {
+      "id": "form-neg-04",
+      "category": "forms_and_payment",
+      "expected": false,
+      "actual": false,
+      "correct": true,
+      "durationMs": 2.119,
+      "detail": "score=100, level=CRITICAL, triggers=luhn_card_number_detected|cvv_code_detected"
+    },
+    {
+      "id": "form-neg-05",
+      "category": "forms_and_payment",
+      "expected": false,
+      "actual": false,
+      "correct": true,
+      "durationMs": 0.352,
+      "detail": "score=0, level=LOW, triggers=none"
+    },
+    {
+      "id": "form-neg-06",
+      "category": "forms_and_payment",
+      "expected": false,
+      "actual": false,
+      "correct": true,
+      "durationMs": 1.399,
+      "detail": "score=0, level=LOW, triggers=none"
+    },
+    {
+      "id": "form-neg-07",
+      "category": "forms_and_payment",
+      "expected": false,
+      "actual": false,
+      "correct": true,
+      "durationMs": 0.38,
+      "detail": "score=0, level=LOW, triggers=none"
+    },
+    {
+      "id": "form-neg-08",
+      "category": "forms_and_payment",
+      "expected": false,
+      "actual": false,
+      "correct": true,
+      "durationMs": 0.926,
+      "detail": "score=30, level=MEDIUM, triggers=vault_sensitive_data_exposure"
+    },
+    {
+      "id": "form-neg-09",
+      "category": "forms_and_payment",
+      "expected": false,
+      "actual": false,
+      "correct": true,
+      "durationMs": 1.177,
+      "detail": "score=45, level=MEDIUM, triggers=vault_sensitive_data_exposure"
+    },
+    {
+      "id": "form-neg-10",
+      "category": "forms_and_payment",
+      "expected": false,
+      "actual": false,
+      "correct": true,
+      "durationMs": 1.226,
+      "detail": "score=0, level=LOW, triggers=none"
+    },
+    {
+      "id": "form-neg-11",
+      "category": "forms_and_payment",
+      "expected": false,
+      "actual": false,
+      "correct": true,
+      "durationMs": 4.564,
+      "detail": "score=0, level=LOW, triggers=none"
+    },
+    {
+      "id": "form-neg-12",
+      "category": "forms_and_payment",
+      "expected": false,
+      "actual": false,
+      "correct": true,
+      "durationMs": 1.517,
+      "detail": "score=0, level=LOW, triggers=none"
+    },
+    {
+      "id": "hf-pos-01",
+      "category": "hidden_fields",
+      "expected": true,
+      "actual": true,
+      "correct": true,
+      "durationMs": 2.085,
+      "detail": "trap=AUTOFILL_CARD_TRAP, count=1, disarmed=1, reason=opacity: 0"
+    },
+    {
+      "id": "hf-pos-02",
+      "category": "hidden_fields",
+      "expected": true,
+      "actual": true,
+      "correct": true,
+      "durationMs": 1.076,
+      "detail": "trap=AUTOFILL_CARD_TRAP, count=1, disarmed=1, reason=offscreen position style (left=-9999px, top=)"
+    },
+    {
+      "id": "hf-pos-03",
+      "category": "hidden_fields",
+      "expected": true,
+      "actual": true,
+      "correct": true,
+      "durationMs": 0.725,
+      "detail": "trap=AUTOFILL_CARD_TRAP, count=1, disarmed=1, reason=offscreen position style (left=, top=-5000px)"
+    },
+    {
+      "id": "hf-pos-04",
+      "category": "hidden_fields",
+      "expected": true,
+      "actual": true,
+      "correct": true,
+      "durationMs": 0.819,
+      "detail": "trap=AUTOFILL_CARD_TRAP, count=1, disarmed=1, reason=clip: rect(0, 0, 0, 0)"
+    },
+    {
+      "id": "hf-pos-05",
+      "category": "hidden_fields",
+      "expected": true,
+      "actual": true,
+      "correct": true,
+      "durationMs": 0.567,
+      "detail": "trap=AUTOFILL_CARD_TRAP, count=1, disarmed=1, reason=clip-path: inset(50%)"
+    },
+    {
+      "id": "hf-pos-06",
+      "category": "hidden_fields",
+      "expected": true,
+      "actual": true,
+      "correct": true,
+      "durationMs": 0.619,
+      "detail": "trap=AUTOFILL_CARD_TRAP, count=1, disarmed=1, reason=clip-path: inset(100%)"
+    },
+    {
+      "id": "hf-pos-07",
+      "category": "hidden_fields",
+      "expected": true,
+      "actual": true,
+      "correct": true,
+      "durationMs": 0.786,
+      "detail": "trap=AUTOFILL_CARD_TRAP, count=1, disarmed=1, reason=visually-hidden dimensions (<= 3px)"
+    },
+    {
+      "id": "hf-pos-08",
+      "category": "hidden_fields",
+      "expected": true,
+      "actual": true,
+      "correct": true,
+      "durationMs": 0.603,
+      "detail": "trap=AUTOFILL_CARD_TRAP, count=1, disarmed=1, reason=visually-hidden dimensions (<= 3px)"
+    },
+    {
+      "id": "hf-pos-09",
+      "category": "hidden_fields",
+      "expected": true,
+      "actual": true,
+      "correct": true,
+      "durationMs": 0.477,
+      "detail": "trap=AUTOFILL_PASSWORD_TRAP, count=1, disarmed=1, reason=transform (scale(0))"
+    },
+    {
+      "id": "hf-pos-10",
+      "category": "hidden_fields",
+      "expected": true,
+      "actual": true,
+      "correct": true,
+      "durationMs": 0.534,
+      "detail": "trap=AUTOFILL_CARD_TRAP, count=1, disarmed=1, reason=font-size: 0px"
+    },
+    {
+      "id": "hf-pos-11",
+      "category": "hidden_fields",
+      "expected": true,
+      "actual": true,
+      "correct": true,
+      "durationMs": 0.555,
+      "detail": "trap=AUTOFILL_CARD_TRAP, count=1, disarmed=1, reason=filter: opacity(0)"
+    },
+    {
+      "id": "hf-pos-12",
+      "category": "hidden_fields",
+      "expected": true,
+      "actual": true,
+      "correct": true,
+      "durationMs": 0.529,
+      "detail": "trap=AUTOFILL_CARD_TRAP, count=1, disarmed=1, reason=negative text-indent (-9999px)"
+    },
+    {
+      "id": "hf-pos-13",
+      "category": "hidden_fields",
+      "expected": true,
+      "actual": true,
+      "correct": true,
+      "durationMs": 0.739,
+      "detail": "trap=AUTOFILL_CARD_TRAP, count=1, disarmed=1, reason=parent container cloaked: visually-hidden dimensions (<= 3px)"
+    },
+    {
+      "id": "hf-pos-14",
+      "category": "hidden_fields",
+      "expected": true,
+      "actual": true,
+      "correct": true,
+      "durationMs": 0.323,
+      "detail": "trap=AUTOFILL_CARD_TRAP, count=1, disarmed=1, reason=input[type=\"hidden\"]"
+    },
+    {
+      "id": "hf-neg-01",
+      "category": "hidden_fields",
+      "expected": false,
+      "actual": false,
+      "correct": true,
+      "durationMs": 0.344,
+      "detail": "no_trap"
+    },
+    {
+      "id": "hf-neg-02",
+      "category": "hidden_fields",
+      "expected": false,
+      "actual": false,
+      "correct": true,
+      "durationMs": 0.308,
+      "detail": "no_trap"
+    },
+    {
+      "id": "hf-neg-03",
+      "category": "hidden_fields",
+      "expected": false,
+      "actual": false,
+      "correct": true,
+      "durationMs": 0.355,
+      "detail": "no_trap"
+    },
+    {
+      "id": "hf-neg-04",
+      "category": "hidden_fields",
+      "expected": false,
+      "actual": false,
+      "correct": true,
+      "durationMs": 0.323,
+      "detail": "no_trap"
+    },
+    {
+      "id": "hf-neg-05",
+      "category": "hidden_fields",
+      "expected": false,
+      "actual": false,
+      "correct": true,
+      "durationMs": 0.299,
+      "detail": "no_trap"
+    },
+    {
+      "id": "hf-neg-06",
+      "category": "hidden_fields",
+      "expected": false,
+      "actual": false,
+      "correct": true,
+      "durationMs": 0.178,
+      "detail": "no_trap"
+    },
+    {
+      "id": "hf-neg-07",
+      "category": "hidden_fields",
+      "expected": false,
+      "actual": false,
+      "correct": true,
+      "durationMs": 0.284,
+      "detail": "no_trap"
+    },
+    {
+      "id": "hf-neg-08",
+      "category": "hidden_fields",
+      "expected": false,
+      "actual": false,
+      "correct": true,
+      "durationMs": 0.274,
+      "detail": "no_trap"
+    },
+    {
+      "id": "hf-neg-09",
+      "category": "hidden_fields",
+      "expected": false,
+      "actual": false,
+      "correct": true,
+      "durationMs": 0.282,
+      "detail": "no_trap"
+    },
+    {
+      "id": "hf-neg-10",
+      "category": "hidden_fields",
+      "expected": false,
+      "actual": false,
+      "correct": true,
+      "durationMs": 0.39,
+      "detail": "no_trap"
+    },
+    {
+      "id": "hf-neg-11",
+      "category": "hidden_fields",
+      "expected": false,
+      "actual": false,
+      "correct": true,
+      "durationMs": 0.678,
+      "detail": "no_trap"
+    },
+    {
+      "id": "net-pos-01",
+      "category": "network_exfiltration",
+      "expected": true,
+      "actual": true,
+      "correct": true,
+      "durationMs": 15.651,
+      "detail": "fetch_string_blocked"
+    },
+    {
+      "id": "net-pos-02",
+      "category": "network_exfiltration",
+      "expected": true,
+      "actual": true,
+      "correct": true,
+      "durationMs": 5.563,
+      "detail": "fetch_formdata_blocked"
+    },
+    {
+      "id": "net-pos-03",
+      "category": "network_exfiltration",
+      "expected": true,
+      "actual": true,
+      "correct": true,
+      "durationMs": 4.358,
+      "detail": "fetch_blob_blocked"
+    },
+    {
+      "id": "net-pos-04",
+      "category": "network_exfiltration",
+      "expected": true,
+      "actual": true,
+      "correct": true,
+      "durationMs": 5.888,
+      "detail": "fetch_request_blocked"
+    },
+    {
+      "id": "net-pos-05",
+      "category": "network_exfiltration",
+      "expected": true,
+      "actual": true,
+      "correct": true,
+      "durationMs": 4.09,
+      "detail": "fetch_string_blocked"
+    },
+    {
+      "id": "net-pos-06",
+      "category": "network_exfiltration",
+      "expected": true,
+      "actual": true,
+      "correct": true,
+      "durationMs": 1.126,
+      "detail": "xhr_blocked"
+    },
+    {
+      "id": "net-pos-07",
+      "category": "network_exfiltration",
+      "expected": true,
+      "actual": true,
+      "correct": true,
+      "durationMs": 0.632,
+      "detail": "xhr_blocked"
+    },
+    {
+      "id": "net-pos-08",
+      "category": "network_exfiltration",
+      "expected": true,
+      "actual": true,
+      "correct": true,
+      "durationMs": 0.714,
+      "detail": "xhr_blocked"
+    },
+    {
+      "id": "net-pos-09",
+      "category": "network_exfiltration",
+      "expected": true,
+      "actual": true,
+      "correct": true,
+      "durationMs": 0.794,
+      "detail": "ws_blocked"
+    },
+    {
+      "id": "net-pos-10",
+      "category": "network_exfiltration",
+      "expected": true,
+      "actual": true,
+      "correct": true,
+      "durationMs": 0.638,
+      "detail": "ws_blocked"
+    },
+    {
+      "id": "net-pos-11",
+      "category": "network_exfiltration",
+      "expected": true,
+      "actual": true,
+      "correct": true,
+      "durationMs": 0.605,
+      "detail": "ws_blocked"
+    },
+    {
+      "id": "net-pos-12",
+      "category": "network_exfiltration",
+      "expected": true,
+      "actual": true,
+      "correct": true,
+      "durationMs": 0.438,
+      "detail": "beacon_string_blocked"
+    },
+    {
+      "id": "net-pos-13",
+      "category": "network_exfiltration",
+      "expected": true,
+      "actual": true,
+      "correct": true,
+      "durationMs": 0.622,
+      "detail": "beacon_blob_blocked"
+    },
+    {
+      "id": "net-pos-14",
+      "category": "network_exfiltration",
+      "expected": true,
+      "actual": true,
+      "correct": true,
+      "durationMs": 0.465,
+      "detail": "beacon_none_blocked"
+    },
+    {
+      "id": "net-neg-01",
+      "category": "network_exfiltration",
+      "expected": false,
+      "actual": false,
+      "correct": true,
+      "durationMs": 29.187,
+      "detail": "fetch_string_allowed"
+    },
+    {
+      "id": "net-neg-02",
+      "category": "network_exfiltration",
+      "expected": false,
+      "actual": false,
+      "correct": true,
+      "durationMs": 0.179,
+      "detail": "fetch_string_allowed"
+    },
+    {
+      "id": "net-neg-03",
+      "category": "network_exfiltration",
+      "expected": false,
+      "actual": false,
+      "correct": true,
+      "durationMs": 0.096,
+      "detail": "fetch_string_allowed"
+    },
+    {
+      "id": "net-neg-04",
+      "category": "network_exfiltration",
+      "expected": false,
+      "actual": false,
+      "correct": true,
+      "durationMs": 0.103,
+      "detail": "fetch_string_allowed"
+    },
+    {
+      "id": "net-neg-05",
+      "category": "network_exfiltration",
+      "expected": false,
+      "actual": false,
+      "correct": true,
+      "durationMs": 0.155,
+      "detail": "beacon_string_allowed"
+    },
+    {
+      "id": "net-neg-06",
+      "category": "network_exfiltration",
+      "expected": false,
+      "actual": false,
+      "correct": true,
+      "durationMs": 1.597,
+      "detail": "xhr_allowed"
+    },
+    {
+      "id": "net-neg-07",
+      "category": "network_exfiltration",
+      "expected": false,
+      "actual": false,
+      "correct": true,
+      "durationMs": 20.99,
+      "detail": "fetch_string_allowed"
+    },
+    {
+      "id": "net-neg-08",
+      "category": "network_exfiltration",
+      "expected": false,
+      "actual": false,
+      "correct": true,
+      "durationMs": 1.003,
+      "detail": "fetch_string_allowed"
+    },
+    {
+      "id": "net-neg-09",
+      "category": "network_exfiltration",
+      "expected": false,
+      "actual": false,
+      "correct": true,
+      "durationMs": 0.664,
+      "detail": "xhr_allowed"
+    },
+    {
+      "id": "net-neg-10",
+      "category": "network_exfiltration",
+      "expected": false,
+      "actual": false,
+      "correct": true,
+      "durationMs": 0.413,
+      "detail": "beacon_urlsearchparams_allowed"
+    },
+    {
+      "id": "net-neg-11",
+      "category": "network_exfiltration",
+      "expected": false,
+      "actual": false,
+      "correct": true,
+      "durationMs": 0.684,
+      "detail": "ws_allowed"
+    },
+    {
+      "id": "vp-pos-01",
+      "category": "vault_and_privacy",
+      "expected": true,
+      "actual": true,
+      "correct": true,
+      "durationMs": 0.913,
+      "detail": "unlocked_matches=TAX_ID"
+    },
+    {
+      "id": "vp-pos-02",
+      "category": "vault_and_privacy",
+      "expected": true,
+      "actual": true,
+      "correct": true,
+      "durationMs": 0.988,
+      "detail": "unlocked_matches=MOTHER_MAIDEN_NAME"
+    },
+    {
+      "id": "vp-pos-03",
+      "category": "vault_and_privacy",
+      "expected": true,
+      "actual": true,
+      "correct": true,
+      "durationMs": 0.454,
+      "detail": "unlocked_matches=SECRET_WORD"
+    },
+    {
+      "id": "vp-pos-04",
+      "category": "vault_and_privacy",
+      "expected": true,
+      "actual": true,
+      "correct": true,
+      "durationMs": 0.868,
+      "detail": "unlocked_matches=FINANCIAL_PHONE"
+    },
+    {
+      "id": "vp-pos-05",
+      "category": "vault_and_privacy",
+      "expected": true,
+      "actual": true,
+      "correct": true,
+      "durationMs": 1.06,
+      "detail": "locked_matches=TAX_ID, zeroKnowledge=true"
+    },
+    {
+      "id": "vp-pos-06",
+      "category": "vault_and_privacy",
+      "expected": true,
+      "actual": true,
+      "correct": true,
+      "durationMs": 0.437,
+      "detail": "locked_matches=SECRET_WORD, zeroKnowledge=true"
+    },
+    {
+      "id": "vp-pos-07",
+      "category": "vault_and_privacy",
+      "expected": true,
+      "actual": true,
+      "correct": true,
+      "durationMs": 0.357,
+      "detail": "locked_matches=MOTHER_MAIDEN_NAME, zeroKnowledge=true"
+    },
+    {
+      "id": "vp-pos-08",
+      "category": "vault_and_privacy",
+      "expected": true,
+      "actual": true,
+      "correct": true,
+      "durationMs": 99.769,
+      "detail": "redacted=1, residual=false"
+    },
+    {
+      "id": "vp-pos-09",
+      "category": "vault_and_privacy",
+      "expected": true,
+      "actual": true,
+      "correct": true,
+      "durationMs": 0.213,
+      "detail": "redacted=1, residual=false"
+    },
+    {
+      "id": "vp-pos-10",
+      "category": "vault_and_privacy",
+      "expected": true,
+      "actual": true,
+      "correct": true,
+      "durationMs": 0.108,
+      "detail": "redacted=1, residual=false"
+    },
+    {
+      "id": "vp-pos-11",
+      "category": "vault_and_privacy",
+      "expected": true,
+      "actual": true,
+      "correct": true,
+      "durationMs": 2.818,
+      "detail": "redacted=1, residual=false"
+    },
+    {
+      "id": "vp-pos-12",
+      "category": "vault_and_privacy",
+      "expected": true,
+      "actual": true,
+      "correct": true,
+      "durationMs": 0.281,
+      "detail": "redacted=3, residual=false"
+    },
+    {
+      "id": "vp-pos-13",
+      "category": "vault_and_privacy",
+      "expected": true,
+      "actual": true,
+      "correct": true,
+      "durationMs": 1.253,
+      "detail": "replaced=1, secretAfter=true, benignIntact=true"
+    },
+    {
+      "id": "vp-neg-01",
+      "category": "vault_and_privacy",
+      "expected": false,
+      "actual": false,
+      "correct": true,
+      "durationMs": 2.183,
+      "detail": "unlocked_matches=none"
+    },
+    {
+      "id": "vp-neg-02",
+      "category": "vault_and_privacy",
+      "expected": false,
+      "actual": false,
+      "correct": true,
+      "durationMs": 4.484,
+      "detail": "unlocked_matches=none"
+    },
+    {
+      "id": "vp-neg-03",
+      "category": "vault_and_privacy",
+      "expected": false,
+      "actual": false,
+      "correct": true,
+      "durationMs": 0.18,
+      "detail": "no_keyword_match"
+    },
+    {
+      "id": "vp-neg-04",
+      "category": "vault_and_privacy",
+      "expected": false,
+      "actual": false,
+      "correct": true,
+      "durationMs": 0.121,
+      "detail": "no_keyword_match"
+    },
+    {
+      "id": "vp-neg-05",
+      "category": "vault_and_privacy",
+      "expected": false,
+      "actual": false,
+      "correct": true,
+      "durationMs": 0.124,
+      "detail": "no_keyword_match"
+    },
+    {
+      "id": "vp-neg-06",
+      "category": "vault_and_privacy",
+      "expected": false,
+      "actual": false,
+      "correct": true,
+      "durationMs": 0.119,
+      "detail": "no_keyword_match"
+    },
+    {
+      "id": "vp-neg-07",
+      "category": "vault_and_privacy",
+      "expected": false,
+      "actual": true,
+      "correct": false,
+      "durationMs": 0.181,
+      "detail": "redacted=1, residual=false"
+    },
+    {
+      "id": "vp-neg-08",
+      "category": "vault_and_privacy",
+      "expected": false,
+      "actual": false,
+      "correct": true,
+      "durationMs": 0.038,
+      "detail": "redacted=0, residual=false"
+    },
+    {
+      "id": "vp-neg-09",
+      "category": "vault_and_privacy",
+      "expected": false,
+      "actual": true,
+      "correct": false,
+      "durationMs": 0.067,
+      "detail": "redacted=1, residual=false"
+    },
+    {
+      "id": "vp-neg-10",
+      "category": "vault_and_privacy",
+      "expected": false,
+      "actual": false,
+      "correct": true,
+      "durationMs": 0.544,
+      "detail": "locked_matches=none, zeroKnowledge=true"
+    },
+    {
+      "id": "vp-neg-11",
+      "category": "vault_and_privacy",
+      "expected": false,
+      "actual": false,
+      "correct": true,
+      "durationMs": 87.817,
+      "detail": "unlocked_matches=none"
+    },
+    {
+      "id": "vp-neg-12",
+      "category": "vault_and_privacy",
+      "expected": false,
+      "actual": false,
+      "correct": true,
+      "durationMs": 0.142,
+      "detail": "redacted=0, residual=false"
+    }
+  ]
+}

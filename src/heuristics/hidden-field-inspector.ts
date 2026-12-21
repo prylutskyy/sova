@@ -398,9 +398,15 @@ export class HiddenFieldInspector {
       return { isCloaked: true, reason: `clip: ${clip}`, cloakingTechnique: 'CLIP_RECT' };
     }
 
-    // H. CSS clip-path: inset / circle(0) / polygon(0)
+    // H. CSS clip-path: inset(50%..100%) / circle(0) / polygon(0)
     const clipPath = (style.clipPath || (style as any).webkitClipPath || inlineStyle.clipPath || '').toLowerCase();
-    if (clipPath && (clipPath.includes('inset(50%)') || clipPath.includes('circle(0') || clipPath.includes('polygon(0'))) {
+    if (
+      clipPath &&
+      (clipPath.includes('inset(50%)') ||
+        /inset\(\s*(?:[5-9]\d|100)%/.test(clipPath) ||
+        clipPath.includes('circle(0') ||
+        clipPath.includes('polygon(0'))
+    ) {
       return { isCloaked: true, reason: `clip-path: ${clipPath}`, cloakingTechnique: 'CLIP_PATH' };
     }
 
@@ -438,11 +444,12 @@ export class HiddenFieldInspector {
     }
 
     // J. getBoundingClientRect (у реальному браузері з активним лейаутом)
-    const isMockDom = typeof navigator !== 'undefined' && (
-      navigator.userAgent.includes('happy-dom') ||
-      navigator.userAgent.includes('jsdom') ||
-      (globalThis as any).process?.env?.VITEST
-    );
+    const ua = typeof navigator !== 'undefined' ? (navigator.userAgent || '').toLowerCase() : '';
+    const isMockDom =
+      ua.includes('happy-dom') ||
+      ua.includes('happydom') ||
+      ua.includes('jsdom') ||
+      Boolean((globalThis as any).process?.env?.VITEST);
 
     if (!isMockDom && typeof el.getBoundingClientRect === 'function') {
       const rect = el.getBoundingClientRect();

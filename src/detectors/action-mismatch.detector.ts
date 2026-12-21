@@ -49,7 +49,7 @@ export class ActionMismatchDetector implements IFormDetector {
       ];
     }
 
-    // Делегування детальних перевірок субдоменів
-    return [checkFormActionMismatch(form)];
+    // Делегування детальних перевірок субдоменів з явним currentHost
+    return [checkFormActionMismatch(form, currentHost)];
   }
 }

@@ -1,0 +1,297 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-21T12:27:19.269Z",
+  "commit": "8c495ca",
+  "environment": {
+    "platform": "win32 10.0.26100 (x64)",
+    "cpu": "AMD Ryzen 7 6800H with Radeon Graphics         ",
+    "cpuCores": 16,
+    "totalRamGB": 31.2,
+    "nodeVersion": "v24.18.0",
+    "chromiumVersion": "161.0.8219.4",
+    "mode": "headless Chromium (channel: chromium) with MV3 --load-extension"
+  },
+  "baseline": {
+    "withExtension": false,
+    "serviceWorkerActive": false,
+    "serviceWorkerUrl": null,
+    "serviceWorkerHeapMB": null,
+    "singleTab": {
+      "index": {
+        "jsHeapUsedBytes": 731020,
+        "jsHeapTotalBytes": 1048576,
+        "jsHeapUsedMB": 0.7,
+        "jsHeapTotalMB": 1,
+        "nodes": 205,
+        "scriptDurationMs": 0,
+        "taskDurationMs": 3.91
+      },
+      "stress": {
+        "jsHeapUsedBytes": 724436,
+        "jsHeapTotalBytes": 1048576,
+        "jsHeapUsedMB": 0.69,
+        "jsHeapTotalMB": 1,
+        "nodes": 483,
+        "scriptDurationMs": 0,
+        "taskDurationMs": 4.75
+      }
+    },
+    "multiTab": {
+      "tabCount": 6,
+      "totalJsHeapUsedMB": 4.46,
+      "totalJsHeapTotalMB": 6.5,
+      "avgJsHeapUsedMB": 0.74,
+      "tabs": [
+        {
+          "page": "index.html",
+          "jsHeapUsedMB": 0.7,
+          "jsHeapTotalMB": 1,
+          "nodes": 205,
+          "taskDurationMs": 4.86
+        },
+        {
+          "page": "gateway-test.html",
+          "jsHeapUsedMB": 0.71,
+          "jsHeapTotalMB": 1,
+          "nodes": 177,
+          "taskDurationMs": 4.31
+        },
+        {
+          "page": "delivery-scam.html",
+          "jsHeapUsedMB": 0.71,
+          "jsHeapTotalMB": 1,
+          "nodes": 200,
+          "taskDurationMs": 4.33
+        },
+        {
+          "page": "crypto-course.html",
+          "jsHeapUsedMB": 0.71,
+          "jsHeapTotalMB": 1,
+          "nodes": 184,
+          "taskDurationMs": 4.34
+        },
+        {
+          "page": "fake-survey.html",
+          "jsHeapUsedMB": 0.71,
+          "jsHeapTotalMB": 1,
+          "nodes": 185,
+          "taskDurationMs": 4.49
+        },
+        {
+          "page": "marketplace-chat.html",
+          "jsHeapUsedMB": 0.94,
+          "jsHeapTotalMB": 1.5,
+          "nodes": 336,
+          "taskDurationMs": 3.95
+        }
+      ]
+    },
+    "initLatencyMs": null,
+    "domMutationBurstMs": {
+      "mean": 4.445,
+      "p50": 2.7,
+      "p95": 7.3,
+      "max": 7.4,
+      "samples": 20
+    },
+    "netOverheadMs": {
+      "fetch": {
+        "mean": 1.177,
+        "p50": 1.1,
+        "p95": 1.5,
+        "max": 4.2,
+        "samples": 200
+      },
+      "xhr": {
+        "mean": 1.116,
+        "p50": 1.1,
+        "p95": 1.4,
+        "max": 2.8,
+        "samples": 200
+      },
+      "sendBeacon": {
+        "mean": 0.093,
+        "p50": 0.1,
+        "p95": 0.2,
+        "max": 0.2,
+        "samples": 200
+      }
+    },
+    "netShieldExfilBlocked": null,
+    "demoScenarios": []
+  },
+  "withSova": {
+    "withExtension": true,
+    "serviceWorkerActive": true,
+    "serviceWorkerUrl": "chrome-extension://lokbhleccjohldffchoeohjghnnkjdjk/background.js",
+    "serviceWorkerHeapMB": 0.61,
+    "singleTab": {
+      "index": {
+        "jsHeapUsedBytes": 1632572,
+        "jsHeapTotalBytes": 2273280,
+        "jsHeapUsedMB": 1.56,
+        "jsHeapTotalMB": 2.17,
+        "nodes": 205,
+        "scriptDurationMs": 0.22,
+        "taskDurationMs": 5.05,
+        "extensionLoadedAttr": "true"
+      },
+      "stress": {
+        "jsHeapUsedBytes": 1844884,
+        "jsHeapTotalBytes": 2797568,
+        "jsHeapUsedMB": 1.76,
+        "jsHeapTotalMB": 2.67,
+        "nodes": 483,
+        "scriptDurationMs": 0,
+        "taskDurationMs": 5.38
+      }
+    },
+    "multiTab": {
+      "tabCount": 6,
+      "totalJsHeapUsedMB": 10.92,
+      "totalJsHeapTotalMB": 16.84,
+      "avgJsHeapUsedMB": 1.82,
+      "tabs": [
+        {
+          "page": "index.html",
+          "jsHeapUsedMB": 1.56,
+          "jsHeapTotalMB": 2.17,
+          "nodes": 205,
+          "taskDurationMs": 4.81
+        },
+        {
+          "page": "gateway-test.html",
+          "jsHeapUsedMB": 1.67,
+          "jsHeapTotalMB": 2.67,
+          "nodes": 221,
+          "taskDurationMs": 5.39
+        },
+        {
+          "page": "delivery-scam.html",
+          "jsHeapUsedMB": 1.75,
+          "jsHeapTotalMB": 2.92,
+          "nodes": 444,
+          "taskDurationMs": 5.57
+        },
+        {
+          "page": "crypto-course.html",
+          "jsHeapUsedMB": 1.72,
+          "jsHeapTotalMB": 2.67,
+          "nodes": 228,
+          "taskDurationMs": 4.91
+        },
+        {
+          "page": "fake-survey.html",
+          "jsHeapUsedMB": 1.7,
+          "jsHeapTotalMB": 2.67,
+          "nodes": 229,
+          "taskDurationMs": 5.3
+        },
+        {
+          "page": "marketplace-chat.html",
+          "jsHeapUsedMB": 2.52,
+          "jsHeapTotalMB": 3.75,
+          "nodes": 336,
+          "taskDurationMs": 6.11
+        }
+      ]
+    },
+    "initLatencyMs": {
+      "mean": 105.98,
+      "p50": 79.9,
+      "p95": 154.4,
+      "max": 154.4,
+      "samples": 5
+    },
+    "domMutationBurstMs": {
+      "mean": 12.845,
+      "p50": 11.3,
+      "p95": 12.6,
+      "max": 40.4,
+      "samples": 20
+    },
+    "netOverheadMs": {
+      "fetch": {
+        "mean": 1.163,
+        "p50": 1.1,
+        "p95": 1.4,
+        "max": 5.1,
+        "samples": 200
+      },
+      "xhr": {
+        "mean": 1.112,
+        "p50": 1.1,
+        "p95": 1.4,
+        "max": 1.6,
+        "samples": 200
+      },
+      "sendBeacon": {
+        "mean": 0.126,
+        "p50": 0.1,
+        "p95": 0.2,
+        "max": 0.3,
+        "samples": 200
+      }
+    },
+    "netShieldExfilBlocked": {
+      "fetchBlocked": true,
+      "beaconBlocked": true,
+      "shortBodyQueryBlocked": true,
+      "closedShadowRootVerified": true
+    },
+    "demoScenarios": [
+      {
+        "scenario": "gateway-test.html",
+        "passed": true,
+        "detail": "loaded=true, disarmed=0, liqpayAction=true",
+        "pageErrors": [],
+        "consoleErrors": [],
+        "extensionErrors": []
+      },
+      {
+        "scenario": "delivery-scam.html",
+        "passed": true,
+        "detail": "{\"cardDisarmed\":true,\"expDisarmed\":true,\"cvvDisarmed\":true,\"shadowHostExists\":true,\"shadowRootClosed\":true}",
+        "pageErrors": [],
+        "consoleErrors": [],
+        "extensionErrors": []
+      },
+      {
+        "scenario": "crypto-course.html",
+        "passed": true,
+        "detail": "stayedOnPage=true, shadowHostClosed=true",
+        "pageErrors": [],
+        "consoleErrors": [],
+        "extensionErrors": []
+      },
+      {
+        "scenario": "fake-survey.html",
+        "passed": true,
+        "detail": "loaded=true, stayedOnPage=true, shadowHost=true, closed=true",
+        "pageErrors": [],
+        "consoleErrors": [],
+        "extensionErrors": []
+      },
+      {
+        "scenario": "marketplace-chat.html",
+        "passed": true,
+        "detail": "loaded=true, shadowHost=true, closed=true",
+        "pageErrors": [],
+        "consoleErrors": [],
+        "extensionErrors": []
+      }
+    ]
+  },
+  "deltas": {
+    "singleTabIndexHeapMB": 0.86,
+    "singleTabStressHeapMB": 1.07,
+    "multiTabTotalHeapMB": 6.46,
+    "multiTabAvgHeapMB": 1.08,
+    "domMutationP50Ms": 8.6,
+    "domMutationP95Ms": 5.3,
+    "netFetchMeanMs": -0.014,
+    "netXhrMeanMs": -0.004,
+    "netBeaconMeanMs": 0.033,
+    "netBeaconP95Ms": 0
+  }
+}

@@ -86,15 +86,22 @@ export class FormAnalysisPipeline {
       });
     }
 
+    const hasHiddenAutofillTrap = heuristics.some(
+      (h) => h.name === 'hidden_sensitive_inputs_detected' && h.triggered
+    );
+
     const assessment = RiskEngine.evaluate(
       heuristics,
       {
         action: 'submit',
         hasFilledSensitive:
           !formState.isEntirelyEmpty &&
-          (formState.hasFilledCvv ||
+          (formState.hasFilledCard ||
+            formState.hasFilledCvv ||
             formState.hasFilledPassword ||
-            hasRealVaultValueMatch),
+            formState.hasFilledSeedPhrase ||
+            hasRealVaultValueMatch ||
+            hasHiddenAutofillTrap),
         isEntirelyEmpty: formState.isEntirelyEmpty,
       },
       contextBonus

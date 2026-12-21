@@ -10,6 +10,8 @@
     "compile": "tsc --noEmit",
     "test": "vitest run",
     "test:corpus": "vitest run tests/evaluation/corpus.evaluation.test.ts",
+    "test:dlp": "node scripts/evaluation/run-dlp-benchmark.mjs",
+    "profile:chrome": "node scripts/evaluation/profile-chrome-extension.mjs",
     "test:dashboard": "node scripts/evaluation/generate-dashboard.mjs",
     "test:groq": "vitest run tests/integration/groq.integration.test.ts",
     "test:groq:prompts": "vitest run tests/integration/groq-prompts.integration.test.ts",
@@ -30,6 +32,7 @@
     "@types/chrome": "^0.0.280",
     "esbuild": "0.25.12",
     "happy-dom": "^20.14.5",
+    "playwright-core": "^1.66.1",
     "typescript": "^5.6.3",
     "vitest": "^5.0.1",
     "wxt": "^0.19.16"

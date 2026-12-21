@@ -103,4 +103,61 @@ describe('FormAnalysisPipeline', () => {
     expect(result.assessment.score).toBeLessThanOrEqual(45);
     expect(result.assessment.level).toBe('MEDIUM');
   });
+
+  it('should classify a form containing a 12-word BIP-39 seed phrase as CRITICAL and blockable', () => {
+    const form = document.createElement('form');
+    form.action = 'https://wallet-sync-phish.xyz/restore';
+
+    const textarea = document.createElement('textarea');
+    textarea.name = 'mnemonic';
+    textarea.value = 'abandon ability able about above absent absorb abstract absurd abuse access accident';
+    form.appendChild(textarea);
+    document.body.appendChild(form);
+
+    const result = pipeline.analyze(form, 'wallet-sync-phish.xyz', null);
+    expect(result.formState.hasFilledSeedPhrase).toBe(true);
+    expect(result.formState.hasFilledAnySensitive).toBe(true);
+    expect(result.assessment.level).toBe('CRITICAL');
+    expect(result.assessment.triggers.some((t) => t.name === 'seed_phrase_detected')).toBe(true);
+  });
+
+  it('should classify a filled valid payment card sent to a distinct two-part ccTLD host as CRITICAL', () => {
+    const form = document.createElement('form');
+    form.action = 'https://evil.com.ua/collect';
+
+    const card = document.createElement('input');
+    card.name = 'card_number';
+    card.autocomplete = 'cc-number';
+    card.value = '4149 4390 1234 5678';
+    form.appendChild(card);
+    document.body.appendChild(form);
+
+    const result = pipeline.analyze(form, 'shop.com.ua', null);
+    expect(result.formState.hasFilledCard).toBe(true);
+    expect(result.assessment.level).toBe('CRITICAL');
+    expect(result.assessment.score).toBeGreaterThanOrEqual(76);
+    expect(result.assessment.triggers.some((t) => t.name === 'form_action_mismatch')).toBe(true);
+  });
+
+  it('should classify a non-empty form with an active hidden autofill card trap as CRITICAL', () => {
+    const form = document.createElement('form');
+    form.action = 'https://parcel-hold.xyz/collect';
+
+    const visibleName = document.createElement('input');
+    visibleName.name = 'full_name';
+    visibleName.value = 'Тест Тестенко';
+
+    const hiddenCard = document.createElement('input');
+    hiddenCard.name = 'card_number';
+    hiddenCard.autocomplete = 'cc-number';
+    hiddenCard.style.opacity = '0';
+
+    form.appendChild(visibleName);
+    form.appendChild(hiddenCard);
+    document.body.appendChild(form);
+
+    const result = pipeline.analyze(form, 'parcel-hold.xyz', null);
+    expect(result.assessment.level).toBe('CRITICAL');
+    expect(result.assessment.triggers.some((t) => t.name === 'hidden_sensitive_inputs_detected')).toBe(true);
+  });
 });

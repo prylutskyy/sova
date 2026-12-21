@@ -30,6 +30,16 @@ export class CardCvvDetector implements IFormDetector {
       });
     }
 
+    if (formState.hasFilledSeedPhrase) {
+      results.push({
+        name: 'seed_phrase_detected',
+        triggered: true,
+        severity: 'CRITICAL',
+        scoreContribution: 60,
+        message: 'У формі введено мнемонічну Seed-фразу від криптогаманця!',
+      });
+    }
+
     return results;
   }
 }

@@ -102,4 +102,22 @@ describe('CardCvvDetector - Dedicated Unit Tests', () => {
     expect(cardTrigger?.scoreContribution).toBe(40);
     expect(cvvTrigger?.scoreContribution).toBe(40);
   });
+
+  it('detects a filled 12-word BIP-39 seed phrase as CRITICAL (+60) and ignores ordinary 12-word prose', () => {
+    const phraseInput = document.createElement('textarea');
+    phraseInput.name = 'recovery_phrase';
+    phraseInput.value = 'abandon ability able about above absent absorb abstract absurd abuse access accident';
+    form.appendChild(phraseInput);
+
+    const results = detector.scan(form, dummyContext);
+    const seedTrigger = results.find((r) => r.name === 'seed_phrase_detected');
+    expect(seedTrigger).toBeDefined();
+    expect(seedTrigger?.triggered).toBe(true);
+    expect(seedTrigger?.severity).toBe('CRITICAL');
+    expect(seedTrigger?.scoreContribution).toBe(60);
+
+    phraseInput.value = 'hello world today is a very sunny morning for walking outside together';
+    const benignResults = detector.scan(form, dummyContext);
+    expect(benignResults.find((r) => r.name === 'seed_phrase_detected')).toBeUndefined();
+  });
 });

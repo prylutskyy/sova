@@ -1,13 +1,14 @@
 import { HeuristicResult } from '../types';
 import { isAccreditedPaymentGateway } from '../core/payment-gateways';
+import { DomainTrustService } from '../core/domain-trust.service';
 
 /**
  * Перевірка розбіжності цільового домену форми (Form action mismatch).
  * Якщо форма відправляє дані на сторонній ресурс, перевіряється,
  * чи є цей ресурс сертифікованим платіжним шлюзом (Stripe, LiqPay, Portmone тощо).
  */
-export function checkFormActionMismatch(form: HTMLFormElement): HeuristicResult {
-  const currentHost = window.location.hostname.toLowerCase();
+export function checkFormActionMismatch(form: HTMLFormElement, currentHostOverride?: string): HeuristicResult {
+  const currentHost = (currentHostOverride || window.location.hostname || '').toLowerCase();
   const rawAction = form.getAttribute('action') || form.action;
 
   if (!rawAction || rawAction === '#' || rawAction.startsWith('javascript:')) {
@@ -47,11 +48,8 @@ export function checkFormActionMismatch(form: HTMLFormElement): HeuristicResult 
       };
     }
 
-    // 3. Перевірка споріднених субдоменів (наприклад auth.olx.ua та olx.ua)
-    const currentBase = currentHost.split('.').slice(-2).join('.');
-    const actionBase = actionHost.split('.').slice(-2).join('.');
-
-    if (currentBase && currentBase === actionBase) {
+    // 3. Перевірка споріднених субдоменів з урахуванням eTLD+1 (наприклад auth.olx.ua та olx.ua, pay.rozetka.com.ua та rozetka.com.ua)
+    if (currentHost && actionHost && DomainTrustService.isSameSite(actionHost, currentHost)) {
       return {
         name: 'form_action_mismatch',
         triggered: false,

@@ -105,6 +105,7 @@ export interface FormSensitiveState {
   hasFilledCard: boolean;
   hasFilledPassword: boolean;
   hasFilledCvv: boolean;
+  hasFilledSeedPhrase: boolean;
   hasFilledAnySensitive: boolean;
   isEntirelyEmpty: boolean;
   filledInputCount: number;
@@ -119,13 +120,13 @@ export function getFormFilledState(form: HTMLFormElement): FormSensitiveState {
   let hasFilledCard = false;
   let hasFilledPassword = false;
   let hasFilledCvv = false;
+  let hasFilledSeedPhrase = false;
   let filledInputCount = 0;
 
   inputs.forEach((input) => {
     const val = input.value?.trim() || '';
     if (val.length > 0) {
       filledInputCount++;
-      const descriptor = `${input.name} ${input.id} ${input.placeholder} ${input.autocomplete}`.toLowerCase();
       const digitsOnly = val.replace(/\D/g, '');
 
       const sensitivity = HiddenFieldInspector.isFieldSensitive(input);
@@ -148,16 +149,22 @@ export function getFormFilledState(form: HTMLFormElement): FormSensitiveState {
       if (hasCardInText || passesLuhnCheck(val) || (isCardDescriptor && digitsOnly.length >= 12)) {
         hasFilledCard = true;
       }
+
+      // 4. Мнемонічна Seed-фраза криптогаманця (BIP-39)
+      if (!hasFilledSeedPhrase && SensitiveAssetDetector.detectSeedPhrase(val).detected) {
+        hasFilledSeedPhrase = true;
+      }
     }
   });
 
-  const hasFilledAnySensitive = hasFilledCard || hasFilledPassword || hasFilledCvv;
+  const hasFilledAnySensitive = hasFilledCard || hasFilledPassword || hasFilledCvv || hasFilledSeedPhrase;
   const isEntirelyEmpty = filledInputCount === 0;
 
   return {
     hasFilledCard,
     hasFilledPassword,
     hasFilledCvv,
+    hasFilledSeedPhrase,
     hasFilledAnySensitive,
     isEntirelyEmpty,
     filledInputCount,

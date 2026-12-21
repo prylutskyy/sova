@@ -93,4 +93,32 @@ describe('ActionMismatchDetector - Dedicated Unit Tests', () => {
     expect(results[0].severity).toBe('HIGH');
     expect(results[0].scoreContribution).toBeGreaterThanOrEqual(40);
   });
+
+  it('triggers mismatch across distinct two-part ccTLD domains (shop.com.ua -> evil.com.ua)', () => {
+    form.setAttribute('action', 'https://evil.com.ua/collect');
+    const context: FormDetectorContext = {
+      currentHost: 'shop.com.ua',
+      targetHost: 'evil.com.ua',
+    };
+
+    const results = detector.scan(form, context);
+    expect(results).toHaveLength(1);
+    expect(results[0].triggered).toBe(true);
+    expect(results[0].severity).toBe('HIGH');
+    expect(results[0].details?.actionHost).toBe('evil.com.ua');
+  });
+
+  it('treats subdomains of the same two-part ccTLD domain as same-site (rozetka.com.ua -> pay.rozetka.com.ua)', () => {
+    form.setAttribute('action', 'https://pay.rozetka.com.ua/checkout');
+    const context: FormDetectorContext = {
+      currentHost: 'rozetka.com.ua',
+      targetHost: 'pay.rozetka.com.ua',
+    };
+
+    const results = detector.scan(form, context);
+    expect(results).toHaveLength(1);
+    expect(results[0].triggered).toBe(false);
+    expect(results[0].severity).toBe('LOW');
+    expect(results[0].scoreContribution).toBe(5);
+  });
 });
