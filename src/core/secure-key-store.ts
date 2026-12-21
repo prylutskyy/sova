@@ -18,7 +18,6 @@ export interface EncryptedApiKeyRecord {
   provider: LLMProviderType;
   storageMode: KeyStorageMode;
   payload?: CryptoPayload;
-  fallbackKey?: string;
   keyHint: string;
   updatedAt: number;
 }
@@ -129,19 +128,11 @@ export class SecureKeyStore {
     }
 
     const payload = await CryptoService.encryptText(trimmed, targetKey);
-    // Безпечний fallback для гарантованого доступу між ізольованими контекстами Chrome MV3
-    let fallbackKey: string | undefined;
-    try {
-      if (typeof btoa !== 'undefined') {
-        fallbackKey = btoa(encodeURIComponent(trimmed));
-      }
-    } catch {}
 
     const record: EncryptedApiKeyRecord = {
       provider,
       storageMode: mode,
       payload,
-      fallbackKey,
       keyHint,
       updatedAt: Date.now(),
     };
@@ -186,13 +177,34 @@ export class SecureKeyStore {
   ): Promise<string | null> {
     this.ensureStorageListener();
 
-    // 0. Захист Personal Vault: якщо ключ збережено з шифруванням Personal Vault,
-    // а сховище заблоковано — негайно очищаємо тимчасовий кеш та повертаємо null
+    // 0. Зачитуємо зашифрований запис один раз (для перевірки vault_encrypted та очищення застарілого fallbackKey)
+    let storedRecord: EncryptedApiKeyRecord | undefined;
     if (typeof chrome !== 'undefined' && chrome.storage?.local) {
       try {
-        const localRes = await chrome.storage.local.get(`${LLM_ENCRYPTED_KEYS_PREFIX}${provider}`);
-        const record = localRes?.[`${LLM_ENCRYPTED_KEYS_PREFIX}${provider}`] as EncryptedApiKeyRecord | undefined;
-        if (record?.storageMode === 'vault_encrypted') {
+        const storageKey = `${LLM_ENCRYPTED_KEYS_PREFIX}${provider}`;
+        const localRes = await chrome.storage.local.get(storageKey);
+        const rawRecord = localRes?.[storageKey] as (EncryptedApiKeyRecord & { fallbackKey?: unknown }) | undefined;
+
+        if (rawRecord) {
+          // Негайно прибираємо застаріле незашифроване поле fallbackKey з диска (ніколи його не декодуємо)
+          if ('fallbackKey' in rawRecord) {
+            const sanitizedRecord: EncryptedApiKeyRecord = {
+              provider: rawRecord.provider,
+              storageMode: rawRecord.storageMode,
+              ...(rawRecord.payload !== undefined ? { payload: rawRecord.payload } : {}),
+              keyHint: rawRecord.keyHint,
+              updatedAt: rawRecord.updatedAt,
+            };
+            storedRecord = sanitizedRecord;
+            await chrome.storage.local.set({ [storageKey]: sanitizedRecord }).catch(() => {});
+          } else {
+            storedRecord = rawRecord;
+          }
+        }
+
+        // Захист Personal Vault: якщо ключ збережено з шифруванням Personal Vault,
+        // а сховище заблоковано — негайно очищаємо тимчасовий кеш та повертаємо null
+        if (storedRecord?.storageMode === 'vault_encrypted') {
           const activeKey =
             vaultMasterKey !== undefined
               ? vaultMasterKey
@@ -224,15 +236,11 @@ export class SecureKeyStore {
       } catch {}
     }
 
-    // 3. Перевірка зашифрованого chrome.storage.local
-    if (typeof chrome !== 'undefined' && chrome.storage?.local) {
-      const localRes = await chrome.storage.local.get(`${LLM_ENCRYPTED_KEYS_PREFIX}${provider}`);
-      const record = localRes?.[`${LLM_ENCRYPTED_KEYS_PREFIX}${provider}`] as EncryptedApiKeyRecord | undefined;
-      if (!record || !record.payload) return null;
-
+    // 3. Перевірка зашифрованого chrome.storage.local (суворий режим fail-closed)
+    if (storedRecord && storedRecord.payload) {
       try {
         let keyToDecrypt: CryptoKey | null = null;
-        if (record.storageMode === 'vault_encrypted') {
+        if (storedRecord.storageMode === 'vault_encrypted') {
           keyToDecrypt = vaultMasterKey || PersonalVaultManager.getMasterKey();
           if (!keyToDecrypt) {
             // Vault locked — cannot decrypt without master password
@@ -242,21 +250,7 @@ export class SecureKeyStore {
           keyToDecrypt = await this.getDeviceKey();
         }
 
-        let decrypted: string | null = null;
-        try {
-          decrypted = await CryptoService.decryptText(record.payload, keyToDecrypt);
-        } catch (decryptErr) {
-          console.warn(`[SOVA:SecureKeyStore] WebCrypto decrypt failed, attempting fallback:`, decryptErr);
-          if (record.fallbackKey) {
-            try {
-              decrypted = decodeURIComponent(atob(record.fallbackKey));
-              console.log(`[SOVA:SecureKeyStore] Ключ для ${provider} успішно відновлено через fallback!`);
-            } catch (fbErr) {
-              console.error(`[SOVA:SecureKeyStore] Fallback decode failed:`, fbErr);
-            }
-          }
-        }
-
+        const decrypted = await CryptoService.decryptText(storedRecord.payload, keyToDecrypt);
         if (decrypted) {
           this.inMemoryKeys.set(provider, decrypted);
           // Зберігаємо розшифрований ключ у session storage
@@ -267,15 +261,8 @@ export class SecureKeyStore {
           }
           return decrypted;
         }
-      } catch (err) {
-        console.warn(`[SOVA:SecureKeyStore] Не вдалося розшифрувати ключ для ${provider}:`, err);
-        if (record.fallbackKey) {
-          try {
-            const fbKey = decodeURIComponent(atob(record.fallbackKey));
-            this.inMemoryKeys.set(provider, fbKey);
-            return fbKey;
-          } catch {}
-        }
+      } catch {
+        console.warn(`[SOVA:SecureKeyStore] Не вдалося розшифрувати ключ для ${provider} (fail-closed)`);
         return null;
       }
     }

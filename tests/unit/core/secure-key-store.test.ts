@@ -81,7 +81,9 @@ describe('SecureKeyStore (TDD Suite)', () => {
       expect(storedEnc.storageMode).toBe('device_encrypted');
       expect(storedEnc.payload).toBeDefined();
       expect(storedEnc.payload.ciphertext).toBeInstanceOf(Array);
+      expect('fallbackKey' in storedEnc).toBe(false);
       expect(JSON.stringify(storedEnc)).not.toContain(realKey);
+      expect(JSON.stringify(storedEnc)).not.toContain(btoa(encodeURIComponent(realKey)));
 
       // Wipe in-memory and session to simulate fresh browser session
       SecureKeyStore.clearMemory();
@@ -120,7 +122,9 @@ describe('SecureKeyStore (TDD Suite)', () => {
 
       const storedEnc = mockLocalStorage['threat_shield_llm_key_enc_claude'];
       expect(storedEnc.storageMode).toBe('vault_encrypted');
+      expect('fallbackKey' in storedEnc).toBe(false);
       expect(JSON.stringify(storedEnc)).not.toContain(claudeKey);
+      expect(JSON.stringify(storedEnc)).not.toContain(btoa(encodeURIComponent(claudeKey)));
 
       // Clear RAM and session
       SecureKeyStore.clearMemory();
@@ -133,6 +137,69 @@ describe('SecureKeyStore (TDD Suite)', () => {
       // Provide master key (vault unlocked) -> returns decrypted key
       const unlockedResult = await SecureKeyStore.getApiKey('claude', masterKey);
       expect(unlockedResult).toBe(claudeKey);
+    });
+  });
+
+  describe('Fail-Closed Security & Legacy fallbackKey Scrubbing', () => {
+    it('returns null on tampered device_encrypted ciphertext even if legacy fallbackKey is present', async () => {
+      const realKey = 'gsk_super_secret_device_key_12345';
+      await SecureKeyStore.saveApiKey('groq', realKey, 'device_encrypted');
+
+      const record = mockLocalStorage['threat_shield_llm_key_enc_groq'];
+      const tamperedCiphertext = [...record.payload.ciphertext];
+      tamperedCiphertext[0] ^= 0xff;
+      mockLocalStorage['threat_shield_llm_key_enc_groq'] = {
+        ...record,
+        payload: { ...record.payload, ciphertext: tamperedCiphertext },
+        fallbackKey: btoa(encodeURIComponent(realKey)),
+      };
+
+      SecureKeyStore.clearMemory();
+      mockSessionStorage = {};
+
+      const result = await SecureKeyStore.getApiKey('groq');
+      expect(result).toBeNull();
+      expect('fallbackKey' in mockLocalStorage['threat_shield_llm_key_enc_groq']).toBe(false);
+    });
+
+    it('returns null when vault_encrypted key is decrypted with wrong CryptoKey even with legacy fallbackKey', async () => {
+      const salt = CryptoService.generateSalt();
+      const correctKey = await CryptoService.deriveKey('correct_master_password', salt);
+      const wrongKey = await CryptoService.deriveKey('wrong_master_password', salt);
+      const secretKey = 'sk-ant-api03-vault-protected-999';
+
+      await SecureKeyStore.saveApiKey('claude', secretKey, 'vault_encrypted', correctKey);
+
+      const record = mockLocalStorage['threat_shield_llm_key_enc_claude'];
+      mockLocalStorage['threat_shield_llm_key_enc_claude'] = {
+        ...record,
+        fallbackKey: btoa(encodeURIComponent(secretKey)),
+      };
+
+      SecureKeyStore.clearMemory();
+      mockSessionStorage = {};
+
+      const result = await SecureKeyStore.getApiKey('claude', wrongKey);
+      expect(result).toBeNull();
+      expect('fallbackKey' in mockLocalStorage['threat_shield_llm_key_enc_claude']).toBe(false);
+    });
+
+    it('decrypts valid legacy record via AES-GCM and scrubs fallbackKey from storage', async () => {
+      const realKey = 'AIzaSy_Legacy_Valid_Record_777';
+      await SecureKeyStore.saveApiKey('gemini', realKey, 'device_encrypted');
+
+      const record = mockLocalStorage['threat_shield_llm_key_enc_gemini'];
+      mockLocalStorage['threat_shield_llm_key_enc_gemini'] = {
+        ...record,
+        fallbackKey: btoa(encodeURIComponent('wrong_legacy_plaintext')),
+      };
+
+      SecureKeyStore.clearMemory();
+      mockSessionStorage = {};
+
+      const decrypted = await SecureKeyStore.getApiKey('gemini');
+      expect(decrypted).toBe(realKey);
+      expect('fallbackKey' in mockLocalStorage['threat_shield_llm_key_enc_gemini']).toBe(false);
     });
   });
 

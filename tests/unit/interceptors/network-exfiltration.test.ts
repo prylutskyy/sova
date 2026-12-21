@@ -116,4 +116,43 @@ describe('NetworkExfiltrationInterceptor (Phase 2: Network-Level Interception)',
     expect(NetworkExfiltrationInterceptor.isSameSite('evil.com', 'example.com')).toBe(false);
     expect(NetworkExfiltrationInterceptor.isSameSite('phishing-olx.com', 'olx.ua')).toBe(false);
   });
+
+  it('does not inject any inline <script> elements into the DOM during init()', () => {
+    expect(document.querySelectorAll('script[data-sova="net-shield"]').length).toBe(0);
+    expect(document.querySelectorAll('script').length).toBe(0);
+  });
+
+  it('defines MV3 MAIN-world document_start content script in entrypoints/net-shield.content.ts', async () => {
+    const defineContentScriptMock = vi.fn((definition: any) => definition);
+    vi.stubGlobal('defineContentScript', defineContentScriptMock);
+    try {
+      const mod = await import('../../../entrypoints/net-shield.content');
+      expect(defineContentScriptMock).toHaveBeenCalledTimes(1);
+      expect(mod.default).toMatchObject({
+        matches: ['<all_urls>'],
+        runAt: 'document_start',
+        world: 'MAIN',
+      });
+      expect(typeof mod.default.main).toBe('function');
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('safely ignores malformed SOVA_NET_REQ events without throwing', () => {
+    const nullDetailEvent = new CustomEvent('SOVA_NET_REQ', {
+      detail: null,
+      cancelable: true,
+    });
+    expect(() => window.dispatchEvent(nullDetailEvent)).not.toThrow();
+    expect(nullDetailEvent.defaultPrevented).toBe(false);
+    expect(UnifiedFrictionModal.show).not.toHaveBeenCalled();
+
+    const invalidUrlEvent = new CustomEvent('SOVA_NET_REQ', {
+      detail: { url: 12345, body: 'secret' },
+      cancelable: true,
+    });
+    expect(() => window.dispatchEvent(invalidUrlEvent)).not.toThrow();
+    expect(invalidUrlEvent.defaultPrevented).toBe(false);
+  });
 });

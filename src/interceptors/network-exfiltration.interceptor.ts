@@ -5,6 +5,11 @@ import { UserWhitelistManager } from '../core/user-whitelist';
 import { ActiveThreatContext, ThreatAssessment } from '../types';
 import { UnifiedFrictionModal } from '../ui/unified-modal';
 import { DebuggerOverlay } from '../ui/debugger-overlay';
+import {
+  SOVA_NET_REQ_EVENT,
+  NetShieldRequestDetail,
+  extractQueryPayload,
+} from './net-shield-main';
 
 export interface NetworkExfiltrationInterceptorOptions {
   getActiveContext: () => ActiveThreatContext | null;
@@ -14,104 +19,22 @@ export interface NetworkExfiltrationInterceptorOptions {
 export class NetworkExfiltrationInterceptor {
   private static options: NetworkExfiltrationInterceptorOptions | null = null;
   private static isInitialized = false;
+  private static boundListener: ((e: Event) => void) | null = null;
 
   public static init(options: NetworkExfiltrationInterceptorOptions): void {
-    if (this.isInitialized) return;
     this.options = options;
-    this.injectInterceptor();
+    if (this.isInitialized) return;
     this.listenForExfiltration();
     this.isInitialized = true;
   }
 
-  private static injectInterceptor(): void {
-    if (typeof document === 'undefined') return;
-    
-    const script = document.createElement('script');
-    script.dataset.sova = 'net-shield';
-    script.textContent = `
-      (function() {
-        if (window.__sovaNetShieldActive) return;
-        window.__sovaNetShieldActive = true;
-        
-        const dispatchSovaEvent = (url, body) => {
-          try {
-            if (!body) return true;
-            let payload = '';
-            if (typeof body === 'string') {
-              payload = body;
-            } else if (body instanceof FormData) {
-              const entries = [];
-              for (const [key, value] of body.entries()) {
-                if (typeof value === 'string') entries.push(key + '=' + value);
-              }
-              payload = entries.join('&');
-            } else if (body instanceof URLSearchParams) {
-              payload = body.toString();
-            } else if (typeof body === 'object') {
-              try { payload = JSON.stringify(body); } catch(e){}
-            }
-            
-            if (!payload || payload.length < 5) return true;
-            
-            const event = new CustomEvent('SOVA_NET_REQ', {
-              detail: { url, body: payload },
-              cancelable: true
-            });
-            window.dispatchEvent(event);
-            return !event.defaultPrevented;
-          } catch (e) {
-            return true;
-          }
-        };
-
-        const originalFetch = window.fetch;
-        window.fetch = async function(...args) {
-          const url = typeof args[0] === 'string' ? args[0] : (args[0] && args[0].url ? args[0].url : '');
-          const options = args[1] || {};
-          const body = options.body || (args[0] && args[0].body);
-
-          if (body && typeof url === 'string' && !url.startsWith('chrome-extension://')) {
-            const allowed = dispatchSovaEvent(url, body);
-            if (!allowed) {
-              return Promise.reject(new Error('S.O.V.A.: Network request blocked due to stealth data exfiltration.'));
-            }
-          }
-          return originalFetch.apply(this, args);
-        };
-
-        const originalXhrSend = XMLHttpRequest.prototype.send;
-        XMLHttpRequest.prototype.send = function(body) {
-          if (body && this._sovaUrl && !this._sovaUrl.startsWith('chrome-extension://')) {
-            const allowed = dispatchSovaEvent(this._sovaUrl, body);
-            if (!allowed) {
-              this.abort();
-              throw new Error('S.O.V.A.: XHR blocked due to stealth data exfiltration.');
-            }
-          }
-          return originalXhrSend.apply(this, arguments);
-        };
-
-        const originalXhrOpen = XMLHttpRequest.prototype.open;
-        XMLHttpRequest.prototype.open = function(method, url) {
-          this._sovaUrl = typeof url === 'string' ? url : (url && url.href ? url.href : 'unknown');
-          return originalXhrOpen.apply(this, arguments);
-        };
-
-        const originalWsSend = WebSocket.prototype.send;
-        WebSocket.prototype.send = function(data) {
-          if (data && this.url && !this.url.startsWith('chrome-extension://')) {
-            const allowed = dispatchSovaEvent(this.url, data);
-            if (!allowed) {
-              throw new Error('S.O.V.A.: WebSocket message blocked due to stealth data exfiltration.'));
-            }
-          }
-          return originalWsSend.apply(this, arguments);
-        };
-      })();
-    `;
-    
-    (document.head || document.documentElement).appendChild(script);
-    script.remove();
+  public static destroy(): void {
+    if (typeof window !== 'undefined' && this.boundListener) {
+      window.removeEventListener(SOVA_NET_REQ_EVENT, this.boundListener, true);
+    }
+    this.boundListener = null;
+    this.options = null;
+    this.isInitialized = false;
   }
 
   /**
@@ -131,9 +54,22 @@ export class NetworkExfiltrationInterceptor {
   private static listenForExfiltration(): void {
     if (typeof window === 'undefined') return;
 
-    window.addEventListener('SOVA_NET_REQ', (e: Event) => {
-      const customEvent = e as CustomEvent;
-      const { url, body } = customEvent.detail;
+    this.boundListener = (e: Event) => {
+      const customEvent = e as CustomEvent<NetShieldRequestDetail | null | undefined>;
+      const detail = customEvent.detail;
+      if (!detail || typeof detail !== 'object' || typeof detail.url !== 'string') {
+        return;
+      }
+
+      const url = detail.url;
+      const rawBody = typeof detail.body === 'string' ? detail.body : '';
+      const queryPayload = extractQueryPayload(url);
+      const textToScan =
+        queryPayload && !rawBody.includes(queryPayload)
+          ? (rawBody ? `${rawBody}\n${queryPayload}` : queryPayload)
+          : rawBody;
+
+      if (!textToScan) return;
 
       let targetHost = '';
       try {
@@ -148,7 +84,7 @@ export class NetworkExfiltrationInterceptor {
         return;
       }
 
-      const scanResult = VaultScanner.scanTextSync(body);
+      const scanResult = VaultScanner.scanTextSync(textToScan);
       const matchedItems = scanResult?.matchedItems ?? [];
       if (matchedItems.length > 0) {
         const vaultMatches = matchedItems.map((matchedItem) => ({
@@ -158,8 +94,8 @@ export class NetworkExfiltrationInterceptor {
           isDecoyAvailable: Boolean(matchedItem.decoyValue),
           tier: PersonalVaultManager.getCategoryTier(matchedItem.category),
         }));
-        e.preventDefault(); 
-        
+        e.preventDefault();
+
         if (this.options?.getDebugMode()) {
           DebuggerOverlay.log(
             'S.O.V.A. NetShield',
@@ -168,6 +104,11 @@ export class NetworkExfiltrationInterceptor {
           );
         }
 
+        const triggerMessage =
+          detail.transport === 'beacon'
+            ? 'Виявлено фонову передачу чутливих даних через navigator.sendBeacon без відома користувача'
+            : 'Виявлено фонову передачу чутливих даних через API/WebSockets/Beacon без відома користувача';
+
         const assessment: ThreatAssessment = {
           score: 95,
           level: 'CRITICAL',
@@ -175,7 +116,7 @@ export class NetworkExfiltrationInterceptor {
             {
               name: 'stealth_data_exfiltration',
               triggered: true,
-              message: 'Виявлено фонову передачу чутливих даних через API/WebSockets без відома користувача',
+              message: triggerMessage,
               severity: 'CRITICAL',
               scoreContribution: 95
             }
@@ -184,7 +125,7 @@ export class NetworkExfiltrationInterceptor {
         };
 
         UnifiedFrictionModal.show({
-          type: 'form', 
+          type: 'form',
           title: 'Прихований витік даних (NetShield)',
           badgeText: 'NETWORK INTERCEPT',
           badgeLevel: 'CRITICAL',
@@ -194,18 +135,20 @@ export class NetworkExfiltrationInterceptor {
           assessment,
           activeContext: this.options?.getActiveContext(),
           vaultMatches,
-          rawTextToScan: body,
+          rawTextToScan: textToScan,
           onProceed: async (rememberDomain) => {
              if (rememberDomain) {
                 await UserWhitelistManager.allowDomain(targetHost);
              }
-             alert('З\'єднання розблоковано. Будь ласка, повторіть вашу дію (натисніть кнопку ще раӼ).');
+             alert('З\'єднання розблоковано. Будь ласка, повторіть вашу дію (натисніть кнопку ще раз).');
           },
           onCancel: () => {
              DebuggerOverlay.recordMitigation('Фонова передача заблокована', 95, 'CRITICAL');
           }
         });
       }
-    });
+    };
+
+    window.addEventListener(SOVA_NET_REQ_EVENT, this.boundListener, true);
   }
 }
