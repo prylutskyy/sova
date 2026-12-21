@@ -353,7 +353,7 @@ export function installNetShieldMainWorld(targetWindow: Window = window): NetShi
             }
           }
 
-          const payload = bodyPayload || extractQueryPayload(url).slice(0, MAX_INSPECT_BODY_BYTES);
+          const payload = combinePayload(bodyPayload, url);
           if (payload) {
             const allowed = dispatchSovaEvent(url, payload, 'fetch');
             if (!allowed) {
@@ -390,7 +390,7 @@ export function installNetShieldMainWorld(targetWindow: Window = window): NetShi
       const url = xhrUrls.get(this) || '';
       if (url && !isExtensionUrl(url)) {
         const bodyPayload = serializeNetShieldPayload(body, blobTextMap, textDecoder, ctors);
-        const payload = bodyPayload || extractQueryPayload(url).slice(0, MAX_INSPECT_BODY_BYTES);
+        const payload = combinePayload(bodyPayload, url);
         if (payload) {
           const allowed = dispatchSovaEvent(url, payload, 'xhr');
           if (!allowed) {
@@ -418,7 +418,8 @@ export function installNetShieldMainWorld(targetWindow: Window = window): NetShi
     WsProto.send = function (this: WebSocket, data: string | ArrayBufferLike | Blob | ArrayBufferView) {
       const url = typeof this.url === 'string' ? this.url : '';
       if (url && !isExtensionUrl(url) && data !== undefined && data !== null) {
-        const payload = serializeNetShieldPayload(data, blobTextMap, textDecoder, ctors);
+        const bodyPayload = serializeNetShieldPayload(data, blobTextMap, textDecoder, ctors);
+        const payload = combinePayload(bodyPayload, url);
         if (payload) {
           const allowed = dispatchSovaEvent(url, payload, 'websocket');
           if (!allowed) {

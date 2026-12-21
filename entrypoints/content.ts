@@ -24,7 +24,18 @@ import { getThreatMitigationAction } from '../src/heuristics/threat-mitigation-p
 
 export default defineContentScript({
   matches: ['<all_urls>'],
+  runAt: 'document_start',
   async main() {
+    let debugMode = false;
+    let activeContext: ActiveThreatContext | null = null;
+    let threatRequestGeneration = 0;
+
+    // Реєструємо перехоплювач SOVA_NET_REQ (capture-phase) синхронно на document_start
+    // ДО будь-яких await, щоб випереджати скрипти сторінки (у т.ч. stopImmediatePropagation).
+    NetworkExfiltrationInterceptor.init({
+      getActiveContext: () => activeContext,
+      getDebugMode: () => debugMode,
+    });
     GlobalInputInterceptor.init();
 
     let currentHost = window.location.hostname.toLowerCase();
@@ -33,9 +44,6 @@ export default defineContentScript({
       currentHost = 'file://' + (parts[parts.length - 1] || 'local-file');
     }
 
-    let debugMode = false;
-    let activeContext: ActiveThreatContext | null = null;
-    let threatRequestGeneration = 0;
     const formPipeline = new FormAnalysisPipeline();
 
     const invalidateThreatAnalysis = () => {
@@ -61,18 +69,38 @@ export default defineContentScript({
       }
     };
 
-    // Await storage to prevent race condition when restoring context
-    try {
-      const res = await chrome.storage.local.get(['debugModeEnabled']);
-      syncDebugMode(!!res.debugModeEnabled);
-    } catch (e) {}
+    const waitForDomReady = (): Promise<void> => {
+      if (typeof document === 'undefined' || document.readyState !== 'loading') {
+        return Promise.resolve();
+      }
+      return new Promise((resolve) => {
+        document.addEventListener('DOMContentLoaded', () => resolve(), { once: true });
+      });
+    };
+
+    // Запускаємо завантаження налаштувань і кешів паралельно з очікуванням DOMContentLoaded
+    const debugModePromise = (async () => {
+      try {
+        const res = await chrome.storage.local.get(['debugModeEnabled']);
+        return !!res.debugModeEnabled;
+      } catch {
+        return false;
+      }
+    })();
 
     // Базові менеджери користувацького стану: обов'язковий await,
     // щоб кеш білого списку був заповнений ДО першого сканування форм!
-    await Promise.all([
+    const storageInitPromise = Promise.all([
       UserWhitelistManager.init(),
       PersonalVaultManager.init()
     ]).catch((e) => console.error('[ThreatShield] UserWhitelist/PersonalVault init error:', e));
+
+    const [initialDebugMode] = await Promise.all([
+      debugModePromise,
+      storageInitPromise,
+      waitForDomReady(),
+    ]);
+    syncDebugMode(initialDebugMode);
 
     chrome.storage.onChanged.addListener((changes, areaName) => {
       if ((!areaName || areaName === 'local') && changes.debugModeEnabled) {
@@ -547,11 +575,6 @@ export default defineContentScript({
     ProactiveFieldProtector.init(currentHost);
 
     // 4. Модульні перехоплювачі форм, чатів та буфера обміну
-    NetworkExfiltrationInterceptor.init({
-      getActiveContext: () => activeContext,
-      getDebugMode: () => debugMode,
-    });
-
     FormSubmitInterceptor.init({
       pipeline: formPipeline,
       getCurrentHost: () => currentHost,

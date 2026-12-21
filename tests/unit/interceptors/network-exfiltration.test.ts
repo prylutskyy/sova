@@ -10,6 +10,8 @@ vi.mock('../../../src/ui/unified-modal');
 vi.mock('../../../src/ui/debugger-overlay');
 vi.mock('../../../src/core/user-whitelist', () => ({
   UserWhitelistManager: {
+    init: vi.fn().mockResolvedValue(undefined),
+    normalizeDomain: vi.fn((d: string) => d.toLowerCase().replace(/^www\./, '')),
     isDomainAllowedSync: vi.fn().mockReturnValue(false),
     allowDomain: vi.fn(),
   }
@@ -154,5 +156,112 @@ describe('NetworkExfiltrationInterceptor (Phase 2: Network-Level Interception)',
     });
     expect(() => window.dispatchEvent(invalidUrlEvent)).not.toThrow();
     expect(invalidUrlEvent.defaultPrevented).toBe(false);
+  });
+
+  it('registers NetworkExfiltrationInterceptor synchronously at document_start before storage or DOMContentLoaded awaits', async () => {
+    const defineContentScriptMock = vi.fn((definition: any) => definition);
+    const events: string[] = [];
+
+    let resolveStorageGet!: (value: Record<string, any>) => void;
+    let resolveWhitelist!: () => void;
+    let resolveVault!: () => void;
+
+    const initSpy = vi.spyOn(NetworkExfiltrationInterceptor, 'init').mockImplementation(() => {
+      events.push('net-shield-init');
+    });
+
+    const { GlobalInputInterceptor } = await import('../../../src/heuristics/input-interceptor');
+    const { UserWhitelistManager } = await import('../../../src/core/user-whitelist');
+    const { PersonalVaultManager } = await import('../../../src/core/personal-vault');
+
+    const inputSpy = vi.spyOn(GlobalInputInterceptor, 'init').mockImplementation(() => {
+      events.push('input-init');
+    });
+    const whitelistSpy = vi.spyOn(UserWhitelistManager, 'init').mockImplementation(() => {
+      events.push('whitelist-start');
+      return new Promise<void>((resolve) => {
+        resolveWhitelist = () => {
+          events.push('whitelist-done');
+          resolve();
+        };
+      });
+    });
+    const vaultSpy = vi.spyOn(PersonalVaultManager, 'init').mockImplementation(() => {
+      events.push('vault-start');
+      return new Promise<void>((resolve) => {
+        resolveVault = () => {
+          events.push('vault-done');
+          resolve();
+        };
+      });
+    });
+
+    const origReadyState = Object.getOwnPropertyDescriptor(document, 'readyState');
+    Object.defineProperty(document, 'readyState', {
+      configurable: true,
+      get: () => 'loading',
+    });
+
+    vi.stubGlobal('defineContentScript', defineContentScriptMock);
+    vi.stubGlobal('chrome', {
+      runtime: {
+        sendMessage: vi.fn().mockResolvedValue({}),
+        getURL: (p: string) => p,
+        onMessage: { addListener: vi.fn() },
+      },
+      storage: {
+        local: {
+          get: vi.fn(() => {
+            events.push('storage-get-start');
+            return new Promise<Record<string, any>>((resolve) => {
+              resolveStorageGet = (v) => {
+                events.push('storage-get-done');
+                resolve(v);
+              };
+            });
+          }),
+          set: vi.fn(),
+        },
+        onChanged: { addListener: vi.fn() },
+      },
+    });
+
+    try {
+      const contentMod = await import('../../../entrypoints/content');
+      expect(contentMod.default).toMatchObject({
+        matches: ['<all_urls>'],
+        runAt: 'document_start',
+      });
+
+      const mainPromise = (contentMod.default as unknown as { main(): Promise<void> }).main();
+
+      // Synchronously BEFORE any awaited promise resolves or DOMContentLoaded fires:
+      expect(initSpy).toHaveBeenCalledTimes(1);
+      expect(events[0]).toBe('net-shield-init');
+      expect(events).toContain('storage-get-start');
+      expect(events).toContain('whitelist-start');
+      expect(events).toContain('vault-start');
+      expect(events).not.toContain('storage-get-done');
+      expect(events).not.toContain('whitelist-done');
+      expect(events).not.toContain('vault-done');
+
+      // Cleanly complete the pending main() promises so no dangling listeners leak
+      resolveStorageGet({});
+      resolveWhitelist();
+      resolveVault();
+      document.dispatchEvent(new Event('DOMContentLoaded'));
+      await mainPromise.catch(() => {});
+    } finally {
+      inputSpy.mockRestore();
+      whitelistSpy.mockRestore();
+      vaultSpy.mockRestore();
+      initSpy.mockRestore();
+      if (origReadyState) {
+        Object.defineProperty(document, 'readyState', origReadyState);
+      } else {
+        delete (document as any).readyState;
+      }
+      vi.unstubAllGlobals();
+    }
   });
 });
