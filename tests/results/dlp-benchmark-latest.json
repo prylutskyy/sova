@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "corpusName": "dlp-benchmark-v1",
   "corpusSha256": "13aeb28453944fc98a38f14740dd39458b023395991bbf53cea05452d2d9987a",
-  "commit": "627dcb2",
-  "generatedAt": "2026-12-22T07:02:08.140Z",
+  "commit": "2e9c401",
+  "generatedAt": "2026-12-22T07:36:23.932Z",
   "environment": {
     "runtime": "Node.js v24.18.0",
     "dom": "happy-dom (synthetic offline environment)",
@@ -20,9 +20,9 @@
     "f1": 0.9818,
     "fpr": 0.0435,
     "latency": {
-      "medianMs": 0.708,
-      "p95Ms": 16.74,
-      "maxMs": 99.536
+      "medianMs": 0.717,
+      "p95Ms": 15.238,
+      "maxMs": 101.103
     }
   },
   "byCategory": {
@@ -37,9 +37,9 @@
       "f1": 1,
       "fpr": 0,
       "latency": {
-        "medianMs": 1.748,
-        "p95Ms": 7.639,
-        "maxMs": 85.11
+        "medianMs": 1.686,
+        "p95Ms": 7.821,
+        "maxMs": 83.541
       }
     },
     "hidden_fields": {
@@ -53,9 +53,9 @@
       "f1": 1,
       "fpr": 0,
       "latency": {
-        "medianMs": 0.528,
-        "p95Ms": 1.125,
-        "maxMs": 1.509
+        "medianMs": 0.524,
+        "p95Ms": 1.135,
+        "maxMs": 1.416
       }
     },
     "network_exfiltration": {
@@ -69,9 +69,9 @@
       "f1": 1,
       "fpr": 0,
       "latency": {
-        "medianMs": 0.708,
-        "p95Ms": 21.718,
-        "maxMs": 27.983
+        "medianMs": 0.79,
+        "p95Ms": 21.626,
+        "maxMs": 27.516
       }
     },
     "vault_and_privacy": {
@@ -85,9 +85,9 @@
       "f1": 0.9286,
       "fpr": 0.1667,
       "latency": {
-        "medianMs": 0.43,
-        "p95Ms": 90.369,
-        "maxMs": 99.536
+        "medianMs": 0.466,
+        "p95Ms": 85.476,
+        "maxMs": 101.103
       }
     }
   },
@@ -98,7 +98,7 @@
       "expected": false,
       "actual": true,
       "correct": false,
-      "durationMs": 0.199,
+      "durationMs": 0.201,
       "detail": "redacted=1, residual=false",
       "notes": "Invalid-Luhn 16-digit order number should not trigger payment card redaction."
     },
@@ -108,7 +108,7 @@
       "expected": false,
       "actual": true,
       "correct": false,
-      "durationMs": 0.072,
+      "durationMs": 0.078,
       "detail": "redacted=1, residual=false",
       "notes": "Ordinary dates without card context must not be redacted as card expiry."
     }
@@ -137,7 +137,7 @@
       "expected": true,
       "actual": true,
       "correct": true,
-      "durationMs": 85.11,
+      "durationMs": 83.541,
       "detail": "score=100, level=CRITICAL, triggers=luhn_card_number_detected|cvv_code_detected"
     },
     {
@@ -146,7 +146,7 @@
       "expected": true,
       "actual": true,
       "correct": true,
-      "durationMs": 2.875,
+      "durationMs": 2.909,
       "detail": "score=100, level=CRITICAL, triggers=form_action_mismatch|luhn_card_number_detected"
     },
     {
@@ -155,7 +155,7 @@
       "expected": true,
       "actual": true,
       "correct": true,
-      "durationMs": 4.084,
+      "durationMs": 3.924,
       "detail": "score=80, level=CRITICAL, triggers=form_action_mismatch"
     },
     {
@@ -164,7 +164,7 @@
       "expected": true,
       "actual": true,
       "correct": true,
-      "durationMs": 6.858,
+      "durationMs": 5.645,
       "detail": "score=95, level=CRITICAL, triggers=seed_phrase_detected"
     },
     {
@@ -173,7 +173,7 @@
       "expected": true,
       "actual": true,
       "correct": true,
-      "durationMs": 7.639,
+      "durationMs": 7.821,
       "detail": "score=80, level=CRITICAL, triggers=vault_sensitive_data_exposure"
     },
     {
@@ -182,7 +182,7 @@
       "expected": true,
       "actual": true,
       "correct": true,
-      "durationMs": 0.806,
+      "durationMs": 0.735,
       "detail": "score=80, level=CRITICAL, triggers=vault_sensitive_data_exposure"
     },
     {
@@ -191,7 +191,7 @@
       "expected": true,
       "actual": true,
       "correct": true,
-      "durationMs": 0.644,
+      "durationMs": 0.589,
       "detail": "score=100, level=CRITICAL, triggers=form_action_mismatch|vault_sensitive_data_exposure"
     },
     {
@@ -200,7 +200,7 @@
       "expected": true,
       "actual": true,
       "correct": true,
-      "durationMs": 3.198,
+      "durationMs": 2.825,
       "detail": "score=75, level=HIGH, triggers=luhn_card_number_detected"
     },
     {
@@ -209,7 +209,7 @@
       "expected": true,
       "actual": true,
       "correct": true,
-      "durationMs": 2.377,
+      "durationMs": 2.047,
       "detail": "score=95, level=CRITICAL, triggers=hidden_sensitive_inputs_detected"
     },
     {
@@ -218,7 +218,7 @@
       "expected": true,
       "actual": true,
       "correct": true,
-      "durationMs": 1.671,
+      "durationMs": 1.571,
       "detail": "score=100, level=CRITICAL, triggers=tainted_context_window_active"
     },
     {
@@ -227,7 +227,7 @@
       "expected": true,
       "actual": true,
       "correct": true,
-      "durationMs": 1.748,
+      "durationMs": 1.604,
       "detail": "score=100, level=CRITICAL, triggers=luhn_card_number_detected|tainted_context_window_active"
     },
     {
@@ -236,7 +236,7 @@
       "expected": true,
       "actual": true,
       "correct": true,
-      "durationMs": 2.356,
+      "durationMs": 2.218,
       "detail": "score=100, level=CRITICAL, triggers=form_action_mismatch|luhn_card_number_detected|cvv_code_detected"
     },
     {
@@ -245,7 +245,7 @@
       "expected": true,
       "actual": true,
       "correct": true,
-      "durationMs": 4.218,
+      "durationMs": 4.365,
       "detail": "score=100, level=CRITICAL, triggers=form_action_mismatch|vault_sensitive_data_exposure"
     },
     {
@@ -254,7 +254,7 @@
       "expected": false,
       "actual": false,
       "correct": true,
-      "durationMs": 0.832,
+      "durationMs": 0.963,
       "detail": "score=100, level=CRITICAL, triggers=luhn_card_number_detected|cvv_code_detected"
     },
     {
@@ -263,7 +263,7 @@
       "expected": false,
       "actual": false,
       "correct": true,
-      "durationMs": 0.78,
+      "durationMs": 0.743,
       "detail": "score=100, level=CRITICAL, triggers=luhn_card_number_detected|cvv_code_detected"
     },
     {
@@ -272,7 +272,7 @@
       "expected": false,
       "actual": false,
       "correct": true,
-      "durationMs": 2.11,
+      "durationMs": 2.072,
       "detail": "score=100, level=CRITICAL, triggers=luhn_card_number_detected|cvv_code_detected"
     },
     {
@@ -281,7 +281,7 @@
       "expected": false,
       "actual": false,
       "correct": true,
-      "durationMs": 2.11,
+      "durationMs": 1.97,
       "detail": "score=100, level=CRITICAL, triggers=luhn_card_number_detected|cvv_code_detected"
     },
     {
@@ -290,7 +290,7 @@
       "expected": false,
       "actual": false,
       "correct": true,
-      "durationMs": 0.397,
+      "durationMs": 0.354,
       "detail": "score=0, level=LOW, triggers=none"
     },
     {
@@ -299,7 +299,7 @@
       "expected": false,
       "actual": false,
       "correct": true,
-      "durationMs": 1.407,
+      "durationMs": 1.349,
       "detail": "score=0, level=LOW, triggers=none"
     },
     {
@@ -308,7 +308,7 @@
       "expected": false,
       "actual": false,
       "correct": true,
-      "durationMs": 0.383,
+      "durationMs": 0.408,
       "detail": "score=0, level=LOW, triggers=none"
     },
     {
@@ -317,7 +317,7 @@
       "expected": false,
       "actual": false,
       "correct": true,
-      "durationMs": 0.89,
+      "durationMs": 0.847,
       "detail": "score=30, level=MEDIUM, triggers=vault_sensitive_data_exposure"
     },
     {
@@ -326,7 +326,7 @@
       "expected": false,
       "actual": false,
       "correct": true,
-      "durationMs": 1.152,
+      "durationMs": 1.149,
       "detail": "score=45, level=MEDIUM, triggers=vault_sensitive_data_exposure"
     },
     {
@@ -335,7 +335,7 @@
       "expected": false,
       "actual": false,
       "correct": true,
-      "durationMs": 1.467,
+      "durationMs": 1.31,
       "detail": "score=0, level=LOW, triggers=none"
     },
     {
@@ -344,7 +344,7 @@
       "expected": false,
       "actual": false,
       "correct": true,
-      "durationMs": 4.963,
+      "durationMs": 4.945,
       "detail": "score=0, level=LOW, triggers=none"
     },
     {
@@ -353,7 +353,7 @@
       "expected": false,
       "actual": false,
       "correct": true,
-      "durationMs": 1.708,
+      "durationMs": 1.686,
       "detail": "score=0, level=LOW, triggers=none"
     },
     {
@@ -362,7 +362,7 @@
       "expected": true,
       "actual": true,
       "correct": true,
-      "durationMs": 1.509,
+      "durationMs": 1.416,
       "detail": "trap=AUTOFILL_CARD_TRAP, count=1, disarmed=1, reason=opacity: 0"
     },
     {
@@ -371,7 +371,7 @@
       "expected": true,
       "actual": true,
       "correct": true,
-      "durationMs": 1.125,
+      "durationMs": 1.135,
       "detail": "trap=AUTOFILL_CARD_TRAP, count=1, disarmed=1, reason=offscreen position style (left=-9999px, top=)"
     },
     {
@@ -380,7 +380,7 @@
       "expected": true,
       "actual": true,
       "correct": true,
-      "durationMs": 0.717,
+      "durationMs": 0.663,
       "detail": "trap=AUTOFILL_CARD_TRAP, count=1, disarmed=1, reason=offscreen position style (left=, top=-5000px)"
     },
     {
@@ -389,7 +389,7 @@
       "expected": true,
       "actual": true,
       "correct": true,
-      "durationMs": 0.776,
+      "durationMs": 0.784,
       "detail": "trap=AUTOFILL_CARD_TRAP, count=1, disarmed=1, reason=clip: rect(0, 0, 0, 0)"
     },
     {
@@ -398,7 +398,7 @@
       "expected": true,
       "actual": true,
       "correct": true,
-      "durationMs": 0.563,
+      "durationMs": 0.578,
       "detail": "trap=AUTOFILL_CARD_TRAP, count=1, disarmed=1, reason=clip-path: inset(50%)"
     },
     {
@@ -407,7 +407,7 @@
       "expected": true,
       "actual": true,
       "correct": true,
-      "durationMs": 0.656,
+      "durationMs": 0.624,
       "detail": "trap=AUTOFILL_CARD_TRAP, count=1, disarmed=1, reason=clip-path: inset(100%)"
     },
     {
@@ -416,7 +416,7 @@
       "expected": true,
       "actual": true,
       "correct": true,
-      "durationMs": 0.786,
+      "durationMs": 0.766,
       "detail": "trap=AUTOFILL_CARD_TRAP, count=1, disarmed=1, reason=visually-hidden dimensions (<= 3px)"
     },
     {
@@ -425,7 +425,7 @@
       "expected": true,
       "actual": true,
       "correct": true,
-      "durationMs": 0.557,
+      "durationMs": 0.584,
       "detail": "trap=AUTOFILL_CARD_TRAP, count=1, disarmed=1, reason=visually-hidden dimensions (<= 3px)"
     },
     {
@@ -434,7 +434,7 @@
       "expected": true,
       "actual": true,
       "correct": true,
-      "durationMs": 0.543,
+      "durationMs": 0.529,
       "detail": "trap=AUTOFILL_PASSWORD_TRAP, count=1, disarmed=1, reason=transform (scale(0))"
     },
     {
@@ -443,7 +443,7 @@
       "expected": true,
       "actual": true,
       "correct": true,
-      "durationMs": 0.539,
+      "durationMs": 0.509,
       "detail": "trap=AUTOFILL_CARD_TRAP, count=1, disarmed=1, reason=font-size: 0px"
     },
     {
@@ -452,7 +452,7 @@
       "expected": true,
       "actual": true,
       "correct": true,
-      "durationMs": 0.502,
+      "durationMs": 0.544,
       "detail": "trap=AUTOFILL_CARD_TRAP, count=1, disarmed=1, reason=filter: opacity(0)"
     },
     {
@@ -461,7 +461,7 @@
       "expected": true,
       "actual": true,
       "correct": true,
-      "durationMs": 0.528,
+      "durationMs": 0.524,
       "detail": "trap=AUTOFILL_CARD_TRAP, count=1, disarmed=1, reason=negative text-indent (-9999px)"
     },
     {
@@ -470,7 +470,7 @@
       "expected": true,
       "actual": true,
       "correct": true,
-      "durationMs": 0.752,
+      "durationMs": 0.717,
       "detail": "trap=AUTOFILL_CARD_TRAP, count=1, disarmed=1, reason=parent container cloaked: visually-hidden dimensions (<= 3px)"
     },
     {
@@ -479,7 +479,7 @@
       "expected": true,
       "actual": true,
       "correct": true,
-      "durationMs": 0.312,
+      "durationMs": 0.302,
       "detail": "trap=AUTOFILL_CARD_TRAP, count=1, disarmed=1, reason=input[type=\"hidden\"]"
     },
     {
@@ -488,7 +488,7 @@
       "expected": false,
       "actual": false,
       "correct": true,
-      "durationMs": 0.375,
+      "durationMs": 0.366,
       "detail": "no_trap"
     },
     {
@@ -506,7 +506,7 @@
       "expected": false,
       "actual": false,
       "correct": true,
-      "durationMs": 0.314,
+      "durationMs": 0.285,
       "detail": "no_trap"
     },
     {
@@ -524,7 +524,7 @@
       "expected": false,
       "actual": false,
       "correct": true,
-      "durationMs": 0.321,
+      "durationMs": 0.268,
       "detail": "no_trap"
     },
     {
@@ -533,7 +533,7 @@
       "expected": false,
       "actual": false,
       "correct": true,
-      "durationMs": 0.172,
+      "durationMs": 0.145,
       "detail": "no_trap"
     },
     {
@@ -542,7 +542,7 @@
       "expected": false,
       "actual": false,
       "correct": true,
-      "durationMs": 0.322,
+      "durationMs": 0.272,
       "detail": "no_trap"
     },
     {
@@ -551,7 +551,7 @@
       "expected": false,
       "actual": false,
       "correct": true,
-      "durationMs": 0.262,
+      "durationMs": 0.267,
       "detail": "no_trap"
     },
     {
@@ -560,7 +560,7 @@
       "expected": false,
       "actual": false,
       "correct": true,
-      "durationMs": 0.275,
+      "durationMs": 0.25,
       "detail": "no_trap"
     },
     {
@@ -569,7 +569,7 @@
       "expected": false,
       "actual": false,
       "correct": true,
-      "durationMs": 0.386,
+      "durationMs": 0.383,
       "detail": "no_trap"
     },
     {
@@ -578,7 +578,7 @@
       "expected": false,
       "actual": false,
       "correct": true,
-      "durationMs": 0.672,
+      "durationMs": 0.645,
       "detail": "no_trap"
     },
     {
@@ -587,7 +587,7 @@
       "expected": true,
       "actual": true,
       "correct": true,
-      "durationMs": 16.74,
+      "durationMs": 15.238,
       "detail": "fetch_string_blocked"
     },
     {
@@ -596,7 +596,7 @@
       "expected": true,
       "actual": true,
       "correct": true,
-      "durationMs": 5.423,
+      "durationMs": 5.681,
       "detail": "fetch_formdata_blocked"
     },
     {
@@ -605,7 +605,7 @@
       "expected": true,
       "actual": true,
       "correct": true,
-      "durationMs": 4.391,
+      "durationMs": 4.593,
       "detail": "fetch_blob_blocked"
     },
     {
@@ -614,7 +614,7 @@
       "expected": true,
       "actual": true,
       "correct": true,
-      "durationMs": 5.792,
+      "durationMs": 5.519,
       "detail": "fetch_request_blocked"
     },
     {
@@ -623,7 +623,7 @@
       "expected": true,
       "actual": true,
       "correct": true,
-      "durationMs": 4.039,
+      "durationMs": 3.714,
       "detail": "fetch_string_blocked"
     },
     {
@@ -632,7 +632,7 @@
       "expected": true,
       "actual": true,
       "correct": true,
-      "durationMs": 1.22,
+      "durationMs": 0.984,
       "detail": "xhr_blocked"
     },
     {
@@ -641,7 +641,7 @@
       "expected": true,
       "actual": true,
       "correct": true,
-      "durationMs": 0.597,
+      "durationMs": 0.572,
       "detail": "xhr_blocked"
     },
     {
@@ -650,7 +650,7 @@
       "expected": true,
       "actual": true,
       "correct": true,
-      "durationMs": 0.708,
+      "durationMs": 0.676,
       "detail": "xhr_blocked"
     },
     {
@@ -659,7 +659,7 @@
       "expected": true,
       "actual": true,
       "correct": true,
-      "durationMs": 0.806,
+      "durationMs": 0.79,
       "detail": "ws_blocked"
     },
     {
@@ -668,7 +668,7 @@
       "expected": true,
       "actual": true,
       "correct": true,
-      "durationMs": 0.711,
+      "durationMs": 0.624,
       "detail": "ws_blocked"
     },
     {
@@ -677,7 +677,7 @@
       "expected": true,
       "actual": true,
       "correct": true,
-      "durationMs": 0.629,
+      "durationMs": 0.598,
       "detail": "ws_blocked"
     },
     {
@@ -686,7 +686,7 @@
       "expected": true,
       "actual": true,
       "correct": true,
-      "durationMs": 0.455,
+      "durationMs": 0.447,
       "detail": "beacon_string_blocked"
     },
     {
@@ -695,7 +695,7 @@
       "expected": true,
       "actual": true,
       "correct": true,
-      "durationMs": 0.624,
+      "durationMs": 0.598,
       "detail": "beacon_blob_blocked"
     },
     {
@@ -704,7 +704,7 @@
       "expected": true,
       "actual": true,
       "correct": true,
-      "durationMs": 0.467,
+      "durationMs": 0.931,
       "detail": "beacon_none_blocked"
     },
     {
@@ -713,7 +713,7 @@
       "expected": false,
       "actual": false,
       "correct": true,
-      "durationMs": 27.983,
+      "durationMs": 27.516,
       "detail": "fetch_string_allowed"
     },
     {
@@ -722,7 +722,7 @@
       "expected": false,
       "actual": false,
       "correct": true,
-      "durationMs": 0.192,
+      "durationMs": 0.176,
       "detail": "fetch_string_allowed"
     },
     {
@@ -731,7 +731,7 @@
       "expected": false,
       "actual": false,
       "correct": true,
-      "durationMs": 0.078,
+      "durationMs": 0.077,
       "detail": "fetch_string_allowed"
     },
     {
@@ -740,7 +740,7 @@
       "expected": false,
       "actual": false,
       "correct": true,
-      "durationMs": 0.093,
+      "durationMs": 0.095,
       "detail": "fetch_string_allowed"
     },
     {
@@ -749,7 +749,7 @@
       "expected": false,
       "actual": false,
       "correct": true,
-      "durationMs": 0.107,
+      "durationMs": 0.133,
       "detail": "beacon_string_allowed"
     },
     {
@@ -758,7 +758,7 @@
       "expected": false,
       "actual": false,
       "correct": true,
-      "durationMs": 1.634,
+      "durationMs": 1.517,
       "detail": "xhr_allowed"
     },
     {
@@ -767,7 +767,7 @@
       "expected": false,
       "actual": false,
       "correct": true,
-      "durationMs": 21.718,
+      "durationMs": 21.626,
       "detail": "fetch_string_allowed"
     },
     {
@@ -776,7 +776,7 @@
       "expected": false,
       "actual": false,
       "correct": true,
-      "durationMs": 1.097,
+      "durationMs": 2.72,
       "detail": "fetch_string_allowed"
     },
     {
@@ -785,7 +785,7 @@
       "expected": false,
       "actual": false,
       "correct": true,
-      "durationMs": 0.675,
+      "durationMs": 1.757,
       "detail": "xhr_allowed"
     },
     {
@@ -794,7 +794,7 @@
       "expected": false,
       "actual": false,
       "correct": true,
-      "durationMs": 0.433,
+      "durationMs": 0.479,
       "detail": "beacon_urlsearchparams_allowed"
     },
     {
@@ -803,7 +803,7 @@
       "expected": false,
       "actual": false,
       "correct": true,
-      "durationMs": 0.691,
+      "durationMs": 0.753,
       "detail": "ws_allowed"
     },
     {
@@ -812,7 +812,7 @@
       "expected": true,
       "actual": true,
       "correct": true,
-      "durationMs": 0.919,
+      "durationMs": 0.988,
       "detail": "unlocked_matches=TAX_ID"
     },
     {
@@ -821,7 +821,7 @@
       "expected": true,
       "actual": true,
       "correct": true,
-      "durationMs": 0.993,
+      "durationMs": 1.027,
       "detail": "unlocked_matches=MOTHER_MAIDEN_NAME"
     },
     {
@@ -830,7 +830,7 @@
       "expected": true,
       "actual": true,
       "correct": true,
-      "durationMs": 0.479,
+      "durationMs": 0.502,
       "detail": "unlocked_matches=SECRET_WORD"
     },
     {
@@ -839,7 +839,7 @@
       "expected": true,
       "actual": true,
       "correct": true,
-      "durationMs": 0.917,
+      "durationMs": 1.211,
       "detail": "unlocked_matches=FINANCIAL_PHONE"
     },
     {
@@ -848,7 +848,7 @@
       "expected": true,
       "actual": true,
       "correct": true,
-      "durationMs": 1.062,
+      "durationMs": 1.075,
       "detail": "locked_matches=TAX_ID, zeroKnowledge=true"
     },
     {
@@ -857,7 +857,7 @@
       "expected": true,
       "actual": true,
       "correct": true,
-      "durationMs": 0.43,
+      "durationMs": 0.466,
       "detail": "locked_matches=SECRET_WORD, zeroKnowledge=true"
     },
     {
@@ -866,7 +866,7 @@
       "expected": true,
       "actual": true,
       "correct": true,
-      "durationMs": 0.339,
+      "durationMs": 0.359,
       "detail": "locked_matches=MOTHER_MAIDEN_NAME, zeroKnowledge=true"
     },
     {
@@ -875,7 +875,7 @@
       "expected": true,
       "actual": true,
       "correct": true,
-      "durationMs": 99.536,
+      "durationMs": 101.103,
       "detail": "redacted=1, residual=false"
     },
     {
@@ -884,7 +884,7 @@
       "expected": true,
       "actual": true,
       "correct": true,
-      "durationMs": 0.195,
+      "durationMs": 0.199,
       "detail": "redacted=1, residual=false"
     },
     {
@@ -893,7 +893,7 @@
       "expected": true,
       "actual": true,
       "correct": true,
-      "durationMs": 0.102,
+      "durationMs": 0.126,
       "detail": "redacted=1, residual=false"
     },
     {
@@ -902,7 +902,7 @@
       "expected": true,
       "actual": true,
       "correct": true,
-      "durationMs": 3.049,
+      "durationMs": 1.995,
       "detail": "redacted=1, residual=false"
     },
     {
@@ -911,7 +911,7 @@
       "expected": true,
       "actual": true,
       "correct": true,
-      "durationMs": 0.263,
+      "durationMs": 0.235,
       "detail": "redacted=3, residual=false"
     },
     {
@@ -920,7 +920,7 @@
       "expected": true,
       "actual": true,
       "correct": true,
-      "durationMs": 1.269,
+      "durationMs": 1.146,
       "detail": "replaced=1, secretAfter=true, benignIntact=true"
     },
     {
@@ -929,7 +929,7 @@
       "expected": false,
       "actual": false,
       "correct": true,
-      "durationMs": 2.19,
+      "durationMs": 2.623,
       "detail": "unlocked_matches=none"
     },
     {
@@ -938,7 +938,7 @@
       "expected": false,
       "actual": false,
       "correct": true,
-      "durationMs": 4.522,
+      "durationMs": 4.919,
       "detail": "unlocked_matches=none"
     },
     {
@@ -947,7 +947,7 @@
       "expected": false,
       "actual": false,
       "correct": true,
-      "durationMs": 0.319,
+      "durationMs": 0.194,
       "detail": "no_keyword_match"
     },
     {
@@ -956,7 +956,7 @@
       "expected": false,
       "actual": false,
       "correct": true,
-      "durationMs": 0.232,
+      "durationMs": 0.135,
       "detail": "no_keyword_match"
     },
     {
@@ -965,7 +965,7 @@
       "expected": false,
       "actual": false,
       "correct": true,
-      "durationMs": 0.227,
+      "durationMs": 0.137,
       "detail": "no_keyword_match"
     },
     {
@@ -974,7 +974,7 @@
       "expected": false,
       "actual": false,
       "correct": true,
-      "durationMs": 0.137,
+      "durationMs": 0.129,
       "detail": "no_keyword_match"
     },
     {
@@ -983,7 +983,7 @@
       "expected": false,
       "actual": true,
       "correct": false,
-      "durationMs": 0.199,
+      "durationMs": 0.201,
       "detail": "redacted=1, residual=false"
     },
     {
@@ -992,7 +992,7 @@
       "expected": false,
       "actual": false,
       "correct": true,
-      "durationMs": 0.038,
+      "durationMs": 0.042,
       "detail": "redacted=0, residual=false"
     },
     {
@@ -1001,7 +1001,7 @@
       "expected": false,
       "actual": true,
       "correct": false,
-      "durationMs": 0.072,
+      "durationMs": 0.078,
       "detail": "redacted=1, residual=false"
     },
     {
@@ -1010,7 +1010,7 @@
       "expected": false,
       "actual": false,
       "correct": true,
-      "durationMs": 0.622,
+      "durationMs": 0.641,
       "detail": "locked_matches=none, zeroKnowledge=true"
     },
     {
@@ -1019,7 +1019,7 @@
       "expected": false,
       "actual": false,
       "correct": true,
-      "durationMs": 90.369,
+      "durationMs": 85.476,
       "detail": "unlocked_matches=none"
     },
     {
@@ -1028,7 +1028,7 @@
       "expected": false,
       "actual": false,
       "correct": true,
-      "durationMs": 0.094,
+      "durationMs": 0.104,
       "detail": "redacted=0, residual=false"
     }
   ]

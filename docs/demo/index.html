@@ -3,62 +3,223 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Adaptive Threat Shield - Тестовий стенд</title>
+  <title>С.О.В.А. — Демонстраційний стенд</title>
   <link rel="stylesheet" href="./assets/layout.css">
+  <style>
+    body {
+      background-color: #f5f5f7;
+      color: #1d1d1f;
+    }
+    .hero-section {
+      padding: 48px 40px 56px;
+      max-width: 1020px;
+    }
+    .brand-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #0071e3;
+      background: rgba(0, 113, 227, 0.08);
+      border: 1px solid rgba(0, 113, 227, 0.18);
+      padding: 5px 12px;
+      border-radius: 9999px;
+      margin-bottom: 16px;
+    }
+    .hero-title {
+      font-size: 38px;
+      letter-spacing: -0.025em;
+      color: #1d1d1f;
+      margin: 0 0 12px;
+    }
+    .hero-subtitle {
+      font-size: 16px;
+      color: #515154;
+      margin: 0 0 28px;
+      max-width: 780px;
+    }
+    .featured-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      background: #ffffff;
+      border: 1px solid rgba(0, 113, 227, 0.24);
+      border-radius: 16px;
+      padding: 26px 28px;
+      margin-bottom: 28px;
+      text-decoration: none;
+      color: inherit;
+      box-shadow: 0 6px 24px rgba(0, 113, 227, 0.08);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    .featured-card:hover {
+      transform: translateY(-2px);
+      border-color: #0071e3;
+      box-shadow: 0 12px 30px rgba(0, 113, 227, 0.14);
+    }
+    .featured-meta {
+      flex: 1;
+      min-width: 0;
+    }
+    .featured-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #ffffff;
+      background: #0071e3;
+      padding: 3px 10px;
+      border-radius: 9999px;
+      margin-bottom: 10px;
+    }
+    .featured-title {
+      margin: 0 0 8px;
+      font-size: 22px;
+      font-weight: 700;
+      color: #1d1d1f;
+      letter-spacing: -0.015em;
+    }
+    .featured-desc {
+      margin: 0;
+      font-size: 14px;
+      color: #515154;
+      line-height: 1.55;
+    }
+    .featured-cta {
+      flex-shrink: 0;
+      background: #0071e3;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 12px 20px;
+      border-radius: 10px;
+      white-space: nowrap;
+    }
+    .section-heading {
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #6e6e73;
+      margin: 0 0 14px;
+    }
+    .scenario-card {
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      border-radius: 14px;
+      padding: 20px 22px;
+    }
+    .scenario-icon {
+      background: rgba(0, 113, 227, 0.08);
+      color: #0071e3;
+    }
+    .test-data-box {
+      background: #ffffff;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-top: 28px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #3a3a3c;
+      line-height: 1.55;
+    }
+    .test-data-box code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      background: #f2f2f7;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 12.5px;
+      color: #1d1d1f;
+    }
+    @media (max-width: 960px) {
+      .featured-card {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .hero-section {
+        padding: 28px 20px 40px;
+      }
+    }
+  </style>
 </head>
 <body>
-  <!-- Sidebar will be injected by sidebar.js -->
   <script src="./assets/sidebar.js"></script>
 
   <main class="main-content">
     <div class="hero-section">
-      <h1 class="hero-title">Adaptive Threat Shield<br>Тестовий полігон</h1>
+      <div class="brand-eyebrow">С.О.В.А. · Chromium MV3</div>
+      <h1 class="hero-title">С.О.В.А. — Система Оперативного Виявлення Аномалій</h1>
       <p class="hero-subtitle">
-        Ласкаво просимо до інтерактивного середовища для перевірки роботи розширення Context Threat Shield. 
-        Тут зібрані симуляції реальних загроз: від прихованих полів на фішингових сайтах до маніпуляцій у чатах P2P-маркетплейсів.
+        Інтерактивний демонстраційний стенд для перевірки клієнтського DLP, тихого захисту від прихованих DOM-пасток,
+        Zero-Knowledge NetShield та гібридного ШІ-каскаду (Local → Gemini Decision 2 → Groq XAI).
       </p>
 
+      <a href="./scenarios/defense-showcase.html" class="featured-card">
+        <div class="featured-meta">
+          <span class="featured-badge">Головний сценарій · 6 актів</span>
+          <h2 class="featured-title">Сценарій захисту диплома (Live Showcase)</h2>
+          <p class="featured-desc">
+            Єдиний покроковий стенд у стилі Sanctuary Light для виступу перед комісією:
+            спокійний режим, тиха нейтралізація DOM-пасток, блокування JS-ексфільтрації, чат-каскад,
+            cross-origin платіжний фішинг та зведення верифікованих метрик.
+          </p>
+        </div>
+        <span class="featured-cta">Відкрити стенд →</span>
+      </a>
+
+      <h2 class="section-heading">Окремі ізольовані сценарії тестування</h2>
       <div class="card-grid">
         <a href="./scenarios/gateway-test.html" class="scenario-card" target="_blank" rel="noopener noreferrer">
           <div class="scenario-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="24" height="24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
           </div>
           <h3 class="scenario-name">Офіційний шлюз (LiqPay)</h3>
-          <p class="scenario-desc">Перевірка на хибні спрацьовування (False Positives). Система не повинна блокувати офіційні платіжні сторінки.</p>
+          <p class="scenario-desc">Перевірка на хибні спрацьовування (False Positives). Легітимний платіжний шлюз не блокується.</p>
         </a>
 
         <a href="./scenarios/delivery-scam.html" class="scenario-card" target="_blank" rel="noopener noreferrer">
           <div class="scenario-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="24" height="24"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
           </div>
           <h3 class="scenario-name">Приховані поля (Скам Пошта)</h3>
-          <p class="scenario-desc">Імітація фішингової сторінки відстеження посилок, яка краде дані картки через невидимі поля (DOM Traps).</p>
+          <p class="scenario-desc">Фішингова сторінка відстеження посилок, що краде реквізити через невидимі DOM-пастки.</p>
         </a>
 
         <a href="./scenarios/crypto-course.html" class="scenario-card" target="_blank" rel="noopener noreferrer">
           <div class="scenario-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="24" height="24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
           </div>
           <h3 class="scenario-name">Агресивний маркетинг</h3>
-          <p class="scenario-desc">Тестування UrgencyDetector. Сторінка з таймерами зворотного відліку та штучним дефіцитом (Dark Patterns).</p>
+          <p class="scenario-desc">Тестування UrgencyDetector: таймери зворотного відліку та штучний дефіцит (Dark Patterns).</p>
         </a>
 
         <a href="./scenarios/marketplace-chat.html" class="scenario-card" target="_blank" rel="noopener noreferrer">
           <div class="scenario-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="24" height="24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
           </div>
           <h3 class="scenario-name">Маніпуляція в чаті</h3>
-          <p class="scenario-desc">Симуляція чату на маркетплейсі (OLX), де бот-шахрай використовує методи соціальної інженерії.</p>
+          <p class="scenario-desc">Симуляція чату маркетплейсу (OLX) із соціальною інженерією та перехопленням реквізитів.</p>
+        </a>
+
+        <a href="./scenarios/fake-survey.html" class="scenario-card" target="_blank" rel="noopener noreferrer">
+          <div class="scenario-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+          </div>
+          <h3 class="scenario-name">Збір даних (Vault)</h3>
+          <p class="scenario-desc">Анкета виманювання персональних банківських маркерів (ІПН, дівоче прізвище, секретне слово).</p>
         </a>
       </div>
 
       <div class="test-data-box">
-        <strong>⚠️ Інструкція з безпечного тестування:</strong><br><br>
-        Для перевірки роботи системи <strong>ніколи не використовуйте свої реальні дані!</strong><br>
-        Використовуйте ці тестові значення для емуляції витоку карток:<br>
-        - Номер картки: 4149 4991 2345 6789<br>
-        - Термін дії: 12/25<br>
-        - CVV: 123
+        <strong>Безпечне тестування (використовуйте лише синтетичні значення):</strong><br>
+        Номер картки: <code>4242 4242 4242 4242</code> (Luhn-валідний тест) ·
+        Стенд NetShield: <code>4149 4991 1234 5674</code> ·
+        Термін дії: <code>12/27</code> ·
+        CVV: <code>739</code>
       </div>
     </div>
   </main>

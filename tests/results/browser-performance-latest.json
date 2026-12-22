@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-22T07:03:00.798Z",
-  "commit": "627dcb2",
+  "generatedAt": "2026-12-22T07:36:47.526Z",
+  "commit": "2e9c401",
   "environment": {
     "platform": "win32 10.0.26100 (x64)",
     "cpu": "AMD Ryzen 7 6800H with Radeon Graphics         ",
@@ -18,13 +18,13 @@
     "serviceWorkerHeapMB": null,
     "singleTab": {
       "index": {
-        "jsHeapUsedBytes": 731020,
+        "jsHeapUsedBytes": 741344,
         "jsHeapTotalBytes": 1048576,
-        "jsHeapUsedMB": 0.7,
+        "jsHeapUsedMB": 0.71,
         "jsHeapTotalMB": 1,
-        "nodes": 205,
+        "nodes": 271,
         "scriptDurationMs": 0,
-        "taskDurationMs": 4.53
+        "taskDurationMs": 4.32
       },
       "stress": {
         "jsHeapUsedBytes": 724436,
@@ -33,87 +33,87 @@
         "jsHeapTotalMB": 1,
         "nodes": 483,
         "scriptDurationMs": 0,
-        "taskDurationMs": 4.98
+        "taskDurationMs": 4.97
       }
     },
     "multiTab": {
       "tabCount": 6,
-      "totalJsHeapUsedMB": 4.46,
-      "totalJsHeapTotalMB": 6.75,
-      "avgJsHeapUsedMB": 0.74,
+      "totalJsHeapUsedMB": 4.52,
+      "totalJsHeapTotalMB": 6.5,
+      "avgJsHeapUsedMB": 0.75,
       "tabs": [
         {
           "page": "index.html",
-          "jsHeapUsedMB": 0.7,
+          "jsHeapUsedMB": 0.71,
           "jsHeapTotalMB": 1,
-          "nodes": 205,
-          "taskDurationMs": 7.11
+          "nodes": 271,
+          "taskDurationMs": 7.23
         },
         {
           "page": "gateway-test.html",
-          "jsHeapUsedMB": 0.71,
+          "jsHeapUsedMB": 0.72,
           "jsHeapTotalMB": 1,
-          "nodes": 177,
-          "taskDurationMs": 4.11
+          "nodes": 201,
+          "taskDurationMs": 4.15
         },
         {
           "page": "delivery-scam.html",
-          "jsHeapUsedMB": 0.71,
+          "jsHeapUsedMB": 0.72,
           "jsHeapTotalMB": 1,
-          "nodes": 200,
-          "taskDurationMs": 4.48
+          "nodes": 224,
+          "taskDurationMs": 4.75
         },
         {
           "page": "crypto-course.html",
-          "jsHeapUsedMB": 0.71,
+          "jsHeapUsedMB": 0.72,
           "jsHeapTotalMB": 1.25,
-          "nodes": 185,
-          "taskDurationMs": 6.86
+          "nodes": 209,
+          "taskDurationMs": 5.51
         },
         {
           "page": "fake-survey.html",
-          "jsHeapUsedMB": 0.71,
+          "jsHeapUsedMB": 0.72,
           "jsHeapTotalMB": 1,
-          "nodes": 185,
-          "taskDurationMs": 4.62
+          "nodes": 209,
+          "taskDurationMs": 4.44
         },
         {
           "page": "marketplace-chat.html",
-          "jsHeapUsedMB": 0.94,
-          "jsHeapTotalMB": 1.5,
-          "nodes": 336,
-          "taskDurationMs": 4.04
+          "jsHeapUsedMB": 0.95,
+          "jsHeapTotalMB": 1.25,
+          "nodes": 360,
+          "taskDurationMs": 4.69
         }
       ]
     },
     "initLatencyMs": null,
     "domMutationBurstMs": {
-      "mean": 4.28,
-      "p50": 3.3,
-      "p95": 7.2,
-      "max": 7.9,
+      "mean": 6.225,
+      "p50": 3.7,
+      "p95": 12.1,
+      "max": 12.7,
       "samples": 20
     },
     "netOverheadMs": {
       "fetch": {
-        "mean": 1.259,
-        "p50": 1.2,
-        "p95": 1.6,
-        "max": 4.7,
+        "mean": 1.161,
+        "p50": 1.1,
+        "p95": 1.5,
+        "max": 4.5,
         "samples": 200
       },
       "xhr": {
-        "mean": 1.164,
+        "mean": 1.099,
         "p50": 1.1,
-        "p95": 1.5,
-        "max": 3.2,
+        "p95": 1.4,
+        "max": 3,
         "samples": 200
       },
       "sendBeacon": {
-        "mean": 0.086,
+        "mean": 0.104,
         "p50": 0.1,
         "p95": 0.2,
-        "max": 0.2,
+        "max": 0.3,
         "samples": 200
       }
     },
@@ -127,106 +127,106 @@
     "serviceWorkerHeapMB": 0.61,
     "singleTab": {
       "index": {
-        "jsHeapUsedBytes": 1642672,
+        "jsHeapUsedBytes": 1664864,
         "jsHeapTotalBytes": 2535424,
-        "jsHeapUsedMB": 1.57,
+        "jsHeapUsedMB": 1.59,
         "jsHeapTotalMB": 2.42,
-        "nodes": 205,
-        "scriptDurationMs": 0.23,
-        "taskDurationMs": 4.77,
+        "nodes": 271,
+        "scriptDurationMs": 0.18,
+        "taskDurationMs": 4.72,
         "extensionLoadedAttr": "true"
       },
       "stress": {
-        "jsHeapUsedBytes": 1862888,
+        "jsHeapUsedBytes": 1862852,
         "jsHeapTotalBytes": 2797568,
         "jsHeapUsedMB": 1.78,
         "jsHeapTotalMB": 2.67,
         "nodes": 483,
         "scriptDurationMs": 0,
-        "taskDurationMs": 4.69
+        "taskDurationMs": 4.44
       }
     },
     "multiTab": {
       "tabCount": 6,
-      "totalJsHeapUsedMB": 10.9,
-      "totalJsHeapTotalMB": 16.84,
-      "avgJsHeapUsedMB": 1.82,
+      "totalJsHeapUsedMB": 11.01,
+      "totalJsHeapTotalMB": 17.09,
+      "avgJsHeapUsedMB": 1.84,
       "tabs": [
         {
           "page": "index.html",
-          "jsHeapUsedMB": 1.57,
+          "jsHeapUsedMB": 1.59,
           "jsHeapTotalMB": 2.42,
-          "nodes": 205,
-          "taskDurationMs": 7.08
+          "nodes": 271,
+          "taskDurationMs": 6.44
         },
         {
           "page": "gateway-test.html",
-          "jsHeapUsedMB": 1.64,
+          "jsHeapUsedMB": 1.67,
           "jsHeapTotalMB": 2.92,
-          "nodes": 177,
-          "taskDurationMs": 5.64
+          "nodes": 201,
+          "taskDurationMs": 5.9
         },
         {
           "page": "delivery-scam.html",
-          "jsHeapUsedMB": 1.79,
+          "jsHeapUsedMB": 1.81,
           "jsHeapTotalMB": 2.67,
-          "nodes": 200,
-          "taskDurationMs": 5.45
+          "nodes": 224,
+          "taskDurationMs": 5.2
         },
         {
           "page": "crypto-course.html",
-          "jsHeapUsedMB": 1.7,
+          "jsHeapUsedMB": 1.71,
           "jsHeapTotalMB": 2.67,
-          "nodes": 184,
-          "taskDurationMs": 6.29
+          "nodes": 208,
+          "taskDurationMs": 4.97
         },
         {
           "page": "fake-survey.html",
-          "jsHeapUsedMB": 1.68,
+          "jsHeapUsedMB": 1.7,
           "jsHeapTotalMB": 2.67,
-          "nodes": 185,
-          "taskDurationMs": 5.66
+          "nodes": 209,
+          "taskDurationMs": 6.42
         },
         {
           "page": "marketplace-chat.html",
-          "jsHeapUsedMB": 2.53,
-          "jsHeapTotalMB": 3.5,
-          "nodes": 336,
-          "taskDurationMs": 5.76
+          "jsHeapUsedMB": 2.54,
+          "jsHeapTotalMB": 3.75,
+          "nodes": 360,
+          "taskDurationMs": 5.63
         }
       ]
     },
     "initLatencyMs": {
-      "mean": 77.9,
-      "p50": 78.1,
-      "p95": 82.4,
-      "max": 82.4,
+      "mean": 82.12,
+      "p50": 82.1,
+      "p95": 91.9,
+      "max": 91.9,
       "samples": 5
     },
     "domMutationBurstMs": {
-      "mean": 12.78,
-      "p50": 11.4,
-      "p95": 12.7,
-      "max": 35.9,
+      "mean": 13.76,
+      "p50": 12,
+      "p95": 15.8,
+      "max": 39.6,
       "samples": 20
     },
     "netOverheadMs": {
       "fetch": {
-        "mean": 1.432,
-        "p50": 1.4,
-        "p95": 1.7,
-        "max": 5.8,
+        "mean": 1.637,
+        "p50": 1.6,
+        "p95": 2,
+        "max": 4.1,
         "samples": 200
       },
       "xhr": {
-        "mean": 1.501,
+        "mean": 1.565,
         "p50": 1.5,
-        "p95": 1.8,
-        "max": 2.8,
+        "p95": 2,
+        "max": 3.4,
         "samples": 200
       },
       "sendBeacon": {
-        "mean": 0.116,
+        "mean": 0.121,
         "p50": 0.1,
         "p95": 0.2,
         "max": 0.3,
@@ -283,15 +283,15 @@
     ]
   },
   "deltas": {
-    "singleTabIndexHeapMB": 0.87,
+    "singleTabIndexHeapMB": 0.88,
     "singleTabStressHeapMB": 1.09,
-    "multiTabTotalHeapMB": 6.44,
-    "multiTabAvgHeapMB": 1.08,
-    "domMutationP50Ms": 8.1,
-    "domMutationP95Ms": 5.5,
-    "netFetchMeanMs": 0.173,
-    "netXhrMeanMs": 0.337,
-    "netBeaconMeanMs": 0.03,
+    "multiTabTotalHeapMB": 6.49,
+    "multiTabAvgHeapMB": 1.09,
+    "domMutationP50Ms": 8.3,
+    "domMutationP95Ms": 3.7,
+    "netFetchMeanMs": 0.476,
+    "netXhrMeanMs": 0.466,
+    "netBeaconMeanMs": 0.017,
     "netBeaconP95Ms": 0
   }
 }

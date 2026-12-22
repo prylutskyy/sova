@@ -1,5 +1,6 @@
 import { VaultScanner } from '../heuristics/vault-scanner';
 import { PersonalVaultManager } from '../core/personal-vault';
+import { SensitiveAssetDetector } from '../heuristics/sensitive-asset-detector';
 import { DomainTrustService } from '../core/domain-trust.service';
 import { UserWhitelistManager } from '../core/user-whitelist';
 import { ActiveThreatContext, ThreatAssessment } from '../types';
@@ -86,7 +87,26 @@ export class NetworkExfiltrationInterceptor {
 
       const scanResult = VaultScanner.scanTextSync(textToScan);
       const matchedItems = scanResult?.matchedItems ?? [];
-      if (matchedItems.length > 0) {
+      let hasCriticalAssetLeak = false;
+      let criticalAssetReason = '';
+
+      if (matchedItems.length === 0) {
+        const normalizedForAssetScan = textToScan.replace(/["'`]/g, ' ');
+        const outboundEval = SensitiveAssetDetector.evaluateOutboundPayload({
+          text: normalizedForAssetScan,
+        });
+        const assets = outboundEval.detectedAssets;
+        if (assets.hasCvv || assets.hasSeedPhrase || (assets.hasCard && assets.hasExpiry)) {
+          hasCriticalAssetLeak = true;
+          criticalAssetReason = assets.hasSeedPhrase
+            ? 'мнемонічної seed-фрази'
+            : assets.hasCvv
+              ? 'секретного коду CVV/CVC'
+              : 'платіжних реквізитів картки';
+        }
+      }
+
+      if (matchedItems.length > 0 || hasCriticalAssetLeak) {
         const vaultMatches = matchedItems.map((matchedItem) => ({
           matchedItem,
           detectedFieldLabel: matchedItem.label,
@@ -104,8 +124,18 @@ export class NetworkExfiltrationInterceptor {
           );
         }
 
-        const triggerMessage =
+        const transportLabel =
           detail.transport === 'beacon'
+            ? 'navigator.sendBeacon'
+            : detail.transport === 'xhr'
+              ? 'XMLHttpRequest'
+              : detail.transport === 'websocket'
+                ? 'WebSocket'
+                : 'fetch / API';
+
+        const triggerMessage = hasCriticalAssetLeak
+          ? `Виявлено приховану передачу ${criticalAssetReason} через ${transportLabel} без відома користувача`
+          : detail.transport === 'beacon'
             ? 'Виявлено фонову передачу чутливих даних через navigator.sendBeacon без відома користувача'
             : 'Виявлено фонову передачу чутливих даних через API/WebSockets/Beacon без відома користувача';
 

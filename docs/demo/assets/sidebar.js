@@ -1,4 +1,4 @@
-// sidebar.js - Injects the navigation sidebar into the page
+// sidebar.js - Injects the navigation sidebar for S.O.V.A. demo pages
 
 document.addEventListener('DOMContentLoaded', () => {
   // Determine if we are on the root index or inside scenarios/
@@ -7,18 +7,33 @@ document.addEventListener('DOMContentLoaded', () => {
   const rootPrefix = isRoot ? './' : '../';
 
   const sidebarHTML = `
-    <nav class="sidebar">
+    <nav class="sidebar" aria-label="Навігація стенду С.О.В.А.">
       <div class="sidebar-header">
-        <a href="${rootPrefix}index.html" class="sidebar-logo">
+        <a href="${rootPrefix}index.html" class="sidebar-logo" title="С.О.В.А. — Система Оперативного Виявлення Аномалій">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
           </svg>
-          Threat Shield
+          <span>С.О.В.А.</span>
         </a>
+        <div style="font-size: 11px; color: #94a3b8; margin-top: 6px; line-height: 1.35;">
+          Система Оперативного Виявлення Аномалій
+        </div>
       </div>
 
       <div class="sidebar-section">
-        <div class="sidebar-title">Сценарії тестування</div>
+        <div class="sidebar-title">Захист диплома</div>
+        <ul class="nav-menu">
+          <li class="nav-item">
+            <a href="${prefix}defense-showcase.html" class="nav-link" data-path="defense-showcase.html" style="font-weight: 600; color: #ffffff;">
+              <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+              Сценарій захисту диплома
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="sidebar-section" style="padding-top: 4px;">
+        <div class="sidebar-title">Окремі сценарії</div>
         <ul class="nav-menu">
           <li class="nav-item">
             <a href="${prefix}gateway-test.html" class="nav-link" data-path="gateway-test.html" target="_blank" rel="noopener noreferrer">
@@ -53,17 +68,15 @@ document.addEventListener('DOMContentLoaded', () => {
         </ul>
       </div>
 
-      <div class="extension-status">
-        <div class="status-dot"></div>
-        <span>Розширення активне</span>
+      <div class="extension-status" id="sova-sidebar-ext-status">
+        <div class="status-dot" id="sova-sidebar-ext-dot" style="background-color: #f59e0b; box-shadow: 0 0 8px #f59e0b;"></div>
+        <span id="sova-sidebar-ext-text">Перевірка С.О.В.А.…</span>
       </div>
     </nav>
   `;
 
-  // Insert sidebar at the beginning of the body
   document.body.insertAdjacentHTML('afterbegin', sidebarHTML);
 
-  // Set active class based on current URL
   const currentPath = window.location.pathname.split('/').pop();
   if (currentPath && currentPath !== 'index.html') {
     const activeLink = document.querySelector(`.nav-link[data-path="${currentPath}"]`);
@@ -71,4 +84,38 @@ document.addEventListener('DOMContentLoaded', () => {
       activeLink.classList.add('active');
     }
   }
+
+  const updateExtStatus = (active) => {
+    const dot = document.getElementById('sova-sidebar-ext-dot');
+    const text = document.getElementById('sova-sidebar-ext-text');
+    if (!dot || !text) return;
+    if (active) {
+      dot.style.backgroundColor = '#22c55e';
+      dot.style.boxShadow = '0 0 8px #22c55e';
+      text.textContent = 'С.О.В.А. активна';
+    } else {
+      dot.style.backgroundColor = '#f59e0b';
+      dot.style.boxShadow = '0 0 8px #f59e0b';
+      text.textContent = 'Очікування розширення';
+    }
+  };
+
+  const checkLoaded = () => document.documentElement.getAttribute('data-threat-shield-loaded') === 'true';
+  updateExtStatus(checkLoaded());
+
+  window.addEventListener('message', (event) => {
+    if (event.data && (event.data.type === 'THREAT_SHIELD_READY' || event.data.type === 'THREAT_SHIELD_PONG')) {
+      updateExtStatus(true);
+    }
+  });
+
+  const observer = new MutationObserver(() => {
+    if (checkLoaded()) {
+      updateExtStatus(true);
+      observer.disconnect();
+    }
+  });
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-threat-shield-loaded'] });
+
+  window.postMessage({ type: 'THREAT_SHIELD_PING' }, '*');
 });
