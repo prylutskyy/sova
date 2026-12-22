@@ -695,6 +695,7 @@ export class DebuggerOverlay {
     });
 
     const isAiConfirmed = lastAiVerdict !== null && lastAiVerdict.isScam;
+    const isAiCleared = lastAiVerdict !== null && !lastAiVerdict.isScam;
 
     const decision = this.state.activeDecision;
     if (decision) {
@@ -742,7 +743,35 @@ export class DebuggerOverlay {
       };
     }
 
-    // У всіх інших випадках (ШІ відхилив, або евристика спрацювала але ШІ ще мовчить, або тригерів мало) - система мовчить (зелена/сіра)
+    // Проміжна гілка: локальний або вихідний DLP-сигнал ризику без спростування від ШІ
+    if (!isAiCleared && (score >= 40 || severity === 'MEDIUM' || severity === 'HIGH' || severity === 'CRITICAL')) {
+      if (score >= 70 || severity === 'HIGH' || severity === 'CRITICAL') {
+        return {
+          status: 'LOCAL_RISK_SIGNAL',
+          badgeIcon: ICONS.alertCircle(12, '#D70015'),
+          badgeText: 'ЛОКАЛЬНИЙ СИГНАЛ РИЗИКУ (DLP / ЕВРИСТИКА)',
+          badgeClass: 'sc-badge-red',
+          explanation: 'Виявлено чутливі дані або локальні ознаки ризику; очікується підтвердження чи дія користувача.',
+          recommendation: 'Не передавайте конфіденційні реквізити без перевірки адресата та змісту запиту.',
+          heuristicVerdict: `Ризик ${score}/100 (${severity})`,
+          aiVerdict: 'Локальний сигнал без вердикту ШІ',
+          triggers: triggers.length > 0 ? triggers : ['Локальний сигнал DLP / евристики'],
+        };
+      }
+      return {
+        status: 'LOCAL_CAUTION',
+        badgeIcon: ICONS.alertTriangle(12, '#B45309'),
+        badgeText: 'ПІДВИЩЕНА УВАГА (ПОПЕРЕДНІЙ СИГНАЛ)',
+        badgeClass: 'sc-badge-amber',
+        explanation: 'Зафіксовано попередні локальні ознаки ризику; триває фоновий аналіз.',
+        recommendation: 'Перевірте контекст введення та переконайтесь у надійності співрозмовника або форми.',
+        heuristicVerdict: `Ризик ${score}/100 (${severity})`,
+        aiVerdict: 'Очікується перевірка ШІ або дія користувача',
+        triggers: triggers.length > 0 ? triggers : ['Попередній локальний сигнал'],
+      };
+    }
+
+    // У всіх інших випадках (ШІ відхилив або тригерів мало) - система спокійна (зелена)
     return {
       status: 'CLEAN',
       badgeIcon: ICONS.shieldCheck(12, '#248A3D'),
@@ -928,6 +957,14 @@ export class DebuggerOverlay {
       : severity === 'LOW' ? 'Низький ризик'
       : 'Оцінка ризику';
 
+    const heroSubtext = threatMitigated
+      ? `Чернетку скасовано · збережений пік ${liveScore}/100`
+      : sessionId
+      ? 'Контекст розмови активний'
+      : score > 0 || severity !== 'LOW'
+      ? 'Виявлено локальний сигнал ризику · активний контроль введення'
+      : 'Очікування повідомлень';
+
     // Вкладка 1: Швейцарська Лупа (Огляд)
     const renderOverviewTab = () => {
       return `
@@ -952,7 +989,7 @@ export class DebuggerOverlay {
                   ${fpInfo.badgeIcon}
                   <span>${fpInfo.badgeText}</span>
                 </div>
-                <div class="sc-subtext">${threatMitigated ? `Чернетку скасовано · збережений пік ${liveScore}/100` : (sessionId ? 'Контекст розмови активний' : 'Очікування повідомлень')}</div>
+                <div class="sc-subtext">${heroSubtext}</div>
               </div>
             </div>
 

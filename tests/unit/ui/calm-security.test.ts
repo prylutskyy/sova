@@ -260,4 +260,24 @@ describe('Calm Security / Zero Alert Fatigue & Neuromonitor Polish', () => {
     expect(sendTab).toHaveBeenCalledWith(7, { type: 'SET_STRICT_FIELD_PROTECTION', enabled: true });
     expect(toast).toHaveBeenCalledWith('Суворий режим захисту полів увімкнено');
   });
+
+  it('shows consistent local risk badge and subtext when risk is HIGH/MEDIUM without AI verdict', () => {
+    DebuggerOverlay.setAssessment(75, 'HIGH');
+    DebuggerOverlay.show();
+    const root = DebuggerOverlay['shadowRoot']!;
+
+    expect(root.textContent).not.toContain('БЕЗПЕЧНО: ЗАГРОЗ НЕ ВИЯВЛЕНО');
+    expect(root.textContent).not.toContain('Очікування повідомлень');
+    expect(root.textContent).toContain('ЛОКАЛЬНИЙ СИГНАЛ РИЗИКУ (DLP / ЕВРИСТИКА)');
+    expect(root.textContent).toContain('Виявлено локальний сигнал ризику');
+    const highBadge = root.querySelector('.sc-hero-meta .sc-badge');
+    expect(highBadge?.classList.contains('sc-badge-red')).toBe(true);
+    expect(highBadge?.classList.contains('sc-badge-green')).toBe(false);
+
+    DebuggerOverlay.setAssessment(50, 'MEDIUM', true);
+    expect(root.textContent).not.toContain('БЕЗПЕЧНО: ЗАГРОЗ НЕ ВИЯВЛЕНО');
+    expect(root.textContent).toContain('ПІДВИЩЕНА УВАГА (ПОПЕРЕДНІЙ СИГНАЛ)');
+    const medBadge = root.querySelector('.sc-hero-meta .sc-badge');
+    expect(medBadge?.classList.contains('sc-badge-amber')).toBe(true);
+  });
 });
