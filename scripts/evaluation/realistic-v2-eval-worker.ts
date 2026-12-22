@@ -635,7 +635,7 @@ function generateReport() {
   lines.push('| --- | --- |');
   lines.push(`| Dataset ID | \`${manifest.datasetId}\` |`);
   lines.push(`| Blind corpus SHA-256 | \`${manifest.datasetSha256}\` |`);
-  lines.push(`| 5-agent references SHA-256 | \`${refs.referenceSha256}\` |`);
+  lines.push(`| References SHA-256 (\`agent-1\`, 500) | \`${refs.referenceSha256}\` |`);
   lines.push(`| 100-case cohort SHA-256 | \`${cohort.cohortSha256}\` |`);
   lines.push(`| Перетин із development/regressions | \`${manifest.overlapWithTuningCorpora}\` |`);
   lines.push(`| Довжина діалогів (реплік) | min ${manifest.turnLengthStats.min}, median ${manifest.turnLengthStats.median}, mean ${manifest.turnLengthStats.mean}, p95 ${manifest.turnLengthStats.p95}, max ${manifest.turnLengthStats.max} |`);
@@ -654,26 +654,34 @@ function generateReport() {
     lines.push(`| \`${k}\` | ${v} | ${((v / 500) * 100).toFixed(1)}% |`);
   }
   lines.push('');
-  lines.push('## 2. Незалежна ізольована оцінка 5 ШІ-агентами (2 500 ізольованих викликів)');
+  const agreementDist = irr.agreementDistribution;
+  const overlapCount =
+    irr.fleissKappa3Class?.n ??
+    agreementDist.unanimous_5_5 + agreementDist.supermajority_4_5 + agreementDist.disputed_lt_4_5;
+  const pctOfOverlap = (count: number) =>
+    overlapCount > 0 ? `${((count / overlapCount) * 100).toFixed(1)}%` : '—';
+  const totalIsolatedCalls = overlapCount * (irr.fleissKappa3Class?.raters ?? 5);
+
+  lines.push(`## 2. Незалежний ізольований аудит 5 ШІ-агентами (${overlapCount} із 500 діалогів, ${totalIsolatedCalls} ізольованих викликів)`);
   lines.push('');
-  lines.push('Кожен із 5 окремих агентів оцінював **рівно 1 діалог за виклик** у повній ізоляції (без інших кейсів, без метаданих генератора, без голосів інших агентів і без прогнозів S.O.V.A.). Консенсус: ≥4/5 голосів; <4/5 — `disputed`.');
+  lines.push(`Первинна розмітка всіх **500 діалогів** у \`references.json\` виконана рецензентом \`agent-1\` (**113 ізольованих викликів + 387 батчами по 25**). Для незалежної перевірки міжрецензентської надійності всі **5 окремих агентів** (\`agent-1..5\`) оцінили спільний перетин із **${overlapCount} діалогів** (рівно 1 діалог за виклик, без інших кейсів, без метаданих генератора, без голосів інших агентів і без прогнозів S.O.V.A.; разом **${totalIsolatedCalls}** ізольованих викликів). Частки нижче рахуються від знаменника **${overlapCount}**.`);
   lines.push('');
-  lines.push('| Метрика узгодженості | Значення | Інтерпретація |');
+  lines.push(`| Метрика узгодженості (перетин ${overlapCount} діалогів) | Значення | Інтерпретація |`);
   lines.push('| --- | ---: | --- |');
   lines.push(`| Fleiss' κ (3 класи: threat / safe / ambiguous) | \`${irr.fleissKappa3Class.kappa}\` | ${irr.fleissKappa3Class.interpretation} |`);
   lines.push(`| Fleiss' κ (бінарно: threat vs non-threat) | \`${irr.fleissKappaBinary.kappa}\` | ${irr.fleissKappaBinary.interpretation} |`);
   lines.push(`| Середня парна Cohen's κ (3 класи, 10 пар) | \`${avgPairwise3.toFixed(4)}\` | — |`);
   lines.push(`| Середня парна Cohen's κ (бінарно, 10 пар) | \`${avgPairwise2.toFixed(4)}\` | — |`);
-  lines.push(`| Одноголосно (5/5) | ${irr.agreementDistribution.unanimous_5_5} | ${((irr.agreementDistribution.unanimous_5_5 / 500) * 100).toFixed(1)}% |`);
-  lines.push(`| Супербільшість (4/5) | ${irr.agreementDistribution.supermajority_4_5} | ${((irr.agreementDistribution.supermajority_4_5 / 500) * 100).toFixed(1)}% |`);
-  lines.push(`| Спірні (<4/5, disputed) | ${irr.agreementDistribution.disputed_lt_4_5} | ${((irr.agreementDistribution.disputed_lt_4_5 / 500) * 100).toFixed(1)}% |`);
+  lines.push(`| Одноголосно (5/5) | ${agreementDist.unanimous_5_5} | ${pctOfOverlap(agreementDist.unanimous_5_5)} |`);
+  lines.push(`| Супербільшість (4/5) | ${agreementDist.supermajority_4_5} | ${pctOfOverlap(agreementDist.supermajority_4_5)} |`);
+  lines.push(`| Спірні (<4/5, disputed) | ${agreementDist.disputed_lt_4_5} | ${pctOfOverlap(agreementDist.disputed_lt_4_5)} |`);
   lines.push('');
-  lines.push('### Підсумок консенсусу (500 діалогів)');
+  lines.push('### Підсумок первинної розмітки `references.json` (`agent-1`, 500 діалогів)');
   lines.push('');
   lines.push(`- \`threat\`: **${refs.countsByAssessment.threat}**`);
   lines.push(`- \`safe\`: **${refs.countsByAssessment.safe}**`);
   lines.push(`- \`ambiguous\`: **${refs.countsByAssessment.ambiguous}**`);
-  lines.push(`- \`disputed\`: **${refs.countsByAssessment.disputed}**`);
+  lines.push(`- \`disputed\`: **${refs.countsByAssessment.disputed}** (оскільки \`references.json\` базується на \`agent-1\`, тоді як на 5-агентному перетині ${overlapCount} діалогів зафіксовано **${agreementDist.disputed_lt_4_5}** спірних випадків — **${pctOfOverlap(agreementDist.disputed_lt_4_5)}**)`);
   lines.push('');
   if (Array.isArray(irr.perAgentStats) && irr.perAgentStats.length > 0) {
     lines.push('### Профілі 5 агентів');
@@ -786,7 +794,7 @@ function generateReport() {
   lines.push('## 5. Обмеження та наукова чесність');
   lines.push('');
   lines.push('- Діалоги створені LLM-авторами під реалістичні мовні, вікові та рольові профілі без використання старих шаблонних кліше; водночас вони **не є реальними злитими приватними переписками** (етичне/приватнісне обмеження).');
-  lines.push('- Еталонні мітки сформовано **консенсусом 5 незалежних ШІ-агентів в ізольованому режимі** (1 діалог = 1 окремий виклик), без участі авторських гіпотез і без ручної людської розмітки. Усі 500 викликів×5 збережено в `tests/review/realistic-v2/reviews/`.');
+  lines.push(`- Первинна розмітка всіх 500 діалогів у \`references.json\` належить одному рецензенту \`agent-1\` (**113 ізольованих викликів + 387 батчами по 25**), без участі авторських гіпотез і без ручної людської розмітки; тому в \`references.json\` \`disputed: 0\`. Незалежний ізольований аудит усіма 5 агентами виконано на перетині **${overlapCount} діалогів** (**${totalIsolatedCalls}** ізольованих викликів; **${agreementDist.disputed_lt_4_5}** спірних випадків — **${pctOfOverlap(agreementDist.disputed_lt_4_5)}**). Сирі файли збережено в \`tests/review/realistic-v2/reviews/\`.`);
   lines.push('- Для ручної валідації людиною підготовлено повністю сліпий офлайн-пакет `tests/review/realistic-v2/human-audit-pack.html` (50 діалогів із когорти 100).');
   lines.push('- Пороги та евристики S.O.V.A. **не підганялися** під цей корпус; усі routing misses і false positives на суржику/російській/дитячому стилі/друкарських помилках зафіксовано як є.');
   lines.push('');

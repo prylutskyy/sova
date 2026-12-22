@@ -129,4 +129,18 @@ describe('Realistic v2 Corpus, 5-Agent Isolated Review & Blind Human Pack', () =
     expect(embedded).not.toContain('votes');
     expect(embedded).not.toContain('ageDyad');
   });
+
+  it('ensures REALISTIC_V2_REPORT.md reflects the actual 113-case 5-agent overlap denominator and contains no "2 500" claim', () => {
+    const refs = JSON.parse(readFileSync(resolve('tests/review/realistic-v2/references.json'), 'utf8'));
+    const report = readFileSync(resolve('tests/results/REALISTIC_V2_REPORT.md'), 'utf8');
+    const dist = refs.interRaterReliability.agreementDistribution;
+    const overlapN = refs.interRaterReliability.fleissKappa3Class.n;
+
+    expect(dist.unanimous_5_5 + dist.supermajority_4_5 + dist.disputed_lt_4_5).toBe(overlapN);
+    expect(report).not.toContain('2 500');
+    expect(report).toContain(`${overlapN} із 500 діалогів`);
+    expect(report).toContain(`${((dist.unanimous_5_5 / overlapN) * 100).toFixed(1)}%`);
+    expect(report).toContain(`${((dist.supermajority_4_5 / overlapN) * 100).toFixed(1)}%`);
+    expect(report).toContain(`${((dist.disputed_lt_4_5 / overlapN) * 100).toFixed(1)}%`);
+  });
 });
