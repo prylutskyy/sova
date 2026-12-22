@@ -993,5 +993,50 @@
   },
   "frictionFieldCountMany": {
     "message": "$1 полів"
+  },
+  "settingsDecisionLabel": {
+    "message": "GOOGLE GEMINI DECISIONS (ШВИДКИЙ КЛАСИФІКАТОР)"
+  },
+  "settingsDecisionTitle": {
+    "message": "Gemini Decision 2"
+  },
+  "settingsDecisionSubtitle": {
+    "message": "Потрібно налаштувати ключ"
+  },
+  "settingsDecisionActiveWithModel": {
+    "message": "$1 (Активно)"
+  },
+  "settingsDecisionDisabledConfigured": {
+    "message": "Вимкнено (ключ збережено)"
+  },
+  "settingsToggleDecisionTitle": {
+    "message": "Увімкнути/вимкнути Gemini Decisions"
+  },
+  "settingsBtnToggleDecisionDetailsTitle": {
+    "message": "Налаштування Gemini Decisions"
+  },
+  "settingsDecisionFactNote": {
+    "message": "Передається лише санітизований текст (без медіа). Потрібен API-ключ Google Decisions."
+  },
+  "settingsDecisionConnected": {
+    "message": "Підключено"
+  },
+  "settingsBtnDeleteDecisionKeyTitle": {
+    "message": "Видалити ключ Gemini Decisions"
+  },
+  "settingsDecisionKeyLabel": {
+    "message": "Google Decisions API Ключ"
+  },
+  "settingsDecisionKeyPlaceholder": {
+    "message": "Вставте ключ Google Decisions..."
+  },
+  "settingsDecisionModelLabel": {
+    "message": "Модель класифікації"
+  },
+  "settingsDecisionCascadeLabel": {
+    "message": "Каскад із Groq для XAI-пояснень та ескалації спірних/Safety кейсів"
+  },
+  "settingsDecisionTestBtn": {
+    "message": "Перевірити з'єднання"
   }
 }

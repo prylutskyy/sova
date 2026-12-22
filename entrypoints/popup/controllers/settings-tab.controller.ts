@@ -46,6 +46,26 @@ export class SettingsTabController {
   private cloudAiStatusFeedback: HTMLElement | null;
   private cachedDynamicModels: Record<string, Array<{ id: string; label: string }>> = {};
 
+  // Google Gemini Decisions Controls
+  private toggleDecisionEngine: HTMLInputElement | null;
+  private decisionSummaryRow: HTMLElement | null;
+  private decisionSummarySubtitle: HTMLElement | null;
+  private btnToggleDecisionDetails: HTMLButtonElement | null;
+  private decisionSettingsArea: HTMLElement | null;
+  private btnCollapseDecision: HTMLButtonElement | null;
+  private decisionKeySavedPill: HTMLElement | null;
+  private decisionKeyHint: HTMLElement | null;
+  private btnToggleChangeDecisionKey: HTMLButtonElement | null;
+  private btnDeleteDecisionKey: HTMLButtonElement | null;
+  private decisionKeyInputWrapper: HTMLElement | null;
+  private decisionKeyNotSet: HTMLElement | null;
+  private decisionKeyInput: HTMLInputElement | null;
+  private btnSaveDecisionKey: HTMLButtonElement | null;
+  private decisionModelSelect: HTMLSelectElement | null;
+  private toggleDecisionCascadeGroq: HTMLInputElement | null;
+  private btnTestDecisionConnection: HTMLButtonElement | null;
+  private decisionStatusFeedback: HTMLElement | null;
+
   // Apple-Inspired Confirmation Sheet
   private confirmSheetBackdrop: HTMLElement | null;
   private confirmSheetTitle: HTMLElement | null;
@@ -95,6 +115,26 @@ export class SettingsTabController {
     this.btnApplyCustomModel = document.getElementById('btnApplyCustomModel') as HTMLButtonElement | null;
     this.cloudAiStatusFeedback = document.getElementById('cloudAiStatusFeedback') as HTMLElement | null;
 
+    // Google Gemini Decisions Elements (optional for backward compatibility)
+    this.toggleDecisionEngine = document.getElementById('toggleDecisionEngine') as HTMLInputElement | null;
+    this.decisionSummaryRow = document.getElementById('decisionSummaryRow') as HTMLElement | null;
+    this.decisionSummarySubtitle = document.getElementById('decisionSummarySubtitle') as HTMLElement | null;
+    this.btnToggleDecisionDetails = document.getElementById('btnToggleDecisionDetails') as HTMLButtonElement | null;
+    this.decisionSettingsArea = document.getElementById('decisionSettingsArea') as HTMLElement | null;
+    this.btnCollapseDecision = document.getElementById('btnCollapseDecision') as HTMLButtonElement | null;
+    this.decisionKeySavedPill = document.getElementById('decisionKeySavedPill') as HTMLElement | null;
+    this.decisionKeyHint = document.getElementById('decisionKeyHint') as HTMLElement | null;
+    this.btnToggleChangeDecisionKey = document.getElementById('btnToggleChangeDecisionKey') as HTMLButtonElement | null;
+    this.btnDeleteDecisionKey = document.getElementById('btnDeleteDecisionKey') as HTMLButtonElement | null;
+    this.decisionKeyInputWrapper = document.getElementById('decisionKeyInputWrapper') as HTMLElement | null;
+    this.decisionKeyNotSet = document.getElementById('decisionKeyNotSet') as HTMLElement | null;
+    this.decisionKeyInput = document.getElementById('decisionKeyInput') as HTMLInputElement | null;
+    this.btnSaveDecisionKey = document.getElementById('btnSaveDecisionKey') as HTMLButtonElement | null;
+    this.decisionModelSelect = document.getElementById('decisionModelSelect') as HTMLSelectElement | null;
+    this.toggleDecisionCascadeGroq = document.getElementById('toggleDecisionCascadeGroq') as HTMLInputElement | null;
+    this.btnTestDecisionConnection = document.getElementById('btnTestDecisionConnection') as HTMLButtonElement | null;
+    this.decisionStatusFeedback = document.getElementById('decisionStatusFeedback') as HTMLElement | null;
+
     // Confirmation Sheet Elements
     this.confirmSheetBackdrop = document.getElementById('confirmSheetBackdrop') as HTMLElement | null;
     this.confirmSheetTitle = document.getElementById('confirmSheetTitle') as HTMLElement | null;
@@ -105,6 +145,7 @@ export class SettingsTabController {
     this.initDebugMode();
     this.checkAI();
     this.initCloudAI();
+    this.initDecisionEngine();
     this.initConfirmSheet();
     this.bindEvents();
   }
@@ -563,6 +604,89 @@ export class SettingsTabController {
     this.cloudAiStatusFeedback.textContent = text;
   }
 
+  private showDecisionFeedback(text: string, isSuccess: boolean): void {
+    if (!this.decisionStatusFeedback) return;
+    this.decisionStatusFeedback.classList.remove('hidden', 'success', 'error');
+    this.decisionStatusFeedback.classList.add(isSuccess ? 'success' : 'error');
+    this.decisionStatusFeedback.textContent = text;
+  }
+
+  public setDecisionDrawer(open: boolean): void {
+    if (!this.decisionSettingsArea) return;
+    if (open) {
+      this.decisionSettingsArea.classList.remove('hidden');
+      this.btnToggleDecisionDetails?.classList.add('rotated');
+      this.btnToggleDecisionDetails?.setAttribute('aria-expanded', 'true');
+    } else {
+      this.decisionSettingsArea.classList.add('hidden');
+      this.btnToggleDecisionDetails?.classList.remove('rotated');
+      this.btnToggleDecisionDetails?.setAttribute('aria-expanded', 'false');
+    }
+  }
+
+  public toggleDecisionDrawer(): void {
+    const isClosed = !this.decisionSettingsArea || this.decisionSettingsArea.classList.contains('hidden');
+    this.setDecisionDrawer(isClosed);
+  }
+
+  private updateDecisionSummary(
+    key: string | null,
+    config: { decisionEngineEnabled?: boolean; decisionModel?: string }
+  ): void {
+    if (!this.decisionSummarySubtitle) return;
+    const isEnabled = !!config.decisionEngineEnabled;
+    const model = config.decisionModel || 'gemini-decision-2';
+
+    if (key) {
+      if (isEnabled) {
+        this.decisionSummarySubtitle.textContent = i18n.getMessage('settingsDecisionActiveWithModel', [model]) || `${model} (Активно)`;
+        this.decisionSummarySubtitle.style.color = 'var(--sanctuary-green-ink)';
+      } else {
+        this.decisionSummarySubtitle.textContent = i18n.getMessage('settingsDecisionDisabledConfigured') || 'Вимкнено (ключ збережено)';
+        this.decisionSummarySubtitle.style.color = 'var(--sanctuary-ink-secondary)';
+      }
+    } else {
+      this.decisionSummarySubtitle.textContent = i18n.getMessage('settingsDecisionSubtitle') || 'Потрібно налаштувати ключ';
+      this.decisionSummarySubtitle.style.color = 'var(--sanctuary-amber-ink)';
+    }
+  }
+
+  private async renderDecisionState(): Promise<void> {
+    if (!this.toggleDecisionEngine && !this.decisionSummaryRow) return;
+    const key = await SecureKeyStore.getApiKey('gemini_decisions');
+    const hint = await SecureKeyStore.getKeyHint('gemini_decisions');
+    const config = await SecureKeyStore.getConfig();
+
+    if (this.toggleDecisionEngine) {
+      this.toggleDecisionEngine.checked = !!config.decisionEngineEnabled;
+    }
+    if (this.decisionModelSelect) {
+      this.decisionModelSelect.value = config.decisionModel || 'gemini-decision-2';
+    }
+    if (this.toggleDecisionCascadeGroq) {
+      this.toggleDecisionCascadeGroq.checked = config.decisionCascadeGroqXai !== false;
+    }
+
+    this.updateDecisionSummary(key, config);
+
+    if (key) {
+      this.decisionKeySavedPill?.classList.remove('hidden');
+      if (this.decisionKeyHint) this.decisionKeyHint.textContent = hint || 'AQ.••••••••';
+      this.decisionKeyInputWrapper?.classList.add('hidden');
+      this.decisionKeyNotSet?.classList.add('hidden');
+    } else {
+      this.decisionKeySavedPill?.classList.add('hidden');
+      this.decisionKeyInputWrapper?.classList.remove('hidden');
+      this.decisionKeyNotSet?.classList.remove('hidden');
+      if (this.decisionKeyInput) this.decisionKeyInput.value = '';
+    }
+  }
+
+  private async initDecisionEngine(): Promise<void> {
+    if (!this.toggleDecisionEngine && !this.decisionSummaryRow) return;
+    await this.renderDecisionState();
+  }
+
   private bindEvents(): void {
     // Whitelist Manual Add Toggle
     this.btnToggleManualAdd?.addEventListener('click', () => {
@@ -796,12 +920,146 @@ export class SettingsTabController {
         },
       });
     });
+
+    // ── Google Gemini Decisions Controls ──
+    this.toggleDecisionEngine?.addEventListener('change', async (e) => {
+      const isEnabled = (e.target as HTMLInputElement).checked;
+      const key = await SecureKeyStore.getApiKey('gemini_decisions');
+      const config = await SecureKeyStore.getConfig();
+
+      if (isEnabled && !key) {
+        this.setDecisionDrawer(true);
+        this.decisionKeyInput?.focus();
+        this.showToast('Введіть ключ Google Decisions API');
+      }
+
+      await SecureKeyStore.saveConfig({ decisionEngineEnabled: isEnabled });
+      this.updateDecisionSummary(key, { ...config, decisionEngineEnabled: isEnabled });
+      this.showToast(isEnabled ? 'Gemini Decisions активовано' : 'Gemini Decisions вимкнено');
+    });
+
+    this.btnToggleDecisionDetails?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      this.toggleDecisionDrawer();
+    });
+
+    this.decisionSummaryRow?.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).closest('.ios-switch')) return;
+      if ((e.target as HTMLElement).closest('.btn-disclosure')) return;
+      this.toggleDecisionDrawer();
+    });
+
+    this.btnCollapseDecision?.addEventListener('click', () => {
+      this.setDecisionDrawer(false);
+    });
+
+    this.btnToggleChangeDecisionKey?.addEventListener('click', () => {
+      if (!this.decisionKeyInputWrapper) return;
+      const isHidden = this.decisionKeyInputWrapper.classList.contains('hidden');
+      if (isHidden) {
+        this.decisionKeyInputWrapper.classList.remove('hidden');
+        if (this.btnToggleChangeDecisionKey) this.btnToggleChangeDecisionKey.textContent = 'Скасувати';
+        this.decisionKeyInput?.focus();
+      } else {
+        this.decisionKeyInputWrapper.classList.add('hidden');
+        if (this.btnToggleChangeDecisionKey) this.btnToggleChangeDecisionKey.textContent = 'Змінити';
+      }
+    });
+
+    const saveDecisionKeyAction = async () => {
+      const val = this.decisionKeyInput?.value?.trim() || '';
+      if (!val) {
+        this.showDecisionFeedback('Вставте Google Decisions API ключ', false);
+        return;
+      }
+      if (this.btnSaveDecisionKey) this.btnSaveDecisionKey.disabled = true;
+      try {
+        const model = this.decisionModelSelect?.value || 'gemini-decision-2';
+        await SecureKeyStore.saveApiKey('gemini_decisions', val, 'device_encrypted');
+        await SecureKeyStore.saveConfig({ decisionEngineEnabled: true, decisionModel: model });
+        if (this.decisionKeyInput) this.decisionKeyInput.value = '';
+        if (this.toggleDecisionEngine) this.toggleDecisionEngine.checked = true;
+        await this.renderDecisionState();
+        this.showDecisionFeedback('Ключ збережено (AES-GCM 256)', true);
+        this.showToast(`Gemini Decisions підключено · ${model}`);
+      } catch (err: any) {
+        this.showDecisionFeedback(`Помилка збереження: ${err?.message || err}`, false);
+      } finally {
+        if (this.btnSaveDecisionKey) this.btnSaveDecisionKey.disabled = false;
+      }
+    };
+
+    this.btnSaveDecisionKey?.addEventListener('click', saveDecisionKeyAction);
+    this.decisionKeyInput?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') saveDecisionKeyAction();
+    });
+
+    this.btnDeleteDecisionKey?.addEventListener('click', () => {
+      this.showConfirmDialog({
+        title: 'Видалити ключ Gemini Decisions?',
+        body: 'Збережений API-ключ буде стерто з безпечного сховища пристрою. Швидкий класифікатор буде вимкнено.',
+        confirmText: 'Видалити',
+        onConfirm: async () => {
+          await SecureKeyStore.deleteApiKey('gemini_decisions');
+          await SecureKeyStore.saveConfig({ decisionEngineEnabled: false });
+          if (this.toggleDecisionEngine) this.toggleDecisionEngine.checked = false;
+          await this.renderDecisionState();
+          this.decisionStatusFeedback?.classList.add('hidden');
+          this.showToast('Ключ Gemini Decisions видалено');
+        },
+      });
+    });
+
+    this.decisionModelSelect?.addEventListener('change', async () => {
+      const model = this.decisionModelSelect?.value || 'gemini-decision-2';
+      await SecureKeyStore.saveConfig({ decisionModel: model });
+      const key = await SecureKeyStore.getApiKey('gemini_decisions');
+      const config = await SecureKeyStore.getConfig();
+      this.updateDecisionSummary(key, { ...config, decisionModel: model });
+      this.showToast(`Модель класифікатора: ${model}`);
+    });
+
+    this.toggleDecisionCascadeGroq?.addEventListener('change', async (e) => {
+      const cascade = (e.target as HTMLInputElement).checked;
+      await SecureKeyStore.saveConfig({ decisionCascadeGroqXai: cascade });
+      this.showToast(cascade ? 'Каскад із Groq увімкнено' : 'Каскад із Groq вимкнено');
+    });
+
+    this.btnTestDecisionConnection?.addEventListener('click', async () => {
+      const model = this.decisionModelSelect?.value || 'gemini-decision-2';
+      const typedKey = this.decisionKeyInput?.value?.trim() || undefined;
+      if (this.btnTestDecisionConnection) this.btnTestDecisionConnection.disabled = true;
+      this.showDecisionFeedback('Перевірка з’єднання з Gemini Decisions API...', true);
+
+      try {
+        const resp = await chrome.runtime.sendMessage({
+          type: 'TEST_CLOUD_AI',
+          payload: { provider: 'gemini_decisions', apiKey: typedKey, model },
+        });
+        if (resp?.success) {
+          this.showDecisionFeedback(
+            `Підключено · ${resp.modelUsed || model} (${resp.latencyMs ?? '?'} мс)`,
+            true
+          );
+        } else {
+          this.showDecisionFeedback(
+            `Помилка: ${resp?.error || 'Не вдалося перевірити з’єднання'}`,
+            false
+          );
+        }
+      } catch (err: any) {
+        this.showDecisionFeedback(`Помилка зв’язку: ${err?.message || err}`, false);
+      } finally {
+        if (this.btnTestDecisionConnection) this.btnTestDecisionConnection.disabled = false;
+      }
+    });
   }
 
   public async refresh(): Promise<void> {
     this.syncDebugModeToggle();
     await this.renderWhitelist();
     await this.initCloudAI();
+    await this.initDecisionEngine();
     await this.checkAI();
   }
 }

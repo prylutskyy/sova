@@ -243,5 +243,34 @@ describe('SecureKeyStore (TDD Suite)', () => {
       const freshFetch = await SecureKeyStore.getConfig();
       expect(freshFetch.provider).toBe('groq');
     });
+
+    it('encrypts gemini_decisions API key without fallbackKey and persists decision config fields', async () => {
+      const secret = 'AQ.TestDecisionSecretKey123456';
+      await SecureKeyStore.saveApiKey('gemini_decisions', secret, 'device_encrypted');
+      const storedEnc = mockLocalStorage['threat_shield_llm_key_enc_gemini_decisions'];
+      expect(storedEnc).toBeDefined();
+      expect(storedEnc.storageMode).toBe('device_encrypted');
+      expect('fallbackKey' in storedEnc).toBe(false);
+      expect(JSON.stringify(storedEnc)).not.toContain(secret);
+
+      const cfg = await SecureKeyStore.saveConfig({
+        decisionEngineEnabled: true,
+        decisionModel: 'gemini-decision-2',
+        decisionCascadeGroqXai: false,
+      });
+      expect(cfg.decisionEngineEnabled).toBe(true);
+      expect(cfg.decisionModel).toBe('gemini-decision-2');
+      expect(cfg.decisionCascadeGroqXai).toBe(false);
+
+      SecureKeyStore.clearMemory();
+      mockSessionStorage = {};
+      expect(await SecureKeyStore.getApiKey('gemini_decisions')).toBe(secret);
+      expect(await SecureKeyStore.getKeyHint('gemini_decisions')).toBe('AQ.Tes...3456');
+
+      const reloaded = await SecureKeyStore.getConfig();
+      expect(reloaded.decisionEngineEnabled).toBe(true);
+      expect(reloaded.decisionModel).toBe('gemini-decision-2');
+      expect(reloaded.decisionCascadeGroqXai).toBe(false);
+    });
   });
 });

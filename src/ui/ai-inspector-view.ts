@@ -62,9 +62,16 @@ export function renderAIInspector(options: {
       ${messages.map(message => `<h4>${escapeDiagnosticText(message.role)}</h4>${copy(message.content)}${code(message.content)}`).join('')}`
     : `<p>Фактичний запит провайдера не записано${check.status === 'pending' ? ': перевірка ще триває' : ''}.</p>
       ${evidence.preparedPrompt ? `<h4>Підготовлений запит диспетчеру</h4>${copy(evidence.preparedPrompt)}${code(evidence.preparedPrompt)}` : ''}`;
+  const dp = result?.decisionProbabilities;
   const technical = result ? `${result.rawResponse ? `<h4>Сира відповідь</h4>${copy(result.rawResponse)}${code(result.rawResponse)}` : '<p>Сира відповідь не записана.</p>'}
     <h4>Розібраний результат</h4>${code(JSON.stringify({ isScam: result.isScam, scamType: result.scamType,
-      confidence: result.confidence, reasoning: result.reasoning }, null, 2))}` : code(check.message || 'Відповіді ще немає.');
+      confidence: result.confidence, reasoning: result.reasoning, ...(dp ? { decisionProbabilities: dp } : {}) }, null, 2))}` : code(check.message || 'Відповіді ще немає.');
+  const decisionPanel = dp ? `<div class="sc-decision-telemetry">
+      <div class="sc-decision-row"><strong>Режим каскаду:</strong> <span>${escapeDiagnosticText(dp.cascadeStage)}</span></div>
+      <div class="sc-decision-row"><strong>P(threat):</strong> <span>${(dp.isThreat * 100).toFixed(1)}%</span> · <strong>personal_data_risk:</strong> <span>${(dp.personalDataRisk * 100).toFixed(1)}%</span> · <strong>public_safety_risk:</strong> <span>${(dp.publicSafetyRisk * 100).toFixed(1)}%</span></div>
+      <div class="sc-decision-row"><strong>Топ-клас:</strong> <span>${escapeDiagnosticText(dp.choice)} (${(dp.choiceConfidence * 100).toFixed(1)}%)</span> · <strong>Severity:</strong> <span>${dp.severityScore.toFixed(2)}/2</span></div>
+      <div class="sc-decision-row"><strong>Латентність:</strong> <span>класифікація ${dp.classificationLatencyMs ?? '—'} мс${dp.xaiLatencyMs !== undefined ? ` · XAI/ескалація ${dp.xaiLatencyMs} мс` : ''}</span></div>
+    </div>` : '';
   const sameSession = check.sessionId === sessionId;
   const actionLabel = protection?.action === 'LOCK_INPUT' ? 'Введення заблоковане'
     : protection?.action === 'WARN' ? 'Попередження · введення доступне' : 'Активного попередження чи блокування немає';
@@ -82,7 +89,7 @@ export function renderAIInspector(options: {
       <p class="sc-verdict-label">${check.source === 'session-quarantine' ? 'Політика розмови' : result ? 'Висновок моделі' : 'Стан перевірки'}</p>
       <h3 class="sc-check-verdict">${escapeDiagnosticText(verdict)}</h3>
       ${result ? `<p class="sc-confidence">${check.source === 'session-quarantine' ? 'Оцінка політики карантину' : 'Впевненість моделі'}: ${result.confidence}%</p>
-        <p class="sc-check-reason">${escapeDiagnosticText(result.reasoning)}</p>` : `<p class="sc-check-reason">${escapeDiagnosticText(check.message || 'Очікуємо відповідь арбітра. Це ще не рішення про загрозу.')}</p>`}
+        <p class="sc-check-reason">${escapeDiagnosticText(result.reasoning)}</p>${decisionPanel}` : `<p class="sc-check-reason">${escapeDiagnosticText(check.message || 'Очікуємо відповідь арбітра. Це ще не рішення про загрозу.')}</p>`}
       <div class="sc-check-protection"><strong>Захист зараз${options.paused ? ' · на момент призупинення' : ''}</strong>
         <p>${sameSession ? actionLabel : 'Ця перевірка належить іншій розмові.'}</p>
         ${sameSession && protection ? `<p>Джерело: ${escapeDiagnosticText(sourceLabel)} · ${protection.score}/100</p>` : ''}
@@ -135,4 +142,6 @@ export const AI_INSPECTOR_CSS = `
   .sc-history-row { text-align:left; cursor:pointer; color:var(--sanctuary-ink-primary); background:transparent; border:1px solid transparent; border-radius:var(--radius-control); padding:8px; display:flex; flex-direction:column; gap:3px; overflow-wrap:anywhere; font-size:12px; }
   .sc-history-row:hover { background:var(--sanctuary-surface-hover); }
   .sc-history-row.selected { background:var(--sanctuary-blue-bg); border-color:var(--sanctuary-blue-bd); }
+  .sc-decision-telemetry { background:var(--sanctuary-blue-bg); border:1px solid var(--sanctuary-blue-bd); border-radius:var(--radius-control); padding:10px 12px; margin:8px 0 12px; display:flex; flex-direction:column; gap:4px; font-size:11px; line-height:1.45; }
+  .sc-decision-row { overflow-wrap:anywhere; }
 `;

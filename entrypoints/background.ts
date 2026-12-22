@@ -178,6 +178,7 @@ export default defineBackground(() => {
                   modelUsed: cloudRes.modelUsed,
                   latencyMs: cloudRes.latencyMs,
                   requestMessages: cloudRes.requestMessages,
+                  decisionProbabilities: cloudRes.decisionProbabilities,
                 },
               });
               return;
@@ -307,11 +308,16 @@ export default defineBackground(() => {
         try {
           const config = await SecureKeyStore.getConfig();
           const key = await SecureKeyStore.getApiKey(config.provider);
+          const decisionKey = await SecureKeyStore.getApiKey('gemini_decisions');
           sendResponse({
             cloudEnabled: config.enabled,
             cloudProvider: config.provider,
             cloudModel: config.model,
             hasKey: !!key,
+            decisionEngineEnabled: !!config.decisionEngineEnabled,
+            decisionModel: config.decisionModel || 'gemini-decision-2',
+            decisionCascadeGroqXai: config.decisionCascadeGroqXai !== false,
+            hasDecisionKey: !!decisionKey,
           });
         } catch (err: any) {
           sendResponse({

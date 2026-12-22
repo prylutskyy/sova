@@ -2255,3 +2255,30 @@ kbd {
 .cloud-ai-header .inset-info {
   flex: 1;
 }
+
+/* Gemini Decisions Cascade Option Row */
+.decision-cascade-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--sanctuary-ink-primary);
+  cursor: pointer;
+  padding: 6px 8px;
+  border-radius: var(--radius-nested);
+  background: var(--sanctuary-surface-subtle);
+  border: 1px solid var(--sanctuary-hairline-subtle);
+}
+
+.decision-cascade-row input[type="checkbox"] {
+  margin-top: 2px;
+  accent-color: var(--sanctuary-blue);
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.inset-icon-box.blue {
+  background: var(--sanctuary-blue-bg);
+  color: var(--sanctuary-blue);
+}

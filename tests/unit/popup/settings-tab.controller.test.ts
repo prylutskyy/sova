@@ -303,4 +303,80 @@ describe('SettingsTabController - Cloud AI Progressive Disclosure Drawer', () =>
     expect(drawer.classList.contains('hidden')).toBe(false);
     expect(toastFn).toHaveBeenCalledWith('Введіть Groq API ключ для підключення');
   });
+
+  it('saves, tests, cascades, and deletes gemini_decisions key via confirmation sheet', async () => {
+    document.body.innerHTML += `
+      <div id="decisionSummaryRow">
+        <div id="decisionSummarySubtitle"></div>
+        <input type="checkbox" id="toggleDecisionEngine" />
+        <button id="btnToggleDecisionDetails"></button>
+      </div>
+      <div id="decisionSettingsArea" class="hidden">
+        <div id="decisionKeySavedPill" class="hidden"></div>
+        <div id="decisionKeyHint"></div>
+        <button id="btnToggleChangeDecisionKey"></button>
+        <button id="btnDeleteDecisionKey"></button>
+        <div id="decisionKeyInputWrapper"></div>
+        <div id="decisionKeyNotSet"></div>
+        <input id="decisionKeyInput" type="password" />
+        <button id="btnSaveDecisionKey"></button>
+        <select id="decisionModelSelect">
+          <option value="gemini-decision-2">gemini-decision-2</option>
+          <option value="gemini-decision-1">gemini-decision-1</option>
+        </select>
+        <input type="checkbox" id="toggleDecisionCascadeGroq" checked />
+        <button id="btnTestDecisionConnection"></button>
+        <div id="decisionStatusFeedback" class="hidden"></div>
+        <button id="btnCollapseDecision"></button>
+      </div>
+    `;
+
+    const { SecureKeyStore } = await import('../../../src/core/secure-key-store');
+    SecureKeyStore.clearMemory();
+    const toastFn = vi.fn();
+    mockRuntimeSendMsg.mockResolvedValue({ success: true, modelUsed: 'gemini-decision-2', latencyMs: 187 });
+
+    new SettingsTabController(toastFn, vi.fn());
+    await new Promise((r) => setTimeout(r, 15));
+
+    const keyInput = document.getElementById('decisionKeyInput') as HTMLInputElement;
+    const btnSave = document.getElementById('btnSaveDecisionKey') as HTMLButtonElement;
+    const cascadeBox = document.getElementById('toggleDecisionCascadeGroq') as HTMLInputElement;
+    const btnTest = document.getElementById('btnTestDecisionConnection') as HTMLButtonElement;
+    const feedback = document.getElementById('decisionStatusFeedback') as HTMLElement;
+    const btnDelete = document.getElementById('btnDeleteDecisionKey') as HTMLButtonElement;
+    const btnConfirm = document.getElementById('btnConfirmAction') as HTMLButtonElement;
+
+    keyInput.value = 'AQ.TestUiDecisionKey9999';
+    btnSave.click();
+    await vi.waitFor(async () => {
+      expect((await SecureKeyStore.getConfig()).decisionEngineEnabled).toBe(true);
+    }, { timeout: 1000 });
+    expect(await SecureKeyStore.getApiKey('gemini_decisions')).toBe('AQ.TestUiDecisionKey9999');
+
+    // Toggle cascade checkbox
+    cascadeBox.checked = false;
+    cascadeBox.dispatchEvent(new Event('change'));
+    await vi.waitFor(async () => {
+      expect((await SecureKeyStore.getConfig()).decisionCascadeGroqXai).toBe(false);
+    }, { timeout: 1000 });
+
+    // Test connection button
+    btnTest.click();
+    await vi.waitFor(() => {
+      expect(feedback.textContent).toContain('187 мс');
+    }, { timeout: 1000 });
+    expect(mockRuntimeSendMsg).toHaveBeenCalledWith({
+      type: 'TEST_CLOUD_AI',
+      payload: { provider: 'gemini_decisions', apiKey: undefined, model: 'gemini-decision-2' },
+    });
+
+    // Delete via confirmation sheet
+    btnDelete.click();
+    btnConfirm.click();
+    await vi.waitFor(async () => {
+      expect(await SecureKeyStore.getApiKey('gemini_decisions')).toBeNull();
+      expect((await SecureKeyStore.getConfig()).decisionEngineEnabled).toBe(false);
+    }, { timeout: 1000 });
+  });
 });

@@ -1,3 +1,5 @@
+import type { DecisionTelemetry } from '../ai/cloud/types';
+
 export type AICheckStatus = 'pending' | 'completed' | 'cancelled' | 'timeout' | 'error';
 export type AICheckSource = 'inference' | 'cache' | 'session-quarantine';
 export interface AIRequestMessage { role: string; content: string }
@@ -11,6 +13,7 @@ export interface AICheckResult {
   latencyMs?: number;
   rawResponse?: string;
   requestMessages?: AIRequestMessage[];
+  decisionProbabilities?: DecisionTelemetry;
 }
 export interface AICheckInput {
   sessionId: string | null;

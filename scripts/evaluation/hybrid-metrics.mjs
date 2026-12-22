@@ -300,3 +300,78 @@ export function computeLatencyStats(values) {
     maxMs: round(sorted[sorted.length - 1], 1),
   };
 }
+
+/**
+ * Expected Calibration Error (ECE) and Brier score across equal-width probability bins.
+ * @param {Array<{ probability: number; label: 0 | 1 }>} samples
+ * @param {number} numBins
+ */
+export function computeECE(samples, numBins = 10) {
+  const valid = samples.filter(
+    (s) =>
+      typeof s?.probability === 'number' &&
+      Number.isFinite(s.probability) &&
+      s.probability >= 0 &&
+      s.probability <= 1 &&
+      (s.label === 0 || s.label === 1)
+  );
+  const n = valid.length;
+  if (n === 0) {
+    return { n: 0, numBins, ece: null, brierScore: null, bins: [] };
+  }
+
+  const bins = Array.from({ length: numBins }, (_, i) => ({
+    binIndex: i,
+    lower: round(i / numBins, 2),
+    upper: round((i + 1) / numBins, 2),
+    count: 0,
+    sumProb: 0,
+    sumLabel: 0,
+  }));
+
+  let brierSum = 0;
+  for (const s of valid) {
+    const idx = Math.min(numBins - 1, Math.floor(s.probability * numBins));
+    bins[idx].count++;
+    bins[idx].sumProb += s.probability;
+    bins[idx].sumLabel += s.label;
+    const diff = s.probability - s.label;
+    brierSum += diff * diff;
+  }
+
+  let ece = 0;
+  const outBins = bins.map((b) => {
+    if (b.count === 0) {
+      return {
+        binIndex: b.binIndex,
+        lower: b.lower,
+        upper: b.upper,
+        count: 0,
+        avgConfidence: null,
+        accuracy: null,
+        gap: null,
+      };
+    }
+    const avgConfidence = b.sumProb / b.count;
+    const accuracy = b.sumLabel / b.count;
+    const gap = Math.abs(accuracy - avgConfidence);
+    ece += (b.count / n) * gap;
+    return {
+      binIndex: b.binIndex,
+      lower: b.lower,
+      upper: b.upper,
+      count: b.count,
+      avgConfidence: round(avgConfidence, 4),
+      accuracy: round(accuracy, 4),
+      gap: round(gap, 4),
+    };
+  });
+
+  return {
+    n,
+    numBins,
+    ece: round(ece, 4),
+    brierScore: round(brierSum / n, 4),
+    bins: outBins,
+  };
+}

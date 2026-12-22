@@ -474,6 +474,104 @@
       </div>
     </div>
 
+    <!-- 2b. Google Gemini Decisions Section: FAST CALIBRATED CLASSIFIER -->
+    <div class="section-group">
+      <div class="section-label" data-i18n="settingsDecisionLabel">GOOGLE GEMINI DECISIONS (ШВИДКИЙ КЛАСИФІКАТОР)</div>
+      <div class="sanctuary-card stack-col stack-col-10" id="decisionCard">
+        <div class="cloud-ai-summary-row interactive" id="decisionSummaryRow">
+          <div class="inset-lead">
+            <div class="inset-icon-box blue">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+              </svg>
+            </div>
+            <div class="inset-info">
+              <div class="inset-title" data-i18n="settingsDecisionTitle">Gemini Decision 2</div>
+              <div class="inset-desc" id="decisionSummarySubtitle" data-i18n="settingsDecisionSubtitle">Потрібно налаштувати ключ</div>
+            </div>
+          </div>
+          <div class="row-gap-6">
+            <label class="ios-switch" title="Увімкнути/вимкнути Gemini Decisions" data-i18n-title="settingsToggleDecisionTitle">
+              <input type="checkbox" id="toggleDecisionEngine">
+              <span class="ios-slider"></span>
+            </label>
+            <button type="button" class="btn-disclosure" id="btnToggleDecisionDetails" aria-expanded="false" title="Налаштування Gemini Decisions" aria-label="Налаштування Gemini Decisions" data-i18n-title="settingsBtnToggleDecisionDetailsTitle" data-i18n-aria-label="settingsBtnToggleDecisionDetailsTitle">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="disclosure-chevron">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div id="decisionSettingsArea" class="stack-col stack-col-8 cloud-ai-drawer hidden">
+          <div class="apple-fact-note">
+            <span data-i18n="settingsDecisionFactNote">Передається лише санітизований текст (без медіа). Потрібен API-ключ Google Decisions.</span>
+          </div>
+
+          <!-- Key Management Area -->
+          <div id="decisionKeySection">
+            <div id="decisionKeySavedPill" class="groq-connected-bar hidden">
+              <div class="groq-connected-meta">
+                <span class="status-pulse-dot green"></span>
+                <span data-i18n="settingsDecisionConnected">Підключено</span>
+                <span class="groq-key-hint" id="decisionKeyHint">AQ.••••••••</span>
+              </div>
+              <div class="groq-connected-actions">
+                <button type="button" class="btn-subtle" id="btnToggleChangeDecisionKey" title="Замінити API-ключ" data-i18n-title="settingsBtnChangeKeyTitle" data-i18n="settingsBtnChangeKeyText">Змінити</button>
+                <button type="button" class="sc-tool-btn sc-tool-btn-close" id="btnDeleteDecisionKey" title="Видалити ключ Gemini Decisions" aria-label="Видалити ключ Gemini Decisions" data-i18n-title="settingsBtnDeleteDecisionKeyTitle" data-i18n-aria-label="settingsBtnDeleteDecisionKeyTitle">
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div id="decisionKeyInputWrapper" class="stack-col stack-col-6">
+              <div class="row-between">
+                <label class="inset-desc" for="decisionKeyInput" data-i18n="settingsDecisionKeyLabel">Google Decisions API Ключ</label>
+                <span id="decisionKeyNotSet" class="key-status-badge not-saved" data-i18n="settingsKeyNotSet">Не підключено</span>
+              </div>
+              <input type="password" class="sanctuary-input" id="decisionKeyInput" placeholder="Вставте ключ Google Decisions..." data-i18n-placeholder="settingsDecisionKeyPlaceholder" autocomplete="off">
+              <button type="button" class="btn-primary" id="btnSaveDecisionKey" style="width: 100%;">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>
+                <span id="btnSaveDecisionKeyText" data-i18n="settingsBtnSaveKeyText">Підключити</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Model Selector -->
+          <div class="stack-col stack-col-6">
+            <label class="inset-desc" for="decisionModelSelect" data-i18n="settingsDecisionModelLabel">Модель класифікації</label>
+            <select class="sanctuary-input" id="decisionModelSelect" style="cursor: pointer; font-size: 11.5px; height: 32px;">
+              <option value="gemini-decision-2" selected>gemini-decision-2 (Стандарт)</option>
+              <option value="gemini-decision-1">gemini-decision-1</option>
+            </select>
+          </div>
+
+          <!-- Cascade Checkbox -->
+          <label class="decision-cascade-row" for="toggleDecisionCascadeGroq">
+            <input type="checkbox" id="toggleDecisionCascadeGroq" checked>
+            <span data-i18n="settingsDecisionCascadeLabel">Каскад із Groq для XAI-пояснень та ескалації спірних/Safety кейсів</span>
+          </label>
+
+          <!-- Test Connection -->
+          <button type="button" class="btn-secondary" id="btnTestDecisionConnection" style="width: 100%; height: 32px; font-size: 11.5px; font-weight: 500;" data-i18n="settingsDecisionTestBtn">
+            Перевірити з'єднання
+          </button>
+
+          <div id="decisionStatusFeedback" class="cloud-ai-feedback hidden"></div>
+
+          <div class="security-capsule-badge">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="flex-shrink: 0;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span data-i18n="settingsKeyProtectedNote">Ключ захищено AES-GCM 256 на цьому пристрої.</span>
+          </div>
+
+          <button type="button" class="btn-subtle" id="btnCollapseDecision" style="align-self: center; font-size: 11px; margin-top: 2px;" data-i18n="settingsBtnCollapseCloudAi">Згорнути налаштування</button>
+        </div>
+      </div>
+    </div>
+
     <!-- 3. Diagnostics Settings: TRANSPARENCY & TELEMETRY -->
     <div class="section-group">
       <div class="section-label" data-i18n="settingsDiagLabel">ПРОЗОРІСТЬ ТА ТЕЛЕМЕТРІЯ</div>

@@ -329,7 +329,22 @@ export type I18nKey =
   | 'frictionXrayBadgeTitle'
   | 'frictionXrayBlocked'
   | 'frictionFieldCountOne'
-  | 'frictionFieldCountMany';
+  | 'frictionFieldCountMany'
+  | 'settingsDecisionLabel'
+  | 'settingsDecisionTitle'
+  | 'settingsDecisionSubtitle'
+  | 'settingsDecisionActiveWithModel'
+  | 'settingsDecisionDisabledConfigured'
+  | 'settingsToggleDecisionTitle'
+  | 'settingsBtnToggleDecisionDetailsTitle'
+  | 'settingsDecisionFactNote'
+  | 'settingsDecisionConnected'
+  | 'settingsBtnDeleteDecisionKeyTitle'
+  | 'settingsDecisionKeyLabel'
+  | 'settingsDecisionKeyPlaceholder'
+  | 'settingsDecisionModelLabel'
+  | 'settingsDecisionCascadeLabel'
+  | 'settingsDecisionTestBtn';
 
 export const i18n = {
   getMessage(key: I18nKey, substitutions?: string | string[]): string {

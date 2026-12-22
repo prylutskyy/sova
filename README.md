@@ -191,6 +191,21 @@ flowchart TD
   - **Тест Макнемара:** `b = 0`, `c = 15`, exact `p = 0.000061` (`χ² = 13.0667`, `p = 0.000301`). Первинна розмітка всіх 500 діалогів у `references.json` виконана `agent-1` (113 ізольованих + 387 батчами по 25, `disputed: 0`); на перетині **113 діалогів**, незалежно оцінених усіма 5 ізольованими ШІ-агентами (565 викликів), **Fleiss' κ = `0.9401`** (3 класи) / **`0.9927`** (бінарно), 106/113 (93,8%) одноголосно, 3/113 (2,7%) 4/5, 4/113 (3,5%) спірні.
   - [Повний звіт v2](tests/results/REALISTIC_V2_REPORT.md) · [сліпий корпус (500)](tests/review/realistic-v2/blind-500.json) · [когорта Groq (100)](tests/review/realistic-v2/groq-cohort-100.json) · [сліпий HTML-аудит v2 (50)](tests/review/realistic-v2/human-audit-pack.html).
 
+### Каскад `Local → Gemini Decision 2 → Groq` (`routing-cohort-v2`)
+
+Додано підтримку **Google Gemini Decisions API (`gemini-decision-2`)** як швидкого каліброваного класифікатора (лише санітизований текст без медіа, `x-goog-api-key`, 4 незалежні питання: `personal_data_risk`, `public_safety_risk`, `threat_type`, `severity`) із 4-гілковим каскадом (`P < 0.35 → ALLOW`, `P ≥ 0.55 → вердикт + Groq XAI`, сіра зона `[0.35, 0.55) → Groq`, `HTTP 400 Safety → миттєва ескалація без cooldown`). Ключ зберігається в `SecureKeyStore` (AES-GCM, fail-closed, без `fallbackKey`).
+
+| Режим (`routing-cohort-v2`, N = 88 визначених) | TP | FP | FN | TN | Precision | Recall | F1 | FPR | Exact Match | ECE | p50 / p95 мс |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| Local-only | 39 | 6 | 15 | 28 | 86,7% | 72,2% | 78,8% | 17,6% | 49/88 (55,7%) | — | — |
+| Local + Groq (`qwen/qwen3.8-27b`) | 42 | 0 | 12 | 34 | 100,0% | 77,8% | 87,5% | 0,0% | 71/88 (80,7%) | `0.0358` | 579 / 1000 |
+| **Local + Gemini Decision 2** | **42** | **0** | **12** | **34** | **100,0%** | **77,8%** | **87,5%** | **0,0%** | **73/88 (83,0%)** | **`0.0166`** | **236 / 346** |
+
+- **Brier score (Decision 2):** `0.0006` (`N = 48` маршрутизованих); **HTTP 400 Safety:** `0`; **сіра зона:** `0`; **False LOCK:** `0`; **вартість:** `$0.010481` (`104 807` input / `0` output токенів); **McNemar (Local vs Cascade):** `b = 0`, `c = 9`, exact `p = 0.003906`.
+- **DLP-бенчмарк (`dlp-benchmark-v1`, 100 сценаріїв):** `TP=54, FP=2, FN=0, TN=44`, Precision **96,4%**, Recall **100,0%**, **F1 98,2%**, FPR **4,3%**, latency p50 `1.49 мс` / p95 `23.19 мс`.
+- **Автоматизовані тести:** `npm test -- --exclude "tests/integration/**"` — **94/94 тестових файлів, 1 049/1 049 тестів passed**, `tsc --noEmit` і `wxt build` — exit `0`, popup перевірено в реальному Chromium (`400×640`, `0` помилок, `0` переповнень).
+- [Порівняльний звіт Local vs. Groq vs. Decision 2](tests/results/DECISION_VS_GROQ_REPORT.md) · [DLP-звіт](tests/results/DLP_BENCHMARK_REPORT.md).
+
 **Історія прогресу:** [dashboard](https://prylutskyy.github.io/sova/) показує результати блоків та історію вимірювань; [CHANGELOG](CHANGELOG.md) пояснює зміни алгоритму. CI оцінює локальні корпуси на push і pull request, а Pages оновлюється з `main`. Живі виклики Groq запускаються окремо, вручну.
 
 ## Конфіденційність

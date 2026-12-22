@@ -64,8 +64,27 @@ export interface LatencyStats {
   maxMs: number | null;
 }
 
+export interface ECEBin {
+  binIndex: number;
+  lower: number;
+  upper: number;
+  count: number;
+  avgConfidence: number | null;
+  accuracy: number | null;
+  gap: number | null;
+}
+
+export interface ECEResult {
+  n: number;
+  numBins: number;
+  ece: number | null;
+  brierScore: number | null;
+  bins: ECEBin[];
+}
+
 export function computeBinaryMetrics(rows: any[], field: string): BinaryMetrics;
 export function computeRoutingStats(rows: any[]): RoutingStats;
 export function mcnemarTest(pairs: Array<{ aCorrect: boolean; bCorrect: boolean }>): McNemarResult;
 export function cohensKappa(pairs: Array<[string, string]>): CohensKappaResult;
 export function computeLatencyStats(values: Array<number | null | undefined>): LatencyStats;
+export function computeECE(samples: Array<{ probability: number; label: 0 | 1 }>, numBins?: number): ECEResult;

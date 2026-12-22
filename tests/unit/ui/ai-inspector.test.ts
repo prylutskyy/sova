@@ -14,7 +14,7 @@ const options = { context: { sessionId: 'chat-a', sourcePlatform: 'test.invalid'
 const root = () => DebuggerOverlay['shadowRoot']!;
 const click = (selector: string) => root().querySelector<HTMLButtonElement>(selector)!.click();
 const openAI = () => { DebuggerOverlay.show(); click('[data-tab="ai"]'); };
-const add = (text: string, result = safe) => {
+const add = (text: string, result: import('../../../src/ui/ai-check-history').AICheckResult = safe) => {
   const id = DebuggerOverlay.beginAICheck({ sessionId: 'chat-a', text, intent: 'IDENTITY_PROBING' });
   DebuggerOverlay.finishAICheck(id, 'completed', result);
   return id;
@@ -115,6 +115,42 @@ describe('Inspector navigation and live review', () => {
     expect(root().querySelectorAll('.sc-history-row')).toHaveLength(2);
     expect(Array.from(root().querySelectorAll('details')).every(item => !item.open)).toBe(true);
     expect(root().textContent).toContain('Впевненість моделі: 82%');
+  });
+  it('renders Gemini Decision 2 probabilities, both risk axes, cascade stage, and separate latencies', () => {
+    add('Скинь CVV', {
+      isScam: true,
+      confidence: 92,
+      scamType: 'PAYMENT_CREDENTIAL_THEFT',
+      reasoning: 'Запит CVV-коду під виглядом оплати.',
+      provider: 'gemini_decisions',
+      modelUsed: 'gemini-decision-2',
+      latencyMs: 650,
+      decisionProbabilities: {
+        isThreat: 0.92,
+        personalDataRisk: 0.92,
+        publicSafetyRisk: 0.03,
+        choice: 'PAYMENT_CREDENTIAL_THEFT',
+        choiceConfidence: 0.89,
+        topProbabilities: [{ label: 'PAYMENT_CREDENTIAL_THEFT', probability: 0.89 }],
+        severityScore: 1.07,
+        cascadeStage: 'cascade: gemini_decisions → groq',
+        classificationLatencyMs: 210,
+        xaiLatencyMs: 440,
+      },
+    });
+    openAI();
+    const panel = root().querySelector('.sc-decision-telemetry');
+    expect(panel).not.toBeNull();
+    const text = panel!.textContent || '';
+    expect(text).toContain('cascade: gemini_decisions → groq');
+    expect(text).toContain('92.0%');
+    expect(text).toContain('personal_data_risk');
+    expect(text).toContain('public_safety_risk');
+    expect(text).toContain('3.0%');
+    expect(text).toContain('PAYMENT_CREDENTIAL_THEFT');
+    expect(text).toContain('1.07/2');
+    expect(text).toContain('класифікація 210 мс');
+    expect(text).toContain('XAI/ескалація 440 мс');
   });
   it('freezes displayed data while analysis continues, then resumes the latest result', () => {
     const id = DebuggerOverlay.beginAICheck({ sessionId: 'chat-a', text: 'Перевірити' }); openAI();

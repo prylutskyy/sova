@@ -1,7 +1,14 @@
 import { CryptoService, CryptoPayload } from './crypto-service';
 import { PersonalVaultManager } from './personal-vault';
 
-export type LLMProviderType = 'gemini' | 'openai' | 'claude' | 'groq' | 'custom_openai' | 'openrouter';
+export type LLMProviderType =
+  | 'gemini'
+  | 'gemini_decisions'
+  | 'openai'
+  | 'claude'
+  | 'groq'
+  | 'custom_openai'
+  | 'openrouter';
 
 export type KeyStorageMode = 'vault_encrypted' | 'session_only' | 'device_encrypted';
 
@@ -12,6 +19,9 @@ export interface LLMConfig {
   timeoutMs: number;
   enabled: boolean;
   storageMode: KeyStorageMode;
+  decisionEngineEnabled?: boolean;
+  decisionModel?: string;
+  decisionCascadeGroqXai?: boolean;
 }
 
 export interface EncryptedApiKeyRecord {
@@ -33,6 +43,9 @@ export const DEFAULT_LLM_CONFIG: LLMConfig = {
   timeoutMs: 3000,
   enabled: false,
   storageMode: 'device_encrypted',
+  decisionEngineEnabled: false,
+  decisionModel: 'gemini-decision-2',
+  decisionCascadeGroqXai: true,
 };
 
 export class SecureKeyStore {
@@ -346,6 +359,9 @@ export class SecureKeyStore {
       timeoutMs: partial.timeoutMs ?? current.timeoutMs,
       enabled: partial.enabled ?? current.enabled,
       storageMode: partial.storageMode ?? current.storageMode,
+      decisionEngineEnabled: partial.decisionEngineEnabled ?? current.decisionEngineEnabled ?? false,
+      decisionModel: partial.decisionModel ?? current.decisionModel ?? 'gemini-decision-2',
+      decisionCascadeGroqXai: partial.decisionCascadeGroqXai ?? current.decisionCascadeGroqXai ?? true,
     };
     this.cachedConfig = updated;
 
@@ -364,7 +380,15 @@ export class SecureKeyStore {
   public static async purgeVaultKeys(): Promise<void> {
     if (typeof chrome !== 'undefined') {
       try {
-        const providers: LLMProviderType[] = ['gemini', 'openai', 'claude', 'groq', 'custom_openai', 'openrouter'];
+        const providers: LLMProviderType[] = [
+          'gemini',
+          'gemini_decisions',
+          'openai',
+          'claude',
+          'groq',
+          'custom_openai',
+          'openrouter',
+        ];
         if (chrome.storage?.local) {
           const keys = providers.map((p) => `${LLM_ENCRYPTED_KEYS_PREFIX}${p}`);
           const records = (await chrome.storage.local.get(keys).catch(() => ({}))) as Record<string, EncryptedApiKeyRecord | undefined>;

@@ -6,6 +6,7 @@ import { resolve } from 'node:path';
 import {
   cohensKappa,
   computeBinaryMetrics,
+  computeECE,
   computeLatencyStats,
   computeRoutingStats,
   mcnemarTest,
@@ -235,4 +236,51 @@ describe('Hybrid Cohort v2, Statistical Engine & Blind Human Audit', () => {
       rmSync(tmpDir, { recursive: true, force: true });
     }
   });
+
+  it('computes Expected Calibration Error (computeECE) and Brier score accurately', () => {
+    const ecePerfect = computeECE([
+      { probability: 0.0, label: 0 },
+      { probability: 1.0, label: 1 },
+    ], 10);
+    expect(ecePerfect.ece).toBe(0);
+    expect(ecePerfect.brierScore).toBe(0);
+
+    const eceMiscal = computeECE([
+      { probability: 0.9, label: 0 },
+      { probability: 0.9, label: 1 },
+    ], 10);
+    expect(eceMiscal.ece).toBeCloseTo(0.4, 4);
+    expect(eceMiscal.brierScore).toBeCloseTo(0.41, 4);
+    expect(eceMiscal.n).toBe(2);
+  });
+
+  it('runs decision cohort mock end-to-end with Safety 400 escalation, gray-zone escalation, and --resume', () => {
+    const tmpDir = resolve('.cache/test-decision-cohort');
+    mkdirSync(tmpDir, { recursive: true });
+    const outPath = resolve(tmpDir, 'mock-decisions.json');
+    try {
+      const r1 = spawnSync(
+        process.execPath,
+        ['scripts/evaluation/run-decision-cohort.mjs', '--mode', 'decisions', '--mock', 'builtin', '--out', outPath],
+        { encoding: 'utf8' }
+      );
+      expect(r1.status).toBe(0);
+      const data = JSON.parse(readFileSync(outPath, 'utf8'));
+      expect(data.complete).toBe(true);
+      expect(data.safetyBlockedCount).toBe(1);
+      expect(data.grayZoneCount).toBe(1);
+      expect(data.groqEscalatedCount).toBe(2);
+      expect(data.ece.n).toBeGreaterThan(0);
+
+      // Resume should cleanly reuse completed cases without errors
+      const r2 = spawnSync(
+        process.execPath,
+        ['scripts/evaluation/run-decision-cohort.mjs', '--mode', 'decisions', '--mock', 'builtin', '--resume', '--out', outPath],
+        { encoding: 'utf8' }
+      );
+      expect(r2.status).toBe(0);
+    } finally {
+      rmSync(tmpDir, { recursive: true, force: true });
+    }
+  }, 60000);
 });

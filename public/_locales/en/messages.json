@@ -993,5 +993,50 @@
   },
   "frictionFieldCountMany": {
     "message": "$1 fields"
+  },
+  "settingsDecisionLabel": {
+    "message": "GOOGLE GEMINI DECISIONS (FAST CLASSIFIER)"
+  },
+  "settingsDecisionTitle": {
+    "message": "Gemini Decision 2"
+  },
+  "settingsDecisionSubtitle": {
+    "message": "Key configuration required"
+  },
+  "settingsDecisionActiveWithModel": {
+    "message": "$1 (Active)"
+  },
+  "settingsDecisionDisabledConfigured": {
+    "message": "Disabled (key saved)"
+  },
+  "settingsToggleDecisionTitle": {
+    "message": "Toggle Gemini Decisions"
+  },
+  "settingsBtnToggleDecisionDetailsTitle": {
+    "message": "Gemini Decisions Settings"
+  },
+  "settingsDecisionFactNote": {
+    "message": "Only sanitized text is sent (no media). Google Decisions API key required."
+  },
+  "settingsDecisionConnected": {
+    "message": "Connected"
+  },
+  "settingsBtnDeleteDecisionKeyTitle": {
+    "message": "Delete Gemini Decisions key"
+  },
+  "settingsDecisionKeyLabel": {
+    "message": "Google Decisions API Key"
+  },
+  "settingsDecisionKeyPlaceholder": {
+    "message": "Paste Google Decisions key..."
+  },
+  "settingsDecisionModelLabel": {
+    "message": "Classification Model"
+  },
+  "settingsDecisionCascadeLabel": {
+    "message": "Cascade with Groq for XAI explanations and gray-zone/Safety escalation"
+  },
+  "settingsDecisionTestBtn": {
+    "message": "Test connection"
   }
 }

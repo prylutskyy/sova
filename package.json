@@ -25,6 +25,8 @@
     "test:hybrid:local": "node scripts/evaluation/run-hybrid-cohort.mjs --mode local",
     "test:hybrid:groq": "node scripts/evaluation/run-hybrid-cohort.mjs --mode groq",
     "test:hybrid:report": "node scripts/evaluation/run-hybrid-cohort.mjs --mode report",
+    "test:hybrid:decisions": "node scripts/evaluation/run-decision-cohort.mjs --mode decisions --resume",
+    "test:hybrid:decisions:report": "node scripts/evaluation/run-decision-cohort.mjs --mode report",
     "review:realistic-v2:build": "node scripts/evaluation/build-realistic-v2-artifacts.mjs",
     "review:realistic-v2:aggregate": "node scripts/evaluation/aggregate-realistic-v2-reviews.mjs",
     "review:realistic-v2:human-pack": "node scripts/review/build-realistic-human-pack.mjs",

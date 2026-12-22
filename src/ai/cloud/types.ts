@@ -10,6 +10,31 @@ export interface CloudVerificationRequest {
   signal?: AbortSignal;
 }
 
+export type DecisionCascadeStage =
+  | 'gemini_decisions'
+  | 'cascade: gemini_decisions → groq'
+  | 'gray_zone → groq'
+  | 'safety_fallback → groq'
+  | 'safety_fallback → local';
+
+export interface DecisionTelemetry {
+  isThreat: number;
+  personalDataRisk: number;
+  publicSafetyRisk: number;
+  choice: string;
+  choiceConfidence: number;
+  topProbabilities: Array<{ label: string; probability: number }>;
+  severityScore: number;
+  severityProbabilities?: Record<string, number>;
+  ambiguousGrayZone?: boolean;
+  safetyFallback?: boolean;
+  cascadeStage: DecisionCascadeStage;
+  classificationLatencyMs?: number;
+  xaiLatencyMs?: number;
+  xaiModelUsed?: string;
+  xaiProvider?: LLMProviderType;
+}
+
 export interface CloudVerificationResponse {
   tokenUsage?: { input: number; output: number; total: number };
   isScam: boolean;
@@ -21,6 +46,7 @@ export interface CloudVerificationResponse {
   provider: LLMProviderType;
   modelUsed: string;
   requestMessages?: { role: string; content: string }[];
+  decisionProbabilities?: DecisionTelemetry;
 }
 
 export interface CloudTextGenerationRequest {
