@@ -5,6 +5,7 @@ import { FormSensitiveState } from '../heuristics/input-detector';
 import { DomainTrustService } from '../core/domain-trust.service';
 import { SecurityFriction } from '../ui/friction';
 import { DebuggerOverlay } from '../ui/debugger-overlay';
+import { ProactiveFormScanner } from '../heuristics/hidden-field-inspector';
 
 export interface FormSubmitInterceptorOptions {
   pipeline: FormAnalysisPipeline;
@@ -125,6 +126,24 @@ export class FormSubmitInterceptor {
     return this.handleFormAnalysis(form, isRealtime);
   }
 
+  private static handleDisarmedHiddenTrapEscalation(form: HTMLFormElement, event: Event): boolean {
+    const disarmedScan = ProactiveFormScanner.getDisarmedScan(form);
+    if (!disarmedScan || form.dataset.tsTrapBannerShown === 'true') return false;
+
+    form.dataset.tsTrapBannerShown = 'true';
+    event.preventDefault();
+    event.stopPropagation();
+    event.stopImmediatePropagation();
+    SecurityFriction.showHiddenFieldTrapBanner(disarmedScan, form);
+    DebuggerOverlay.log(
+      'Форма: Спроба Відправки Пастки (Trap)',
+      `Спроба відправки форми з ${disarmedScan.flaggedInputs.length} нейтралізованими прихованими полями — показано попередження`,
+      '#EF4444',
+      true
+    );
+    return true;
+  }
+
   private static setupListeners(): void {
     if (typeof document === 'undefined') return;
 
@@ -167,6 +186,8 @@ export class FormSubmitInterceptor {
             event.stopPropagation();
             event.stopImmediatePropagation();
             SecurityFriction.apply(form, assessment, submitBtn, undefined, this.options.getActiveContext());
+          } else {
+            this.handleDisarmedHiddenTrapEscalation(form, event);
           }
         }
       }
@@ -191,6 +212,8 @@ export class FormSubmitInterceptor {
               event.stopPropagation();
               event.stopImmediatePropagation();
               SecurityFriction.apply(form, assessment, undefined, undefined, this.options.getActiveContext());
+            } else {
+              this.handleDisarmedHiddenTrapEscalation(form, event);
             }
           }
         }
@@ -212,6 +235,8 @@ export class FormSubmitInterceptor {
         event.stopPropagation();
         event.stopImmediatePropagation();
         SecurityFriction.apply(form, assessment, undefined, undefined, this.options.getActiveContext());
+      } else {
+        this.handleDisarmedHiddenTrapEscalation(form, event);
       }
     };
 

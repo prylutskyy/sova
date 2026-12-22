@@ -576,6 +576,24 @@
     <div class="section-group">
       <div class="section-label" data-i18n="settingsDiagLabel">ПРОЗОРІСТЬ ТА ТЕЛЕМЕТРІЯ</div>
       <div class="inset-group">
+        <div class="inset-row interactive" id="rowToggleStrictFieldProtection">
+          <div class="inset-lead">
+            <div class="inset-icon-box amber">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+              </svg>
+            </div>
+            <div class="inset-info">
+              <div class="inset-title" data-i18n="settingsStrictFieldTitle">Проактивне блокування полів (суворий режим)</div>
+              <div class="inset-desc" data-i18n="settingsStrictFieldDesc">Завжди блокувати чутливі поля та показувати підказки при відкритті сторінки</div>
+            </div>
+          </div>
+          <label class="ios-switch" for="toggleStrictFieldProtection" title="Увімкнути/вимкнути суворий режим захисту полів" data-i18n-title="settingsToggleStrictFieldTitle">
+            <input type="checkbox" id="toggleStrictFieldProtection">
+            <span class="ios-slider"></span>
+          </label>
+        </div>
+
         <div class="inset-row interactive" id="rowToggleDebugMode">
           <div class="inset-lead">
             <div class="inset-icon-box dark">

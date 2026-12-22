@@ -1038,5 +1038,14 @@
   },
   "settingsDecisionTestBtn": {
     "message": "Перевірити з'єднання"
+  },
+  "settingsStrictFieldTitle": {
+    "message": "Проактивне блокування полів (суворий режим)"
+  },
+  "settingsStrictFieldDesc": {
+    "message": "Завжди блокувати чутливі поля та показувати підказки при відкритті сторінки"
+  },
+  "settingsToggleStrictFieldTitle": {
+    "message": "Увімкнути/вимкнути суворий режим захисту полів"
   }
 }

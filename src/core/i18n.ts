@@ -344,7 +344,10 @@ export type I18nKey =
   | 'settingsDecisionKeyPlaceholder'
   | 'settingsDecisionModelLabel'
   | 'settingsDecisionCascadeLabel'
-  | 'settingsDecisionTestBtn';
+  | 'settingsDecisionTestBtn'
+  | 'settingsStrictFieldTitle'
+  | 'settingsStrictFieldDesc'
+  | 'settingsToggleStrictFieldTitle';
 
 export const i18n = {
   getMessage(key: I18nKey, substitutions?: string | string[]): string {

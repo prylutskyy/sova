@@ -1038,5 +1038,14 @@
   },
   "settingsDecisionTestBtn": {
     "message": "Test connection"
+  },
+  "settingsStrictFieldTitle": {
+    "message": "Proactive field locking (strict mode)"
+  },
+  "settingsStrictFieldDesc": {
+    "message": "Always lock sensitive fields and show inline pills on page load"
+  },
+  "settingsToggleStrictFieldTitle": {
+    "message": "Toggle strict field protection mode"
   }
 }

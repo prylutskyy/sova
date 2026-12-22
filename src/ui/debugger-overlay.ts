@@ -156,6 +156,11 @@ export class DebuggerOverlay {
     isMinimized: false,
     selectedPrototypeId: 'MILITARY_SABOTAGE_RECRUITMENT' as string | null,
     vectorTelemetry: null as SemanticVectorTelemetry | null,
+    silentProtection: {
+      disarmedHiddenFields: 0,
+      monitoredFields: 0,
+      strictMode: false,
+    },
     logs: [] as LogItem[],
   };
 
@@ -291,10 +296,35 @@ export class DebuggerOverlay {
     this.aiScope = 'current';
     this.state.filterSearch = '';
     this.state.filterCategory = 'ALL';
+    this.state.silentProtection = {
+      disarmedHiddenFields: 0,
+      monitoredFields: 0,
+      strictMode: false,
+    };
     this.state.logs = [];
     this.resetSessionRisk();
     this.setSession(null);
     this.render();
+  }
+
+  public static setSilentProtectionStats(
+    patch: Partial<{ disarmedHiddenFields: number; monitoredFields: number; strictMode: boolean }>
+  ): void {
+    this.state.silentProtection = {
+      ...this.state.silentProtection,
+      ...patch,
+    };
+    if (this.isVisible) {
+      this.render();
+    }
+  }
+
+  public static getSilentProtectionStats(): {
+    disarmedHiddenFields: number;
+    monitoredFields: number;
+    strictMode: boolean;
+  } {
+    return { ...this.state.silentProtection };
   }
 
   public static setSession(id: string | null, severity: string = 'LOW') {
@@ -738,6 +768,7 @@ export class DebuggerOverlay {
       severity: this.state.severity,
       score: this.state.score,
       activeDecision: this.state.activeDecision,
+      silentProtection: { ...this.state.silentProtection },
       falsePositiveAssessment: fpAssessment,
       semanticVectorTelemetry: this.state.vectorTelemetry || null,
       aiChecks: this.getAIChecks(),
@@ -940,6 +971,24 @@ export class DebuggerOverlay {
                 <span class="sc-pillar-val ${formCount > 0 ? 'sc-pillar-amber' : 'sc-pillar-neutral'}">${formCount > 0 ? `${formCount} виявлено` : 'Не виявлено'}</span>
               </div>
               ${latestSessionCheck?.durationMs !== undefined ? `<div class="sc-pillar-cell"><span class="sc-pillar-label">Час останньої перевірки ШІ</span><span class="sc-pillar-val sc-pillar-neutral">${latestSessionCheck.durationMs} мс</span></div>` : ''}
+            </div>
+          </div>
+
+          <!-- Тихий захист сторінки -->
+          <div class="sc-card sc-silent-card">
+            <div class="sc-silent-header">
+              <span class="sc-card-title">Тихий захист сторінки</span>
+              <span class="sc-silent-mode-badge ${this.state.silentProtection.strictMode ? 'strict' : 'calm'}">${this.state.silentProtection.strictMode ? 'Суворий режим' : 'Спокійний режим'}</span>
+            </div>
+            <div class="sc-silent-grid">
+              <div class="sc-silent-cell">
+                <span class="sc-silent-label">Приховані поля нейтралізовано</span>
+                <span class="sc-silent-val ${this.state.silentProtection.disarmedHiddenFields > 0 ? 'sc-val-blue' : ''}">${this.state.silentProtection.disarmedHiddenFields}</span>
+              </div>
+              <div class="sc-silent-cell">
+                <span class="sc-silent-label">Чутливі поля під контролем</span>
+                <span class="sc-silent-val">${this.state.silentProtection.monitoredFields}</span>
+              </div>
             </div>
           </div>
 
@@ -1651,6 +1700,62 @@ export class DebuggerOverlay {
         .sc-val-amber { color: var(--sanctuary-amber-ink); }
         .sc-val-indigo { color: #5E5CE6; }
 
+        /* Silent Protection Overview Card */
+        .sc-silent-card {
+          display: flex;
+          flex-direction: column;
+          gap: 10px;
+        }
+        .sc-silent-header {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 8px;
+        }
+        .sc-silent-mode-badge {
+          font-size: 10px;
+          font-weight: 600;
+          padding: 2px 8px;
+          border-radius: var(--radius-pill);
+          border: 1px solid var(--sanctuary-hairline);
+          white-space: nowrap;
+        }
+        .sc-silent-mode-badge.calm {
+          background: var(--sanctuary-surface-subtle);
+          color: var(--sanctuary-ink-secondary);
+        }
+        .sc-silent-mode-badge.strict {
+          background: var(--sanctuary-amber-bg);
+          border-color: var(--sanctuary-amber-bd);
+          color: var(--sanctuary-amber-ink);
+        }
+        .sc-silent-grid {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 8px;
+        }
+        .sc-silent-cell {
+          display: flex;
+          flex-direction: column;
+          gap: 3px;
+          padding: 9px 10px;
+          background: var(--sanctuary-surface-subtle);
+          border: 1px solid var(--sanctuary-hairline);
+          border-radius: var(--radius-control);
+        }
+        .sc-silent-label {
+          font-size: 9.5px;
+          color: var(--sanctuary-ink-secondary);
+          line-height: 1.3;
+        }
+        .sc-silent-val {
+          font-size: 16px;
+          font-weight: 700;
+          font-variant-numeric: tabular-nums;
+          color: var(--sanctuary-ink-primary);
+          line-height: 1.2;
+        }
+
         /* Badges */
         .sc-badge {
           display: inline-flex;
@@ -2160,13 +2265,27 @@ export class DebuggerOverlay {
   private static renderMinimized() {
     if (!this.shadowRoot) return;
 
-    const { severity, score, logs, threatMitigated } = this.state;
-    const riskColor =
-      severity === 'CRITICAL' || severity === 'HIGH'
-        ? '#FF3B30'
-        : severity === 'MEDIUM'
-        ? '#FF9500'
-        : '#34C759';
+    const { severity, score, logs, threatMitigated, activeDecision } = this.state;
+    const hasActiveThreat = severity !== 'LOW' || activeDecision !== null;
+    const isHighAlert =
+      severity === 'CRITICAL' || severity === 'HIGH' || activeDecision?.action === 'LOCK_INPUT';
+    const riskColor = !hasActiveThreat
+      ? '#6E6E73'
+      : isHighAlert
+      ? '#FF3B30'
+      : '#FF9500';
+    const pillClass = hasActiveThreat ? 'sc-pill sc-pill-alert' : 'sc-pill sc-pill-calm';
+    const badgeBg = !hasActiveThreat
+      ? 'rgba(0, 0, 0, 0.045)'
+      : isHighAlert
+      ? 'rgba(255, 59, 48, 0.14)'
+      : 'rgba(255, 149, 0, 0.14)';
+    const badgeTextColor = !hasActiveThreat ? '#515154' : riskColor;
+    const badgeBorder = !hasActiveThreat
+      ? 'rgba(0, 0, 0, 0.08)'
+      : isHighAlert
+      ? 'rgba(255, 59, 48, 0.28)'
+      : 'rgba(255, 149, 0, 0.28)';
 
     this.shadowRoot.innerHTML = `
       <style>
@@ -2178,25 +2297,34 @@ export class DebuggerOverlay {
           font-family: var(--font-sanctuary);
         }
         .sc-pill {
-          height: 34px;
-          background: rgba(255, 255, 255, 0.94);
+          height: 32px;
+          background: rgba(255, 255, 255, 0.92);
           backdrop-filter: blur(24px) saturate(180%);
           -webkit-backdrop-filter: blur(24px) saturate(180%);
-          border: 1px solid rgba(0, 0, 0, 0.10);
+          border: 1px solid rgba(0, 0, 0, 0.08);
           border-radius: 9999px;
-          padding: 0 12px;
+          padding: 0 11px;
           display: flex;
           align-items: center;
-          gap: 8px;
+          gap: 7px;
           color: var(--sanctuary-ink-primary);
           cursor: pointer;
-          box-shadow: 0 4px 16px rgba(0, 0, 0, 0.10);
-          transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.18s ease;
+          box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+          transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.18s ease, border-color 0.18s ease;
           user-select: none;
         }
+        .sc-pill-calm {
+          opacity: 0.90;
+        }
+        .sc-pill-alert {
+          border-color: ${badgeBorder};
+          box-shadow: 0 4px 16px rgba(0, 0, 0, 0.10);
+          opacity: 1;
+        }
         .sc-pill:hover {
+          opacity: 1;
           transform: scale(1.03);
-          box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+          box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
         }
         .sc-pill:active {
           transform: scale(0.97);
@@ -2207,17 +2335,17 @@ export class DebuggerOverlay {
           justify-content: center;
         }
         .sc-pill-text {
-          font-size: 11.5px;
-          font-weight: 600;
-          color: var(--sanctuary-ink-primary);
+          font-size: 11px;
+          font-weight: 550;
+          color: ${hasActiveThreat ? 'var(--sanctuary-ink-primary)' : '#515154'};
           letter-spacing: -0.01em;
         }
         .sc-pill-badge {
           font-size: 10px;
-          font-weight: 700;
-          background: ${riskColor === '#34C759' ? 'rgba(52, 199, 89, 0.14)' : riskColor === '#FF9500' ? 'rgba(255, 149, 0, 0.14)' : 'rgba(255, 59, 48, 0.14)'};
-          color: ${riskColor};
-          border: 1px solid ${riskColor === '#34C759' ? 'rgba(52, 199, 89, 0.28)' : riskColor === '#FF9500' ? 'rgba(255, 149, 0, 0.28)' : 'rgba(255, 59, 48, 0.28)'};
+          font-weight: ${hasActiveThreat ? '700' : '600'};
+          background: ${badgeBg};
+          color: ${badgeTextColor};
+          border: 1px solid ${badgeBorder};
           padding: 1px 7px;
           border-radius: 9999px;
           font-family: var(--font-mono, monospace);
@@ -2231,7 +2359,7 @@ export class DebuggerOverlay {
           gap: 4px;
         }
       </style>
-      <div class="sc-pill" id="btn-restore" title="Відкрити Аналітичний модуль XAI">
+      <div class="${pillClass}" id="btn-restore" title="Відкрити Аналітичний модуль XAI">
         <span class="sc-pill-icon">${ICONS.loupe(13, riskColor)}</span>
         <span class="sc-pill-text">Аналітичний модуль XAI</span>
         <span class="sc-pill-badge">${score}/100${threatMitigated ? ' (Пік)' : ''}</span>

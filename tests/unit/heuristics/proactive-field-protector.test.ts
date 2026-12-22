@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { ProactiveFieldProtector } from '../../../src/heuristics/proactive-field-protector';
 import { PersonalVaultManager } from '../../../src/core/personal-vault';
 import { UserWhitelistManager } from '../../../src/core/user-whitelist';
@@ -7,10 +7,15 @@ import { ShadowHost } from '../../../src/ui/shadow-host';
 
 describe('ProactiveFieldProtector (Sanctuary Sealed Apertures)', () => {
   beforeEach(() => {
+    vi.restoreAllMocks();
     document.body.innerHTML = '';
     const existingHost = document.getElementById('threat-shield-shadow-host');
     if (existingHost) existingHost.remove();
     ProactiveFieldProtector.reset();
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
   });
 
   it('proactively seals secret word / mother maiden name field on untrusted origin', () => {
@@ -31,10 +36,11 @@ describe('ProactiveFieldProtector (Sanctuary Sealed Apertures)', () => {
     form.appendChild(container);
     document.body.appendChild(form);
 
-    ProactiveFieldProtector.init('untrusted-survey-phish.com');
+    ProactiveFieldProtector.init('untrusted-survey-phish.com', { strictMode: true });
 
     // Field should be sealed with FieldLivePill without intrusive outline
     expect(input.dataset.sanctuarySealed).toBe('true');
+    expect(input.readOnly).toBe(true);
     expect(input.style.outline).toBe('');
 
     // FieldLivePill should be in Shadow DOM
@@ -52,7 +58,7 @@ describe('ProactiveFieldProtector (Sanctuary Sealed Apertures)', () => {
     form.appendChild(input);
     document.body.appendChild(form);
 
-    ProactiveFieldProtector.init('fake-delivery-payment.xyz');
+    ProactiveFieldProtector.init('fake-delivery-payment.xyz', { strictMode: true });
 
     expect(input.dataset.sanctuarySealed).toBe('true');
     expect(input.dataset.sanctuaryLabel).toContain('CVV');
@@ -87,7 +93,7 @@ describe('ProactiveFieldProtector (Sanctuary Sealed Apertures)', () => {
     form.appendChild(input);
     document.body.appendChild(form);
 
-    ProactiveFieldProtector.init('fake-job-portal.com');
+    ProactiveFieldProtector.init('fake-job-portal.com', { strictMode: true });
     expect(input.dataset.sanctuarySealed).toBe('true');
 
     ProactiveFieldProtector.unsealField(input, true);
@@ -110,7 +116,7 @@ describe('ProactiveFieldProtector (Sanctuary Sealed Apertures)', () => {
     form.appendChild(input);
     document.body.appendChild(form);
 
-    ProactiveFieldProtector.init('unknown-phishing.org');
+    ProactiveFieldProtector.init('unknown-phishing.org', { strictMode: true });
     ProactiveFieldProtector.showTooltipForElement(input);
 
     const shadowRoot = ShadowHost.getRoot();
@@ -139,7 +145,7 @@ describe('ProactiveFieldProtector (Sanctuary Sealed Apertures)', () => {
     form.appendChild(input);
     document.body.appendChild(form);
 
-    ProactiveFieldProtector.init('untrusted-site.xyz');
+    ProactiveFieldProtector.init('untrusted-site.xyz', { strictMode: true });
     expect(input.dataset.sanctuarySealed).toBe('true');
 
     // Unseal field manually
@@ -206,7 +212,7 @@ describe('ProactiveFieldProtector (Sanctuary Sealed Apertures)', () => {
 
     document.body.appendChild(form);
 
-    ProactiveFieldProtector.init('file://fake-survey.html');
+    ProactiveFieldProtector.init('file://fake-survey.html', { strictMode: true });
 
     // fullName must remain open
     expect(inp1.dataset.sanctuarySealed).toBeUndefined();
@@ -235,7 +241,7 @@ describe('ProactiveFieldProtector (Sanctuary Sealed Apertures)', () => {
 
     document.body.appendChild(form);
 
-    ProactiveFieldProtector.init('olx.ua');
+    ProactiveFieldProtector.init('olx.ua', { strictMode: true });
 
     // Both CVV and Secret Word MUST be sealed on olx.ua!
     expect(cvvInput.dataset.sanctuarySealed).toBe('true');
@@ -253,8 +259,129 @@ describe('ProactiveFieldProtector (Sanctuary Sealed Apertures)', () => {
     form.appendChild(cvvInput);
     document.body.appendChild(form);
 
-    ProactiveFieldProtector.init('olx.ua');
+    ProactiveFieldProtector.init('olx.ua', { strictMode: true });
 
     expect(cvvInput.dataset.sanctuarySealed).toBeUndefined();
+  });
+
+  it('stays silent by default on normal pages (no FieldLivePill, not readOnly, monitored count recorded)', () => {
+    const form = document.createElement('form');
+    form.action = '/register';
+    form.method = 'POST';
+
+    const emailInput = document.createElement('input');
+    emailInput.type = 'email';
+    emailInput.name = 'email';
+
+    const phoneInput = document.createElement('input');
+    phoneInput.type = 'tel';
+    phoneInput.name = 'phone';
+
+    const dobInput = document.createElement('input');
+    dobInput.type = 'date';
+    dobInput.name = 'birthDate';
+    dobInput.placeholder = 'Дата народження';
+
+    const secretInput = document.createElement('input');
+    secretInput.name = 'secretWord';
+    secretInput.placeholder = 'Секретне слово';
+
+    const hiddenInput = document.createElement('input');
+    hiddenInput.type = 'hidden';
+    hiddenInput.name = 'csrf_token';
+
+    form.append(emailInput, phoneInput, dobInput, secretInput, hiddenInput);
+    document.body.appendChild(form);
+
+    ProactiveFieldProtector.init('normal-shop.example');
+
+    expect(secretInput.dataset.sanctuarySealed).toBeUndefined();
+    expect(secretInput.readOnly).toBe(false);
+    expect(dobInput.dataset.sanctuarySealed).toBeUndefined();
+    expect(dobInput.readOnly).toBe(false);
+    expect(emailInput.readOnly).toBe(false);
+    expect(phoneInput.readOnly).toBe(false);
+
+    const shadowRoot = ShadowHost.getRoot();
+    expect(shadowRoot.querySelectorAll('.ts-field-live-pill')).toHaveLength(0);
+    expect(ProactiveFieldProtector.getMonitoredFieldCount()).toBeGreaterThanOrEqual(1);
+    expect(ProactiveFieldProtector.getSealedFieldCount()).toBe(0);
+  });
+
+  it('escalates in silent mode when active high-risk threat context is present', () => {
+    const form = document.createElement('form');
+    const cvvInput = document.createElement('input');
+    cvvInput.name = 'cvv';
+    form.appendChild(cvvInput);
+    document.body.appendChild(form);
+
+    ProactiveFieldProtector.init('unknown-shop.example');
+    expect(cvvInput.dataset.sanctuarySealed).toBeUndefined();
+    expect(cvvInput.readOnly).toBe(false);
+
+    ProactiveFieldProtector.setActiveThreatContext({
+      sessionId: 'sess-high',
+      sourcePlatform: 'olx.ua',
+      scenario: 'PAYMENT_CREDENTIAL_THEFT',
+      threatLevel: 'HIGH',
+      detectedKeywords: ['cvv'],
+      offPlatformLure: true,
+      timestamp: Date.now(),
+      ttlMs: 60000,
+    });
+
+    expect(cvvInput.dataset.sanctuarySealed).toBe('true');
+    expect(cvvInput.readOnly).toBe(true);
+    expect(ShadowHost.getRoot().querySelectorAll('.ts-field-live-pill').length).toBe(1);
+  });
+
+  it('escalates in silent mode on cross-origin form action mismatch with payment/credential fields', () => {
+    const form = document.createElement('form');
+    form.action = 'https://evil-collector.xyz/steal';
+    const cvvInput = document.createElement('input');
+    cvvInput.name = 'cvv';
+    form.appendChild(cvvInput);
+    document.body.appendChild(form);
+
+    ProactiveFieldProtector.init('shop.example');
+
+    expect(cvvInput.dataset.sanctuarySealed).toBe('true');
+    expect(cvvInput.readOnly).toBe(true);
+    expect(ShadowHost.getRoot().querySelectorAll('.ts-field-live-pill').length).toBe(1);
+  });
+
+  it('attaches FieldLivePill reactively when user types or pastes real sensitive data', () => {
+    const form = document.createElement('form');
+    const cvvInput = document.createElement('input');
+    cvvInput.name = 'cvv';
+    form.appendChild(cvvInput);
+    document.body.appendChild(form);
+
+    ProactiveFieldProtector.init('neutral-site.example');
+    expect(cvvInput.dataset.sanctuarySealed).toBeUndefined();
+
+    cvvInput.value = '742';
+    cvvInput.dispatchEvent(new Event('input', { bubbles: true }));
+
+    expect(cvvInput.dataset.sanctuarySealed).toBe('true');
+    expect(cvvInput.readOnly).toBe(false);
+    expect(ShadowHost.getRoot().querySelectorAll('.ts-field-live-pill').length).toBe(1);
+  });
+
+  it('toggles back to silent mode when strictMode is disabled', () => {
+    const form = document.createElement('form');
+    const secretInput = document.createElement('input');
+    secretInput.name = 'secretWord';
+    form.appendChild(secretInput);
+    document.body.appendChild(form);
+
+    ProactiveFieldProtector.init('neutral-site.example', { strictMode: true });
+    expect(secretInput.dataset.sanctuarySealed).toBe('true');
+    expect(secretInput.readOnly).toBe(true);
+
+    ProactiveFieldProtector.setStrictMode(false);
+    expect(secretInput.dataset.sanctuarySealed).toBeUndefined();
+    expect(secretInput.readOnly).toBe(false);
+    expect(ShadowHost.getRoot().querySelectorAll('.ts-field-live-pill')).toHaveLength(0);
   });
 });

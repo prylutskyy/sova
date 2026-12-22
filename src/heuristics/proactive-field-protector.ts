@@ -5,6 +5,11 @@ import { ShadowHost } from '../ui/shadow-host';
 import { DomainTrustService } from '../core/domain-trust.service';
 import { HiddenFieldInspector } from './hidden-field-inspector';
 import { FieldLivePill } from '../ui/field-live-pill';
+import { ActiveThreatContext } from '../types';
+import { checkFormActionMismatch } from './form-action';
+import { passesLuhnCheck, extractCardNumbersFromText, CVV_IN_TEXT_REGEX } from './input-detector';
+import { SensitiveAssetDetector } from './sensitive-asset-detector';
+import { DebuggerOverlay } from '../ui/debugger-overlay';
 
 export interface SealedFieldMetadata {
   input: HTMLInputElement | HTMLTextAreaElement;
@@ -27,10 +32,16 @@ export interface SealedFieldMetadata {
  */
 export class ProactiveFieldProtector {
   private static sealedFields = new Map<HTMLInputElement | HTMLTextAreaElement, SealedFieldMetadata>();
+  private static monitoredFields = new Set<HTMLInputElement | HTMLTextAreaElement>();
   private static observer: MutationObserver | null = null;
   private static currentHost: string = '';
+  private static strictMode = false;
+  private static activeThreatContext: ActiveThreatContext | null = null;
   private static activeTooltip: HTMLElement | null = null;
   private static outsideClickListenerAttached = false;
+  private static focusinHandler: ((e: FocusEvent) => void) | null = null;
+  private static inputHandler: ((e: Event) => void) | null = null;
+  private static pasteHandler: ((e: ClipboardEvent) => void) | null = null;
 
   /**
    * Перевірка, чи має сайт апріорний імунітет до блокувань
@@ -55,15 +66,181 @@ export class ProactiveFieldProtector {
   }
 
   /**
-   * Ініціалізація проактивного захисту полів
+   * Ініціалізація проактивного захисту полів (тихий режим за замовчуванням)
    */
-  public static init(host: string = ''): void {
+  public static init(
+    host: string = '',
+    options?: { strictMode?: boolean; activeContext?: ActiveThreatContext | null }
+  ): void {
     this.currentHost = host;
+    if (options?.strictMode !== undefined) {
+      this.strictMode = options.strictMode;
+    }
+    if (options?.activeContext !== undefined) {
+      this.activeThreatContext = options.activeContext;
+    }
+    this.monitoredFields.clear();
+    this.syncTelemetry();
+
     if (this.isHostImmune(host)) return;
 
     this.scanAndProtect();
     this.setupObserver();
     this.setupGlobalInterception();
+  }
+
+  public static setStrictMode(enabled: boolean): void {
+    this.strictMode = enabled;
+    if (enabled) {
+      if (!this.isHostImmune(this.currentHost)) {
+        this.scanAndProtect();
+      }
+    } else {
+      for (const input of Array.from(this.sealedFields.keys())) {
+        const shouldStaySealed =
+          this.hasHighRiskThreatContext() ||
+          this.hasHighRiskFormAnomaly(input) ||
+          Boolean(this.detectRealSensitiveValue(input));
+        if (!shouldStaySealed) {
+          this.unsealField(input, false);
+        }
+      }
+    }
+    this.syncTelemetry();
+  }
+
+  public static isStrictMode(): boolean {
+    return this.strictMode;
+  }
+
+  public static setActiveThreatContext(ctx: ActiveThreatContext | null): void {
+    this.activeThreatContext = ctx;
+    if (this.hasHighRiskThreatContext()) {
+      if (!this.isHostImmune(this.currentHost)) {
+        this.scanAndProtect();
+      }
+    } else if (!this.strictMode) {
+      for (const input of Array.from(this.sealedFields.keys())) {
+        const shouldStaySealed =
+          this.hasHighRiskFormAnomaly(input) || Boolean(this.detectRealSensitiveValue(input));
+        if (!shouldStaySealed) {
+          this.unsealField(input, false);
+        }
+      }
+    }
+    this.syncTelemetry();
+  }
+
+  public static getMonitoredFieldCount(): number {
+    for (const el of Array.from(this.monitoredFields)) {
+      if (!el.isConnected) {
+        this.monitoredFields.delete(el);
+      }
+    }
+    return this.monitoredFields.size;
+  }
+
+  public static getSealedFieldCount(): number {
+    return this.sealedFields.size;
+  }
+
+  private static syncTelemetry(): void {
+    DebuggerOverlay.setSilentProtectionStats({
+      monitoredFields: this.getMonitoredFieldCount(),
+      strictMode: this.strictMode,
+    });
+  }
+
+  private static hasHighRiskThreatContext(): boolean {
+    const ctx = this.activeThreatContext;
+    if (!ctx) return false;
+    return (
+      ctx.threatLevel === 'HIGH' ||
+      ctx.threatLevel === 'CRITICAL' ||
+      ctx.mitigationAction === 'WARN' ||
+      ctx.mitigationAction === 'LOCK_INPUT'
+    );
+  }
+
+  private static hasHighRiskFormAnomaly(input: HTMLInputElement | HTMLTextAreaElement): boolean {
+    const form = input.form;
+    if (!form) return false;
+    const rawAction = form.getAttribute('action')?.trim();
+    if (!rawAction || rawAction === '#' || rawAction.startsWith('javascript:')) return false;
+    const mismatch = checkFormActionMismatch(form, this.currentHost);
+    if (!mismatch.triggered || mismatch.severity !== 'HIGH') return false;
+
+    if (HiddenFieldInspector.isFieldSensitive(input).isSensitive) {
+      return true;
+    }
+    const formInputs = Array.from(
+      form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>('input, textarea, select')
+    );
+    return formInputs.some((el) => HiddenFieldInspector.isFieldSensitive(el).isSensitive);
+  }
+
+  private static detectRealSensitiveValue(
+    input: HTMLInputElement | HTMLTextAreaElement,
+    valueOverride?: string
+  ): {
+    categoryLabel: string;
+    isTierA: boolean;
+    fieldType: 'VAULT_ITEM' | 'PAYMENT_CVV' | 'PAYMENT_PIN' | 'PAYMENT_EXPIRY';
+  } | null {
+    const rawVal = (valueOverride ?? input.value ?? '').trim();
+    if (!rawVal) return null;
+
+    // 1. Реально заповнене значення з PersonalVaultManager (не порожній шаблон)
+    const vaultMatch = PersonalVaultManager.findMatchingVaultItemForValue(
+      rawVal,
+      PersonalVaultManager.getItemsSync()
+    );
+    if (vaultMatch) {
+      return {
+        categoryLabel: vaultMatch.label,
+        isTierA: PersonalVaultManager.getCategoryTier(vaultMatch.category) === 'TIER_A_ABSOLUTE',
+        fieldType: 'VAULT_ITEM',
+      };
+    }
+
+    // 2. Номер банківської картки (Luhn)
+    if (passesLuhnCheck(rawVal) || extractCardNumbersFromText(rawVal).length > 0) {
+      return {
+        categoryLabel: 'Номер банківської картки',
+        isTierA: true,
+        fieldType: 'PAYMENT_CVV',
+      };
+    }
+
+    // 3. CVV / CVC у відповідному полі або в тексті
+    const fieldMeta = this.evaluateField(input);
+    if ((fieldMeta?.fieldType === 'PAYMENT_CVV' && /^\d{3,4}$/.test(rawVal)) || CVV_IN_TEXT_REGEX.test(rawVal)) {
+      return {
+        categoryLabel: 'Код безпеки картки (CVV/CVC)',
+        isTierA: true,
+        fieldType: 'PAYMENT_CVV',
+      };
+    }
+
+    // 4. PIN у відповідному полі
+    if (fieldMeta?.fieldType === 'PAYMENT_PIN' && /^\d{4,6}$/.test(rawVal)) {
+      return {
+        categoryLabel: 'ПІН-код картки (PIN)',
+        isTierA: true,
+        fieldType: 'PAYMENT_PIN',
+      };
+    }
+
+    // 5. Мнемонічна seed-фраза (BIP-39)
+    if (SensitiveAssetDetector.detectSeedPhrase(rawVal).detected) {
+      return {
+        categoryLabel: 'Мнемонічна seed-фраза',
+        isTierA: true,
+        fieldType: 'VAULT_ITEM',
+      };
+    }
+
+    return null;
   }
 
   /**
@@ -74,11 +251,30 @@ export class ProactiveFieldProtector {
       this.observer.disconnect();
       this.observer = null;
     }
+    if (typeof window !== 'undefined') {
+      if (this.focusinHandler) {
+        window.removeEventListener('focusin', this.focusinHandler, true);
+        this.focusinHandler = null;
+      }
+      if (this.inputHandler) {
+        window.removeEventListener('input', this.inputHandler, true);
+        this.inputHandler = null;
+      }
+      if (this.pasteHandler) {
+        window.removeEventListener('paste', this.pasteHandler, true);
+        this.pasteHandler = null;
+      }
+    }
     this.unsealAll();
+    this.monitoredFields.clear();
+    this.strictMode = false;
+    this.activeThreatContext = null;
+    this.currentHost = '';
+    this.syncTelemetry();
   }
 
   /**
-   * Сканування та запечатування підозрілих полів у документі
+   * Сканування та фоновий моніторинг (або запечатування при ескалації/суворому режимі)
    */
   public static scanAndProtect(root: ParentNode = document): number {
     if (this.isHostImmune(this.currentHost)) return 0;
@@ -92,6 +288,17 @@ export class ProactiveFieldProtector {
     const newlySealedLabels: string[] = [];
 
     for (const input of inputs) {
+      // Пропускаємо клоаковані/приховані поля — ними опікується HiddenFieldInspector
+      const cloaking = HiddenFieldInspector.isElementCloaked(input);
+      if (cloaking.isCloaked) {
+        continue;
+      }
+
+      const match = this.evaluateField(input);
+      if (match) {
+        this.monitoredFields.add(input);
+      }
+
       if (
         ApprovalRegistry.isApproved(input) ||
         input.dataset?.sanctuaryApproved === 'true' ||
@@ -103,19 +310,23 @@ export class ProactiveFieldProtector {
         continue;
       }
 
-      // Пропускаємо клоаковані/приховані поля — ними опікується HiddenFieldInspector
-      const cloaking = HiddenFieldInspector.isElementCloaked(input);
-      if (cloaking.isCloaked) {
-        continue;
-      }
+      const proactiveEscalation =
+        Boolean(match) &&
+        (this.strictMode || this.hasHighRiskThreatContext() || this.hasHighRiskFormAnomaly(input));
 
-      const match = this.evaluateField(input);
-      if (match) {
-        this.sealField(input, match);
+      const valueMatch = this.detectRealSensitiveValue(input);
+
+      if (proactiveEscalation && match) {
+        this.sealField(input, match, { lockReadOnly: true });
         newlySealedLabels.push(match.categoryLabel);
+      } else if (valueMatch) {
+        this.monitoredFields.add(input);
+        this.sealField(input, valueMatch, { lockReadOnly: false });
+        newlySealedLabels.push(valueMatch.categoryLabel);
       }
     }
 
+    this.syncTelemetry();
     return newlySealedLabels.length;
   }
 
@@ -185,7 +396,8 @@ export class ProactiveFieldProtector {
       categoryLabel: string;
       isTierA: boolean;
       fieldType: 'VAULT_ITEM' | 'PAYMENT_CVV' | 'PAYMENT_PIN' | 'PAYMENT_EXPIRY';
-    }
+    },
+    options?: { lockReadOnly?: boolean }
   ): void {
     if (input.dataset.sanctuarySealed === 'true') return;
 
@@ -193,6 +405,11 @@ export class ProactiveFieldProtector {
     input.dataset.sanctuarySealed = 'true';
     input.dataset.sanctuaryLabel = meta.categoryLabel;
     input.dataset.sanctuaryIsTierA = String(meta.isTierA);
+
+    if (options?.lockReadOnly) {
+      input.dataset.sanctuaryWasReadonly = String(input.readOnly);
+      input.readOnly = true;
+    }
 
     // Замість грубого обведення рамкою — зберігаємо нативний контур поля недоторканим (Apple-grade Silence)
     if (input.style.outline && (input.style.outline.includes('rgb(220, 38, 38)') || input.style.outline.includes('rgb(217, 119, 6)'))) {
@@ -228,6 +445,13 @@ export class ProactiveFieldProtector {
     delete input.dataset.sanctuarySealed;
     delete input.dataset.sanctuaryLabel;
     delete input.dataset.sanctuaryIsTierA;
+
+    if (input.dataset.sanctuaryWasReadonly !== undefined) {
+      input.readOnly = input.dataset.sanctuaryWasReadonly === 'true';
+      delete input.dataset.sanctuaryWasReadonly;
+    } else if (userInitiated) {
+      input.readOnly = false;
+    }
 
     if (userInitiated) {
       input.dataset.sanctuaryUnsealed = 'true';
@@ -641,20 +865,82 @@ export class ProactiveFieldProtector {
   private static setupGlobalInterception(): void {
     if (typeof window === 'undefined') return;
 
-    // Fail-safe: динамічно оцінюємо чутливі поля при фокусуванні (для важких React SPA з лінивим рендерингом)
-    window.addEventListener('focusin', (e) => {
+    if (this.focusinHandler) {
+      window.removeEventListener('focusin', this.focusinHandler, true);
+    }
+    if (this.inputHandler) {
+      window.removeEventListener('input', this.inputHandler, true);
+    }
+    if (this.pasteHandler) {
+      window.removeEventListener('paste', this.pasteHandler, true);
+    }
+
+    // Fail-safe: динамічно оцінюємо чутливі поля при фокусуванні (для важких React SPA)
+    this.focusinHandler = (e: FocusEvent) => {
       if (this.isHostImmune(this.currentHost)) return;
       const target = e.target as HTMLElement | null;
       if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) {
         const inp = target as HTMLInputElement | HTMLTextAreaElement;
+        if (HiddenFieldInspector.isElementCloaked(inp).isCloaked) return;
+        const match = this.evaluateField(inp);
+        if (match) {
+          this.monitoredFields.add(inp);
+          this.syncTelemetry();
+        }
         if (!inp.dataset?.sanctuarySealed && !inp.dataset?.sanctuaryUnsealed && !ApprovalRegistry.isApproved(inp)) {
-          const match = this.evaluateField(inp);
-          if (match) {
-            this.sealField(inp, match);
+          const proactiveEscalation =
+            Boolean(match) &&
+            (this.strictMode || this.hasHighRiskThreatContext() || this.hasHighRiskFormAnomaly(inp));
+          const valueMatch = this.detectRealSensitiveValue(inp);
+          if (proactiveEscalation && match) {
+            this.sealField(inp, match, { lockReadOnly: true });
+          } else if (valueMatch) {
+            this.monitoredFields.add(inp);
+            this.sealField(inp, valueMatch, { lockReadOnly: false });
+            this.syncTelemetry();
           }
         }
       }
-    }, true);
+    };
+
+    // Реактивний захист при реальному введенні чутливих даних
+    this.inputHandler = (e: Event) => {
+      if (this.isHostImmune(this.currentHost)) return;
+      const target = e.target as HTMLElement | null;
+      if (!target || (target.tagName !== 'INPUT' && target.tagName !== 'TEXTAREA')) return;
+      const inp = target as HTMLInputElement | HTMLTextAreaElement;
+      if (HiddenFieldInspector.isElementCloaked(inp).isCloaked) return;
+      if (inp.dataset?.sanctuarySealed || inp.dataset?.sanctuaryUnsealed || ApprovalRegistry.isApproved(inp)) return;
+
+      const valueMatch = this.detectRealSensitiveValue(inp);
+      if (valueMatch) {
+        this.monitoredFields.add(inp);
+        this.sealField(inp, valueMatch, { lockReadOnly: false });
+        this.syncTelemetry();
+      }
+    };
+
+    // Реактивний захист при вставці чутливих даних із буфера обміну
+    this.pasteHandler = (e: ClipboardEvent) => {
+      if (this.isHostImmune(this.currentHost)) return;
+      const target = e.target as HTMLElement | null;
+      if (!target || (target.tagName !== 'INPUT' && target.tagName !== 'TEXTAREA')) return;
+      const inp = target as HTMLInputElement | HTMLTextAreaElement;
+      if (HiddenFieldInspector.isElementCloaked(inp).isCloaked) return;
+      if (inp.dataset?.sanctuarySealed || inp.dataset?.sanctuaryUnsealed || ApprovalRegistry.isApproved(inp)) return;
+
+      const pasted = e.clipboardData?.getData('text') || inp.value;
+      const valueMatch = this.detectRealSensitiveValue(inp, pasted);
+      if (valueMatch) {
+        this.monitoredFields.add(inp);
+        this.sealField(inp, valueMatch, { lockReadOnly: false });
+        this.syncTelemetry();
+      }
+    };
+
+    window.addEventListener('focusin', this.focusinHandler, true);
+    window.addEventListener('input', this.inputHandler, true);
+    window.addEventListener('paste', this.pasteHandler, true);
   }
 }
 

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-21T12:27:19.269Z",
-  "commit": "8c495ca",
+  "generatedAt": "2026-12-22T07:03:00.798Z",
+  "commit": "627dcb2",
   "environment": {
     "platform": "win32 10.0.26100 (x64)",
     "cpu": "AMD Ryzen 7 6800H with Radeon Graphics         ",
@@ -24,7 +24,7 @@
         "jsHeapTotalMB": 1,
         "nodes": 205,
         "scriptDurationMs": 0,
-        "taskDurationMs": 3.91
+        "taskDurationMs": 4.53
       },
       "stress": {
         "jsHeapUsedBytes": 724436,
@@ -33,13 +33,13 @@
         "jsHeapTotalMB": 1,
         "nodes": 483,
         "scriptDurationMs": 0,
-        "taskDurationMs": 4.75
+        "taskDurationMs": 4.98
       }
     },
     "multiTab": {
       "tabCount": 6,
       "totalJsHeapUsedMB": 4.46,
-      "totalJsHeapTotalMB": 6.5,
+      "totalJsHeapTotalMB": 6.75,
       "avgJsHeapUsedMB": 0.74,
       "tabs": [
         {
@@ -47,70 +47,70 @@
           "jsHeapUsedMB": 0.7,
           "jsHeapTotalMB": 1,
           "nodes": 205,
-          "taskDurationMs": 4.86
+          "taskDurationMs": 7.11
         },
         {
           "page": "gateway-test.html",
           "jsHeapUsedMB": 0.71,
           "jsHeapTotalMB": 1,
           "nodes": 177,
-          "taskDurationMs": 4.31
+          "taskDurationMs": 4.11
         },
         {
           "page": "delivery-scam.html",
           "jsHeapUsedMB": 0.71,
           "jsHeapTotalMB": 1,
           "nodes": 200,
-          "taskDurationMs": 4.33
+          "taskDurationMs": 4.48
         },
         {
           "page": "crypto-course.html",
           "jsHeapUsedMB": 0.71,
-          "jsHeapTotalMB": 1,
-          "nodes": 184,
-          "taskDurationMs": 4.34
+          "jsHeapTotalMB": 1.25,
+          "nodes": 185,
+          "taskDurationMs": 6.86
         },
         {
           "page": "fake-survey.html",
           "jsHeapUsedMB": 0.71,
           "jsHeapTotalMB": 1,
           "nodes": 185,
-          "taskDurationMs": 4.49
+          "taskDurationMs": 4.62
         },
         {
           "page": "marketplace-chat.html",
           "jsHeapUsedMB": 0.94,
           "jsHeapTotalMB": 1.5,
           "nodes": 336,
-          "taskDurationMs": 3.95
+          "taskDurationMs": 4.04
         }
       ]
     },
     "initLatencyMs": null,
     "domMutationBurstMs": {
-      "mean": 4.445,
-      "p50": 2.7,
-      "p95": 7.3,
-      "max": 7.4,
+      "mean": 4.28,
+      "p50": 3.3,
+      "p95": 7.2,
+      "max": 7.9,
       "samples": 20
     },
     "netOverheadMs": {
       "fetch": {
-        "mean": 1.177,
-        "p50": 1.1,
-        "p95": 1.5,
-        "max": 4.2,
+        "mean": 1.259,
+        "p50": 1.2,
+        "p95": 1.6,
+        "max": 4.7,
         "samples": 200
       },
       "xhr": {
-        "mean": 1.116,
+        "mean": 1.164,
         "p50": 1.1,
-        "p95": 1.4,
-        "max": 2.8,
+        "p95": 1.5,
+        "max": 3.2,
         "samples": 200
       },
       "sendBeacon": {
-        "mean": 0.093,
+        "mean": 0.086,
         "p50": 0.1,
         "p95": 0.2,
         "max": 0.2,
@@ -127,106 +127,106 @@
     "serviceWorkerHeapMB": 0.61,
     "singleTab": {
       "index": {
-        "jsHeapUsedBytes": 1632572,
-        "jsHeapTotalBytes": 2273280,
-        "jsHeapUsedMB": 1.56,
-        "jsHeapTotalMB": 2.17,
+        "jsHeapUsedBytes": 1642672,
+        "jsHeapTotalBytes": 2535424,
+        "jsHeapUsedMB": 1.57,
+        "jsHeapTotalMB": 2.42,
         "nodes": 205,
-        "scriptDurationMs": 0.22,
-        "taskDurationMs": 5.05,
+        "scriptDurationMs": 0.23,
+        "taskDurationMs": 4.77,
         "extensionLoadedAttr": "true"
       },
       "stress": {
-        "jsHeapUsedBytes": 1844884,
+        "jsHeapUsedBytes": 1862888,
         "jsHeapTotalBytes": 2797568,
-        "jsHeapUsedMB": 1.76,
+        "jsHeapUsedMB": 1.78,
         "jsHeapTotalMB": 2.67,
         "nodes": 483,
         "scriptDurationMs": 0,
-        "taskDurationMs": 5.38
+        "taskDurationMs": 4.69
       }
     },
     "multiTab": {
       "tabCount": 6,
-      "totalJsHeapUsedMB": 10.92,
+      "totalJsHeapUsedMB": 10.9,
       "totalJsHeapTotalMB": 16.84,
       "avgJsHeapUsedMB": 1.82,
       "tabs": [
         {
           "page": "index.html",
-          "jsHeapUsedMB": 1.56,
-          "jsHeapTotalMB": 2.17,
+          "jsHeapUsedMB": 1.57,
+          "jsHeapTotalMB": 2.42,
           "nodes": 205,
-          "taskDurationMs": 4.81
+          "taskDurationMs": 7.08
         },
         {
           "page": "gateway-test.html",
-          "jsHeapUsedMB": 1.67,
-          "jsHeapTotalMB": 2.67,
-          "nodes": 221,
-          "taskDurationMs": 5.39
+          "jsHeapUsedMB": 1.64,
+          "jsHeapTotalMB": 2.92,
+          "nodes": 177,
+          "taskDurationMs": 5.64
         },
         {
           "page": "delivery-scam.html",
-          "jsHeapUsedMB": 1.75,
-          "jsHeapTotalMB": 2.92,
-          "nodes": 444,
-          "taskDurationMs": 5.57
+          "jsHeapUsedMB": 1.79,
+          "jsHeapTotalMB": 2.67,
+          "nodes": 200,
+          "taskDurationMs": 5.45
         },
         {
           "page": "crypto-course.html",
-          "jsHeapUsedMB": 1.72,
+          "jsHeapUsedMB": 1.7,
           "jsHeapTotalMB": 2.67,
-          "nodes": 228,
-          "taskDurationMs": 4.91
+          "nodes": 184,
+          "taskDurationMs": 6.29
         },
         {
           "page": "fake-survey.html",
-          "jsHeapUsedMB": 1.7,
+          "jsHeapUsedMB": 1.68,
           "jsHeapTotalMB": 2.67,
-          "nodes": 229,
-          "taskDurationMs": 5.3
+          "nodes": 185,
+          "taskDurationMs": 5.66
         },
         {
           "page": "marketplace-chat.html",
-          "jsHeapUsedMB": 2.52,
-          "jsHeapTotalMB": 3.75,
+          "jsHeapUsedMB": 2.53,
+          "jsHeapTotalMB": 3.5,
           "nodes": 336,
-          "taskDurationMs": 6.11
+          "taskDurationMs": 5.76
         }
       ]
     },
     "initLatencyMs": {
-      "mean": 105.98,
-      "p50": 79.9,
-      "p95": 154.4,
-      "max": 154.4,
+      "mean": 77.9,
+      "p50": 78.1,
+      "p95": 82.4,
+      "max": 82.4,
       "samples": 5
     },
     "domMutationBurstMs": {
-      "mean": 12.845,
-      "p50": 11.3,
-      "p95": 12.6,
-      "max": 40.4,
+      "mean": 12.78,
+      "p50": 11.4,
+      "p95": 12.7,
+      "max": 35.9,
       "samples": 20
     },
     "netOverheadMs": {
       "fetch": {
-        "mean": 1.163,
-        "p50": 1.1,
-        "p95": 1.4,
-        "max": 5.1,
+        "mean": 1.432,
+        "p50": 1.4,
+        "p95": 1.7,
+        "max": 5.8,
         "samples": 200
       },
       "xhr": {
-        "mean": 1.112,
-        "p50": 1.1,
-        "p95": 1.4,
-        "max": 1.6,
+        "mean": 1.501,
+        "p50": 1.5,
+        "p95": 1.8,
+        "max": 2.8,
         "samples": 200
       },
       "sendBeacon": {
-        "mean": 0.126,
+        "mean": 0.116,
         "p50": 0.1,
         "p95": 0.2,
         "max": 0.3,
@@ -243,7 +243,7 @@
       {
         "scenario": "gateway-test.html",
         "passed": true,
-        "detail": "loaded=true, disarmed=0, liqpayAction=true",
+        "detail": "loaded=true, disarmed=0, readOnly=0, silentNoHost=true, liqpayAction=true",
         "pageErrors": [],
         "consoleErrors": [],
         "extensionErrors": []
@@ -251,7 +251,7 @@
       {
         "scenario": "delivery-scam.html",
         "passed": true,
-        "detail": "{\"cardDisarmed\":true,\"expDisarmed\":true,\"cvvDisarmed\":true,\"shadowHostExists\":true,\"shadowRootClosed\":true}",
+        "detail": "{\"cardDisarmed\":true,\"expDisarmed\":true,\"cvvDisarmed\":true,\"noStartupAura\":true,\"noStartupBanner\":true,\"stayedOnPage\":true,\"shadowHostExists\":true,\"shadowRootClosed\":true}",
         "pageErrors": [],
         "consoleErrors": [],
         "extensionErrors": []
@@ -283,15 +283,15 @@
     ]
   },
   "deltas": {
-    "singleTabIndexHeapMB": 0.86,
-    "singleTabStressHeapMB": 1.07,
-    "multiTabTotalHeapMB": 6.46,
+    "singleTabIndexHeapMB": 0.87,
+    "singleTabStressHeapMB": 1.09,
+    "multiTabTotalHeapMB": 6.44,
     "multiTabAvgHeapMB": 1.08,
-    "domMutationP50Ms": 8.6,
-    "domMutationP95Ms": 5.3,
-    "netFetchMeanMs": -0.014,
-    "netXhrMeanMs": -0.004,
-    "netBeaconMeanMs": 0.033,
+    "domMutationP50Ms": 8.1,
+    "domMutationP95Ms": 5.5,
+    "netFetchMeanMs": 0.173,
+    "netXhrMeanMs": 0.337,
+    "netBeaconMeanMs": 0.03,
     "netBeaconP95Ms": 0
   }
 }

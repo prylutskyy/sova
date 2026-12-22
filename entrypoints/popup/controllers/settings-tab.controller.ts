@@ -16,6 +16,7 @@ export class SettingsTabController {
   // Status & Debug
   private aiStatusText: HTMLElement;
   private toggleDebugMode: HTMLInputElement;
+  private toggleStrictFieldProtection: HTMLInputElement | null;
   private showToast: (msg: string) => void;
   private onWhitelistChanged: () => void;
 
@@ -89,6 +90,7 @@ export class SettingsTabController {
 
     this.aiStatusText = document.getElementById('aiStatusText') as HTMLElement;
     this.toggleDebugMode = document.getElementById('toggleDebugMode') as HTMLInputElement;
+    this.toggleStrictFieldProtection = document.getElementById('toggleStrictFieldProtection') as HTMLInputElement | null;
 
     this.toggleCloudAi = document.getElementById('toggleCloudAi') as HTMLInputElement | null;
     this.cloudAiSummaryRow = document.getElementById('cloudAiSummaryRow') as HTMLElement | null;
@@ -143,6 +145,7 @@ export class SettingsTabController {
     this.btnCancelAction = document.getElementById('btnCancelAction') as HTMLButtonElement | null;
 
     this.initDebugMode();
+    this.initStrictFieldProtection();
     this.checkAI();
     this.initCloudAI();
     this.initDecisionEngine();
@@ -341,6 +344,62 @@ export class SettingsTabController {
       if (this.toggleDebugMode) {
         this.toggleDebugMode.checked = !this.toggleDebugMode.checked;
         this.toggleDebugMode.dispatchEvent(new Event('change'));
+      }
+    });
+  }
+
+  private syncStrictFieldProtectionToggle(): void {
+    if (!this.toggleStrictFieldProtection) return;
+    if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local) {
+      chrome.storage.local.get(['strictFieldProtection'], (res) => {
+        if (this.toggleStrictFieldProtection) {
+          this.toggleStrictFieldProtection.checked = !!res.strictFieldProtection;
+        }
+      });
+    }
+  }
+
+  private initStrictFieldProtection(): void {
+    this.syncStrictFieldProtectionToggle();
+
+    if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.onChanged) {
+      chrome.storage.onChanged.addListener((changes, areaName) => {
+        if ((!areaName || areaName === 'local') && changes.strictFieldProtection && this.toggleStrictFieldProtection) {
+          this.toggleStrictFieldProtection.checked = !!changes.strictFieldProtection.newValue;
+        }
+      });
+    }
+
+    this.toggleStrictFieldProtection?.addEventListener('change', (e) => {
+      const isChecked = (e.target as HTMLInputElement).checked;
+      if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local) {
+        chrome.storage.local.set({ strictFieldProtection: isChecked });
+      }
+
+      if (typeof chrome !== 'undefined' && chrome.tabs && chrome.tabs.query) {
+        chrome.tabs.query({}, (tabs) => {
+          tabs.forEach((tab) => {
+            if (tab.id) {
+              chrome.tabs.sendMessage(tab.id, {
+                type: 'SET_STRICT_FIELD_PROTECTION',
+                enabled: isChecked,
+              }).catch(() => {});
+            }
+          });
+        });
+      }
+
+      this.showToast(
+        isChecked ? 'Суворий режим захисту полів увімкнено' : 'Спокійний режим захисту полів увімкнено'
+      );
+    });
+
+    const row = document.getElementById('rowToggleStrictFieldProtection');
+    row?.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).closest('.ios-switch')) return;
+      if (this.toggleStrictFieldProtection) {
+        this.toggleStrictFieldProtection.checked = !this.toggleStrictFieldProtection.checked;
+        this.toggleStrictFieldProtection.dispatchEvent(new Event('change'));
       }
     });
   }
@@ -1057,6 +1116,7 @@ export class SettingsTabController {
 
   public async refresh(): Promise<void> {
     this.syncDebugModeToggle();
+    this.syncStrictFieldProtectionToggle();
     await this.renderWhitelist();
     await this.initCloudAI();
     await this.initDecisionEngine();

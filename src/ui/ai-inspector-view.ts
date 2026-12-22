@@ -66,11 +66,48 @@ export function renderAIInspector(options: {
   const technical = result ? `${result.rawResponse ? `<h4>Сира відповідь</h4>${copy(result.rawResponse)}${code(result.rawResponse)}` : '<p>Сира відповідь не записана.</p>'}
     <h4>Розібраний результат</h4>${code(JSON.stringify({ isScam: result.isScam, scamType: result.scamType,
       confidence: result.confidence, reasoning: result.reasoning, ...(dp ? { decisionProbabilities: dp } : {}) }, null, 2))}` : code(check.message || 'Відповіді ще немає.');
+  const probTone = (value: number) => (value >= 0.55 ? 'high' : value >= 0.35 ? 'mid' : 'low');
+  const probBar = (label: string, value: number) => {
+    const clamped = Math.max(0, Math.min(100, value * 100));
+    const pct = clamped.toFixed(1);
+    return `<div class="sc-prob-item">
+      <div class="sc-prob-head"><span>${label}</span><span class="sc-prob-pct">${pct}%</span></div>
+      <div class="sc-prob-track"><div class="sc-prob-fill sc-prob-${probTone(value)}" style="width: ${pct}%;"></div></div>
+    </div>`;
+  };
+  const stageStr = dp?.cascadeStage || '';
+  const isSafetyFallback = Boolean(dp?.safetyFallback) || stageStr.includes('safety_fallback');
+  const usedGroq = Boolean(dp && (dp.xaiLatencyMs !== undefined || stageStr.includes('groq')));
   const decisionPanel = dp ? `<div class="sc-decision-telemetry">
-      <div class="sc-decision-row"><strong>Режим каскаду:</strong> <span>${escapeDiagnosticText(dp.cascadeStage)}</span></div>
-      <div class="sc-decision-row"><strong>P(threat):</strong> <span>${(dp.isThreat * 100).toFixed(1)}%</span> · <strong>personal_data_risk:</strong> <span>${(dp.personalDataRisk * 100).toFixed(1)}%</span> · <strong>public_safety_risk:</strong> <span>${(dp.publicSafetyRisk * 100).toFixed(1)}%</span></div>
-      <div class="sc-decision-row"><strong>Топ-клас:</strong> <span>${escapeDiagnosticText(dp.choice)} (${(dp.choiceConfidence * 100).toFixed(1)}%)</span> · <strong>Severity:</strong> <span>${dp.severityScore.toFixed(2)}/2</span></div>
-      <div class="sc-decision-row"><strong>Латентність:</strong> <span>класифікація ${dp.classificationLatencyMs ?? '—'} мс${dp.xaiLatencyMs !== undefined ? ` · XAI/ескалація ${dp.xaiLatencyMs} мс` : ''}</span></div>
+      <div class="sc-decision-head">
+        <strong>Режим каскаду</strong>
+        <span class="sc-cascade-stage-pill">${escapeDiagnosticText(dp.cascadeStage)}</span>
+      </div>
+      <div class="sc-cascade-bar" aria-label="Етапи каскаду перевірки">
+        <div class="sc-cascade-step done">
+          <span class="sc-cascade-step-title">Локальний аналіз</span>
+          <span class="sc-cascade-step-sub">пройдено</span>
+        </div>
+        <span class="sc-cascade-arrow" aria-hidden="true">→</span>
+        <div class="sc-cascade-step ${isSafetyFallback ? 'fallback' : 'done'}">
+          <span class="sc-cascade-step-title">Gemini Decision 2</span>
+          <span class="sc-cascade-step-sub">${isSafetyFallback ? 'safety fallback' : `класифікація ${dp.classificationLatencyMs ?? '—'} мс`}</span>
+        </div>
+        <span class="sc-cascade-arrow" aria-hidden="true">→</span>
+        <div class="sc-cascade-step ${usedGroq ? 'done' : 'skipped'}">
+          <span class="sc-cascade-step-title">Groq XAI</span>
+          <span class="sc-cascade-step-sub">${dp.xaiLatencyMs !== undefined ? `XAI/ескалація ${dp.xaiLatencyMs} мс` : (usedGroq ? 'завершено' : 'пропущено')}</span>
+        </div>
+      </div>
+      <div class="sc-prob-list">
+        ${probBar('P(threat)', dp.isThreat)}
+        ${probBar('personal_data_risk', dp.personalDataRisk)}
+        ${probBar('public_safety_risk', dp.publicSafetyRisk)}
+      </div>
+      <div class="sc-decision-footer">
+        <span><strong>Топ-клас:</strong> ${escapeDiagnosticText(dp.choice)} (${(dp.choiceConfidence * 100).toFixed(1)}%)</span>
+        <span><strong>Severity:</strong> ${dp.severityScore.toFixed(2)}/2</span>
+      </div>
     </div>` : '';
   const sameSession = check.sessionId === sessionId;
   const actionLabel = protection?.action === 'LOCK_INPUT' ? 'Введення заблоковане'
@@ -142,6 +179,29 @@ export const AI_INSPECTOR_CSS = `
   .sc-history-row { text-align:left; cursor:pointer; color:var(--sanctuary-ink-primary); background:transparent; border:1px solid transparent; border-radius:var(--radius-control); padding:8px; display:flex; flex-direction:column; gap:3px; overflow-wrap:anywhere; font-size:12px; }
   .sc-history-row:hover { background:var(--sanctuary-surface-hover); }
   .sc-history-row.selected { background:var(--sanctuary-blue-bg); border-color:var(--sanctuary-blue-bd); }
-  .sc-decision-telemetry { background:var(--sanctuary-blue-bg); border:1px solid var(--sanctuary-blue-bd); border-radius:var(--radius-control); padding:10px 12px; margin:8px 0 12px; display:flex; flex-direction:column; gap:4px; font-size:11px; line-height:1.45; }
+  .sc-decision-telemetry { background:var(--sanctuary-surface-subtle); border:1px solid var(--sanctuary-hairline); border-radius:var(--radius-control); padding:10px 12px; margin:10px 0 12px; display:flex; flex-direction:column; gap:10px; font-size:11px; line-height:1.4; }
+  .sc-decision-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px; }
+  .sc-cascade-stage-pill { font:10px/1.3 var(--font-mono); color:var(--sanctuary-blue-active); background:var(--sanctuary-blue-bg); border:1px solid var(--sanctuary-blue-bd); border-radius:9999px; padding:2px 8px; overflow-wrap:anywhere; }
+  .sc-cascade-bar { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr); align-items:stretch; gap:5px; }
+  .sc-cascade-step { display:flex; flex-direction:column; justify-content:center; gap:2px; padding:6px 7px; border-radius:var(--radius-nested); border:1px solid var(--sanctuary-hairline); background:var(--sanctuary-surface); min-width:0; }
+  .sc-cascade-step.done { border-color:var(--sanctuary-blue-bd); background:var(--sanctuary-blue-bg); }
+  .sc-cascade-step.fallback { border-color:var(--sanctuary-amber-bd); background:var(--sanctuary-amber-bg); }
+  .sc-cascade-step.skipped { opacity:0.6; }
+  .sc-cascade-step-title { font-size:10px; font-weight:600; color:var(--sanctuary-ink-primary); overflow-wrap:anywhere; }
+  .sc-cascade-step.done .sc-cascade-step-title { color:var(--sanctuary-blue-active); }
+  .sc-cascade-step.fallback .sc-cascade-step-title { color:var(--sanctuary-amber-ink); }
+  .sc-cascade-step-sub { font-size:9.5px; color:var(--sanctuary-ink-secondary); font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+  .sc-cascade-arrow { display:flex; align-items:center; justify-content:center; color:var(--sanctuary-ink-secondary); font-size:11px; }
+  .sc-prob-list { display:flex; flex-direction:column; gap:6px; }
+  .sc-prob-item { display:flex; flex-direction:column; gap:3px; }
+  .sc-prob-head { display:flex; justify-content:space-between; align-items:center; font-size:10.5px; color:var(--sanctuary-ink-secondary); font-family:var(--font-mono); }
+  .sc-prob-pct { font-weight:600; color:var(--sanctuary-ink-primary); font-variant-numeric:tabular-nums; }
+  .sc-prob-track { height:5px; border-radius:9999px; background:rgba(0,0,0,0.06); overflow:hidden; }
+  .sc-prob-fill { height:100%; border-radius:9999px; transition:width 0.25s ease; }
+  .sc-prob-low { background:#34C759; }
+  .sc-prob-mid { background:#FF9500; }
+  .sc-prob-high { background:#FF3B30; }
+  .sc-decision-footer { display:flex; flex-wrap:wrap; justify-content:space-between; gap:6px; padding-top:6px; border-top:1px solid var(--sanctuary-hairline); font-size:10.5px; color:var(--sanctuary-ink-secondary); }
+  .sc-decision-footer strong { color:var(--sanctuary-ink-primary); }
   .sc-decision-row { overflow-wrap:anywhere; }
 `;

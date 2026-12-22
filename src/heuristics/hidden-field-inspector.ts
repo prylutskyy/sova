@@ -819,6 +819,8 @@ export interface ProactiveScanCallbacks {
 export class ProactiveFormScanner {
   private static observer: MutationObserver | null = null;
   private static scannedForms = new WeakSet<HTMLFormElement>();
+  private static disarmedFormScans = new WeakMap<HTMLFormElement, HiddenFieldScanResult>();
+  private static disarmedForms = new Set<HTMLFormElement>();
   private static callbacks: ProactiveScanCallbacks | null = null;
   private static currentHost: string = '';
 
@@ -826,6 +828,8 @@ export class ProactiveFormScanner {
     this.callbacks = callbacks;
     this.currentHost = host;
     this.scannedForms = new WeakSet<HTMLFormElement>();
+    this.disarmedFormScans = new WeakMap<HTMLFormElement, HiddenFieldScanResult>();
+    this.disarmedForms.clear();
 
     this.scanCurrentDocument();
     this.setupObserver();
@@ -833,6 +837,41 @@ export class ProactiveFormScanner {
 
   public static resetScannedForms(): void {
     this.scannedForms = new WeakSet<HTMLFormElement>();
+    this.disarmedFormScans = new WeakMap<HTMLFormElement, HiddenFieldScanResult>();
+    this.disarmedForms.clear();
+  }
+
+  public static getDisarmedScan(form: HTMLFormElement): HiddenFieldScanResult | null {
+    return this.disarmedFormScans.get(form) || null;
+  }
+
+  public static getDisarmedForms(): Array<{ form: HTMLFormElement; scan: HiddenFieldScanResult }> {
+    const active: Array<{ form: HTMLFormElement; scan: HiddenFieldScanResult }> = [];
+    for (const form of Array.from(this.disarmedForms)) {
+      if (!form.isConnected) {
+        this.disarmedForms.delete(form);
+        continue;
+      }
+      const scan = this.disarmedFormScans.get(form);
+      if (scan) {
+        active.push({ form, scan });
+      }
+    }
+    return active;
+  }
+
+  public static getDisarmedFieldCount(): number {
+    let total = 0;
+    for (const { form, scan } of this.getDisarmedForms()) {
+      const domCount = form.querySelectorAll('[data-threat-shield-disarmed="true"]').length;
+      total += domCount > 0 ? domCount : scan.flaggedInputs.length;
+    }
+    return total;
+  }
+
+  public static clearFormDisarmRecord(form: HTMLFormElement): void {
+    this.disarmedFormScans.delete(form);
+    this.disarmedForms.delete(form);
   }
 
   public static scanCurrentDocument(): HiddenFieldScanResult[] {
@@ -861,8 +900,10 @@ export class ProactiveFormScanner {
 
       const scan = HiddenFieldInspector.scanForm(form);
       if (scan.hasTrap) {
-        // Превентивне знешкодження
+        // Превентивне тихе знешкодження
         HiddenFieldInspector.disarmForm(form);
+        this.disarmedFormScans.set(form, scan);
+        this.disarmedForms.add(form);
         results.push(scan);
         this.callbacks.onTrapDetected(scan, form);
       }
@@ -925,6 +966,8 @@ export class ProactiveFormScanner {
       this.observer = null;
     }
     this.callbacks = null;
+    this.disarmedFormScans = new WeakMap<HTMLFormElement, HiddenFieldScanResult>();
+    this.disarmedForms.clear();
   }
 
   private static getFormTargetHost(form: HTMLFormElement): string {

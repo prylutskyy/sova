@@ -500,18 +500,26 @@ async function profileMode(withExtension, baseUrl, crossOriginUrl) {
           run: async (page) => {
             const loaded = await page.getAttribute('html', 'data-threat-shield-loaded');
             const disarmedCount = await page.locator('[data-threat-shield-disarmed="true"]').count();
-            // On 127.0.0.1 (non-LiqPay host), ProactiveFieldProtector intentionally seals visible card fields
-            // inside closed Shadow DOM (Swiss Loupe badge) to protect against JS keyloggers on spoofed hosts,
-            // while HiddenFieldInspector must NOT disarm or report a hidden-field trap and form submission to
-            // accredited www.liqpay.ua stays whitelisted.
-            const formWhitelisted = await page.evaluate(() => {
+            const silentCheck = await page.evaluate(() => {
+              const host = document.getElementById('sova-shadow-host');
+              const inputs = Array.from(document.querySelectorAll('input'));
+              const readOnlyCount = inputs.filter((i) => i.readOnly).length;
               const form = document.getElementById('liqpay-form');
-              return Boolean(form && form.getAttribute('action')?.includes('liqpay.ua'));
+              return {
+                shadowHostAbsent: !host,
+                readOnlyCount,
+                formWhitelisted: Boolean(form && form.getAttribute('action')?.includes('liqpay.ua')),
+              };
             });
-            const passed = loaded === 'true' && disarmedCount === 0 && formWhitelisted;
+            const passed =
+              loaded === 'true' &&
+              disarmedCount === 0 &&
+              silentCheck.formWhitelisted &&
+              silentCheck.shadowHostAbsent &&
+              silentCheck.readOnlyCount === 0;
             return {
               passed,
-              detail: `loaded=${loaded}, disarmed=${disarmedCount}, liqpayAction=${formWhitelisted}`,
+              detail: `loaded=${loaded}, disarmed=${disarmedCount}, readOnly=${silentCheck.readOnlyCount}, silentNoHost=${silentCheck.shadowHostAbsent}, liqpayAction=${silentCheck.formWhitelisted}`,
             };
           },
         },
@@ -519,26 +527,43 @@ async function profileMode(withExtension, baseUrl, crossOriginUrl) {
           name: 'delivery-scam.html',
           run: async (page) => {
             await page.waitForTimeout(500);
-            const info = await page.evaluate(() => {
+            const silentInfo = await page.evaluate(() => {
               const card = document.querySelector('input[name="card_number"]');
               const exp = document.querySelector('input[name="card_exp"]');
               const cvv = document.querySelector('input[name="card_cvv"]');
+              const form = document.querySelector('form');
               const host = document.getElementById('sova-shadow-host');
               return {
                 cardDisarmed: card?.dataset?.threatShieldDisarmed === 'true' && card.disabled && card.getAttribute('autocomplete') === 'off',
                 expDisarmed: exp?.dataset?.threatShieldDisarmed === 'true' && exp.disabled && exp.getAttribute('autocomplete') === 'off',
                 cvvDisarmed: cvv?.dataset?.threatShieldDisarmed === 'true' && cvv.disabled && cvv.getAttribute('autocomplete') === 'off',
+                noStartupAura: !form || !form.style.boxShadow,
+                noStartupBanner: !host,
+              };
+            });
+            const initialUrl = page.url();
+            await page.fill('input[autocomplete="tel"]', '+380501234567');
+            await page.fill('input[autocomplete="name"]', 'Іван Іванов');
+            await page.click('.btn-submit');
+            await page.waitForTimeout(400);
+            const submitInfo = await page.evaluate(() => {
+              const host = document.getElementById('sova-shadow-host');
+              return {
                 shadowHostExists: Boolean(host),
                 shadowRootClosed: host ? host.shadowRoot === null : false,
               };
             });
+            const stayedOnPage = page.url() === initialUrl;
             const passed =
-              info.cardDisarmed &&
-              info.expDisarmed &&
-              info.cvvDisarmed &&
-              info.shadowHostExists &&
-              info.shadowRootClosed;
-            return { passed, detail: JSON.stringify(info) };
+              silentInfo.cardDisarmed &&
+              silentInfo.expDisarmed &&
+              silentInfo.cvvDisarmed &&
+              silentInfo.noStartupAura &&
+              silentInfo.noStartupBanner &&
+              stayedOnPage &&
+              submitInfo.shadowHostExists &&
+              submitInfo.shadowRootClosed;
+            return { passed, detail: JSON.stringify({ ...silentInfo, stayedOnPage, ...submitInfo }) };
           },
         },
         {

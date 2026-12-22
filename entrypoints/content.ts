@@ -27,8 +27,10 @@ export default defineContentScript({
   runAt: 'document_start',
   async main() {
     let debugMode = false;
+    let strictFieldProtection = false;
     let activeContext: ActiveThreatContext | null = null;
     let threatRequestGeneration = 0;
+    const trapWatchedForms = new WeakSet<HTMLFormElement>();
 
     // Реєструємо перехоплювач SOVA_NET_REQ (capture-phase) синхронно на document_start
     // ДО будь-яких await, щоб випереджати скрипти сторінки (у т.ч. stopImmediatePropagation).
@@ -69,6 +71,34 @@ export default defineContentScript({
       }
     };
 
+    const isHighRiskContext = (ctx: ActiveThreatContext | null): boolean => {
+      if (!ctx) return false;
+      return (
+        ctx.threatLevel === 'HIGH' ||
+        ctx.threatLevel === 'CRITICAL' ||
+        ctx.mitigationAction === 'WARN' ||
+        ctx.mitigationAction === 'LOCK_INPUT'
+      );
+    };
+
+    const syncStrictFieldProtection = (enabled: boolean) => {
+      strictFieldProtection = enabled;
+      ProactiveFieldProtector.setStrictMode(enabled);
+      DebuggerOverlay.setSilentProtectionStats({
+        strictMode: enabled,
+        disarmedHiddenFields: ProactiveFormScanner.getDisarmedFieldCount(),
+        monitoredFields: ProactiveFieldProtector.getMonitoredFieldCount(),
+      });
+      if (enabled) {
+        const disarmed = ProactiveFormScanner.getDisarmedForms();
+        const first = disarmed.find(({ form }) => form.dataset.tsTrapBannerShown !== 'true');
+        if (first) {
+          first.form.dataset.tsTrapBannerShown = 'true';
+          SecurityFriction.showHiddenFieldTrapBanner(first.scan, first.form);
+        }
+      }
+    };
+
     const waitForDomReady = (): Promise<void> => {
       if (typeof document === 'undefined' || document.readyState !== 'loading') {
         return Promise.resolve();
@@ -79,12 +109,15 @@ export default defineContentScript({
     };
 
     // Запускаємо завантаження налаштувань і кешів паралельно з очікуванням DOMContentLoaded
-    const debugModePromise = (async () => {
+    const settingsPromise = (async () => {
       try {
-        const res = await chrome.storage.local.get(['debugModeEnabled']);
-        return !!res.debugModeEnabled;
+        const res = await chrome.storage.local.get(['debugModeEnabled', 'strictFieldProtection']);
+        return {
+          debugMode: !!res.debugModeEnabled,
+          strictFieldProtection: !!res.strictFieldProtection,
+        };
       } catch {
-        return false;
+        return { debugMode: false, strictFieldProtection: false };
       }
     })();
 
@@ -95,16 +128,20 @@ export default defineContentScript({
       PersonalVaultManager.init()
     ]).catch((e) => console.error('[ThreatShield] UserWhitelist/PersonalVault init error:', e));
 
-    const [initialDebugMode] = await Promise.all([
-      debugModePromise,
+    const [initialSettings] = await Promise.all([
+      settingsPromise,
       storageInitPromise,
       waitForDomReady(),
     ]);
-    syncDebugMode(initialDebugMode);
+    strictFieldProtection = initialSettings.strictFieldProtection;
+    syncDebugMode(initialSettings.debugMode);
 
     chrome.storage.onChanged.addListener((changes, areaName) => {
       if ((!areaName || areaName === 'local') && changes.debugModeEnabled) {
         syncDebugMode(!!changes.debugModeEnabled.newValue);
+      }
+      if ((!areaName || areaName === 'local') && changes.strictFieldProtection) {
+        syncStrictFieldProtection(!!changes.strictFieldProtection.newValue);
       }
 
       if (changes.threat_shield_user_whitelist) {
@@ -122,8 +159,15 @@ export default defineContentScript({
           SecurityFriction.removeContextWarningBanner();
           document.querySelectorAll('form').forEach((form) => {
             HiddenFieldInspector.restoreForm(form);
+            ProactiveFormScanner.clearFormDisarmRecord(form);
+            delete form.dataset.tsTrapBannerShown;
           });
           ProactiveFieldProtector.unsealAll();
+          DebuggerOverlay.setSilentProtectionStats({
+            disarmedHiddenFields: 0,
+            monitoredFields: 0,
+            strictMode: strictFieldProtection,
+          });
         } else {
           console.log('[SOVA:Content] Сайт видалено з білого списку. Запускаємо повторний аудит форм.');
           ProactiveFormScanner.resetScannedForms();
@@ -152,6 +196,7 @@ export default defineContentScript({
         invalidateThreatAnalysis();
       }
       activeContext = ctx;
+      ProactiveFieldProtector.setActiveThreatContext(ctx);
       GlobalInputInterceptor.setHardLock(ctx);
       DebuggerOverlay.setSession(ctx.sessionId || null, ctx.threatLevel);
       console.log('[SOVA:Content] Отримано спадковий контекст загрози:', ctx);
@@ -198,6 +243,7 @@ export default defineContentScript({
         if (msg && msg.type === 'CONTEXT_CLEARED') {
           invalidateThreatAnalysis();
           activeContext = null;
+          ProactiveFieldProtector.setActiveThreatContext(null);
           GlobalInputInterceptor.setHardLock(null);
           ChatChannelMonitor.reset();
           FormSubmitInterceptor.resetAuditState();
@@ -210,6 +256,8 @@ export default defineContentScript({
           }
         } else if (msg && msg.type === 'SET_DEBUG_MODE') {
           syncDebugMode(!!msg.enabled);
+        } else if (msg && msg.type === 'SET_STRICT_FIELD_PROTECTION') {
+          syncStrictFieldProtection(!!msg.enabled);
         } else if (msg && msg.type === 'CONTEXT_UPDATED' && (msg.payload || msg.context)) {
           applyContext((msg.payload || msg.context) as ActiveThreatContext);
         } else if (msg && msg.type === 'RECEIVE_BROADCAST_LOG' && debugMode) {
@@ -244,6 +292,7 @@ export default defineContentScript({
           }
         } catch {}
         activeContext = null;
+        ProactiveFieldProtector.setActiveThreatContext(null);
         GlobalInputInterceptor.setHardLock(null);
         ChatChannelMonitor.reset();
         FormSubmitInterceptor.resetAuditState();
@@ -365,6 +414,7 @@ export default defineContentScript({
         const isCritical = allowLock && getThreatMitigationAction(true, threatIntent) === 'LOCK_INPUT';
         context.mitigationAction = isCritical ? 'LOCK_INPUT' : 'WARN';
         context.decisionConfidence = threatScore;
+        ProactiveFieldProtector.setActiveThreatContext(context);
         if (!isCritical) GlobalInputInterceptor.setHardLock(null);
 
         if (isCritical) {
@@ -448,6 +498,7 @@ export default defineContentScript({
           // Якщо ШІ переконливо спростував загрозу (False Positive Mitigation):
           console.log('[SOVA:Content] ШІ-Арбітр спростував евристичну загрозу:', aiResult.reasoning);
           activeContext = null;
+          ProactiveFieldProtector.setActiveThreatContext(null);
           invalidateThreatAnalysis();
           GlobalInputInterceptor.setHardLock(null);
           SecurityFriction.removeContextWarningBanner();
@@ -531,6 +582,7 @@ export default defineContentScript({
       console.log('[SOVA:Content] Виявлено зміну роуту/діалогу в SPA:', changeEvent);
       invalidateThreatAnalysis();
       activeContext = null;
+      ProactiveFieldProtector.setActiveThreatContext(null);
       GlobalInputInterceptor.setHardLock(null);
       ChatChannelMonitor.reset();
       FormSubmitInterceptor.resetAuditState();
@@ -552,18 +604,55 @@ export default defineContentScript({
       }
     });
 
-    // 2. Проактивний сканер прихованих полів (Autofill Phishing Traps)
+    // 2. Проактивний сканер прихованих полів (Тиха нейтралізація без банера на старті)
     ProactiveFormScanner.init(
       {
         onTrapDetected: (scan, form) => {
-          console.warn('[SOVA:Content] ⚠️ Виявлено приховані поля у формі (Autofill Phishing)!', scan);
-          SecurityFriction.showHiddenFieldTrapBanner(scan, form);
-          if (debugMode) {
-            DebuggerOverlay.log(
-              'Форма: Приховані Поля (Trap)',
-              `Виявлено та деактивовано ${scan.flaggedInputs.length} прихованих полів (${scan.flaggedTypes.join(', ')}). Техніка: ${scan.flaggedInputs.map((i) => i.cloakingReason).join('; ')}`,
-              '#EF4444'
-            );
+          const disarmedTotal = ProactiveFormScanner.getDisarmedFieldCount();
+          DebuggerOverlay.setSilentProtectionStats({
+            disarmedHiddenFields: disarmedTotal,
+            strictMode: strictFieldProtection,
+          });
+          DebuggerOverlay.log(
+            'Форма: Тиха Нейтралізація (Trap)',
+            `Тихо нейтралізовано ${scan.flaggedInputs.length} прихованих полів (${scan.flaggedTypes.join(', ')}). Техніка: ${scan.flaggedInputs.map((i) => i.cloakingReason).join('; ')}`,
+            '#0071E3',
+            true
+          );
+
+          // Показуємо банер на старті лише у суворому режимі або при активній високоризиковій загрозі
+          if (strictFieldProtection || isHighRiskContext(activeContext)) {
+            if (form.dataset.tsTrapBannerShown !== 'true') {
+              form.dataset.tsTrapBannerShown = 'true';
+              SecurityFriction.showHiddenFieldTrapBanner(scan, form);
+            }
+          }
+
+          // Реактивний тригер: показуємо банер лише при спробі автозаповнення або зміни прихованого поля
+          if (!trapWatchedForms.has(form)) {
+            trapWatchedForms.add(form);
+            const flaggedSet = new Set<EventTarget>(scan.flaggedInputs.map((item) => item.element));
+            const onTrapInteraction = (e: Event) => {
+              const target = e.target as HTMLInputElement | null;
+              const isFlaggedTarget =
+                Boolean(target && (flaggedSet.has(target) || target.dataset?.threatShieldDisarmed === 'true'));
+              const hasFilledFlagged = scan.flaggedInputs.some((item) => {
+                const el = item.element as HTMLInputElement;
+                return Boolean(el.value && el.value.trim().length > 0);
+              });
+              if ((isFlaggedTarget || hasFilledFlagged) && form.dataset.tsTrapBannerShown !== 'true') {
+                form.dataset.tsTrapBannerShown = 'true';
+                SecurityFriction.showHiddenFieldTrapBanner(scan, form);
+                DebuggerOverlay.log(
+                  'Форма: Спроба Заповнення Пастки (Trap)',
+                  `Виявлено спробу заповнення/автозаповнення нейтралізованих полів (${scan.flaggedTypes.join(', ')}) — показано попередження`,
+                  '#EF4444',
+                  true
+                );
+              }
+            };
+            form.addEventListener('input', onTrapInteraction, true);
+            form.addEventListener('change', onTrapInteraction, true);
           }
         },
         isDomainAllowed: (domain) => DomainTrustService.isExemptFromFormScanning(domain),
@@ -571,8 +660,11 @@ export default defineContentScript({
       currentHost
     );
 
-    // 3. Проактивний захист чутливих полів (Sanctuary Sealed Apertures)
-    ProactiveFieldProtector.init(currentHost);
+    // 3. Проактивний захист чутливих полів (Тихий режим за замовчуванням)
+    ProactiveFieldProtector.init(currentHost, {
+      strictMode: strictFieldProtection,
+      activeContext,
+    });
 
     // 4. Модульні перехоплювачі форм, чатів та буфера обміну
     FormSubmitInterceptor.init({
