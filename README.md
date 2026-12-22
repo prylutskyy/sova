@@ -176,6 +176,21 @@ flowchart TD
 
 [Звіт local + Groq](tests/review/ROUTING_EVALUATION_REPORT.md) · [перший стрес-прогін A/B](tests/review/LOCAL_EVALUATION_REPORT.md) · [перевірка анонімізації через Groq](tests/results/GROQ_PRIVACY_SMOKE_REPORT.md).
 
+### Розширене оцінювання: когорта v2 та реалістичний корпус (500 діалогів)
+
+- **Когорта v2 (`routing-cohort-v2`, 100 діалогів із блоків A/B):** [звіт Local vs. Groq](tests/results/HYBRID_COMPARISON_REPORT.md) · [сліпий аудит (50 діалогів)](tests/review/human-audit-pack.html).
+- **Реалістичний корпус v2 (`sova-realistic-v2`, 500 діалогів):** живі неформальні переписки різних вікових/рольових пар (`adult_to_adult`: 240, `adult_to_senior`: 80, `adult_to_teen`: 80, `adult_man_to_child`: 60, `adult_woman_to_child`: 40), змішаних стилів (`uk_colloquial`: 206, `ru_natural`: 136, `surzhyk`: 109, `mixed_tech_slang`: 49), із природними помилками, поспіхом і без синтетичних кліше (`0` перетинів із `development`/`regressions`).
+  - **Local-only (500 діалогів, N = 451 визначених):** Precision **77,3%**, Recall **63,9%**, F1 **70,0%**, FPR **29,9%**, Exact Match **37,7%**, Cloud Offload **49,8%**, Routing Miss **32,9%**.
+  - **Порівняння на 100 реалістичних сценаріях (N = 90 визначених, `51/51` маршрутизованих викликів на Groq `qwen/qwen3.8-27b`):**
+
+| Режим | Precision | Recall | F1 | FPR | Exact Match | False LOCK |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Local-only | 73,5% | 65,5% | 69,2% | 37,1% | 32/90 (35,6%) | 0 |
+| **Hybrid (Local + Groq)** | **100,0%** | **69,1%** | **81,7%** | **0,0%** | **57/90 (63,3%)** | **0** |
+
+  - **Тест Макнемара:** `b = 0`, `c = 15`, exact `p = 0.000061` (`χ² = 13.0667`, `p = 0.000301`). На перетині **113 діалогів**, незалежно оцінених 5 ізольованими ШІ-агентами: **Fleiss' κ = `0.9401`** (3 класи) / **`0.9927`** (бінарно).
+  - [Повний звіт v2](tests/results/REALISTIC_V2_REPORT.md) · [сліпий корпус (500)](tests/review/realistic-v2/blind-500.json) · [когорта Groq (100)](tests/review/realistic-v2/groq-cohort-100.json) · [сліпий HTML-аудит v2 (50)](tests/review/realistic-v2/human-audit-pack.html).
+
 **Історія прогресу:** [dashboard](https://prylutskyy.github.io/sova/) показує результати блоків та історію вимірювань; [CHANGELOG](CHANGELOG.md) пояснює зміни алгоритму. CI оцінює локальні корпуси на push і pull request, а Pages оновлюється з `main`. Живі виклики Groq запускаються окремо, вручну.
 
 ## Конфіденційність

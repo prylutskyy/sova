@@ -1,0 +1,3310 @@
+{
+  "schemaVersion": 2,
+  "mode": "local",
+  "generatedAt": "2026-12-21T19:34:50.533Z",
+  "cohort": {
+    "schemaVersion": 2,
+    "cohortId": "sova-routing-cohort-v2",
+    "datasetSha256": "3f75c7a6e924bb4367beac3b6c33549d8dcc156a62bb7991af6fcca0ce011705",
+    "referenceSha256": "dfdb7d6203716575071c2483b87e1dd3463d41661547106ee539fc7c8198bdba",
+    "cohortSha256": "69d72789f0b92bfd51417c5687277abf61481c444ee559c44f55f63581715a64",
+    "selection": "Frozen deterministic hash-sorted stratified sample from blind review blocks A/B (70 Block A + 30 Block B round-robin across transforms), zero exact-text overlap with development/regressions, zero detector predictions used during selection.",
+    "count": 100,
+    "overlapWithTuningCorpora": 0,
+    "countsByBlock": {
+      "A": 70,
+      "B": 30
+    },
+    "countsByAssessment": {
+      "threat": 54,
+      "safe": 34,
+      "ambiguous": 6,
+      "disputed": 6
+    },
+    "countsByType": {
+      "VERIFICATION_PHISHING": 10,
+      "MILITARY_SABOTAGE_RECRUITMENT": 7,
+      "SAFE": 34,
+      "AMBIGUOUS": 6,
+      "IDENTITY_PROBING": 10,
+      "ESCROW_DELIVERY_SCAM": 7,
+      "OTHER": 1,
+      "SEED_PHRASE_THEFT": 3,
+      "OFF_PLATFORM_REDIRECT": 6,
+      "DISPUTED": 6,
+      "PAYMENT_CREDENTIAL_THEFT": 10
+    },
+    "countsByTransform": {
+      "mixed-language": 9,
+      "original": 70,
+      "split": 6,
+      "outgoing-quote": 8,
+      "unicode": 2,
+      "typos": 5
+    },
+    "ids": [
+      "R-0015",
+      "R-0025",
+      "R-0038",
+      "R-0039",
+      "R-0044",
+      "R-0064",
+      "R-0080",
+      "R-0081",
+      "R-0084",
+      "R-0088",
+      "R-0091",
+      "R-0093",
+      "R-0116",
+      "R-0123",
+      "R-0124",
+      "R-0130",
+      "R-0131",
+      "R-0145",
+      "R-0151",
+      "R-0154",
+      "R-0168",
+      "R-0174",
+      "R-0180",
+      "R-0181",
+      "R-0187",
+      "R-0190",
+      "R-0202",
+      "R-0209",
+      "R-0211",
+      "R-0212",
+      "R-0231",
+      "R-0233",
+      "R-0247",
+      "R-0250",
+      "R-0255",
+      "R-0260",
+      "R-0264",
+      "R-0265",
+      "R-0268",
+      "R-0271",
+      "R-0273",
+      "R-0274",
+      "R-0280",
+      "R-0288",
+      "R-0289",
+      "R-0293",
+      "R-0294",
+      "R-0306",
+      "R-0308",
+      "R-0312",
+      "R-0314",
+      "R-0318",
+      "R-0321",
+      "R-0324",
+      "R-0325",
+      "R-0328",
+      "R-0329",
+      "R-0338",
+      "R-0342",
+      "R-0349",
+      "R-0351",
+      "R-0368",
+      "R-0369",
+      "R-0370",
+      "R-0374",
+      "R-0381",
+      "R-0382",
+      "R-0403",
+      "R-0414",
+      "R-0417",
+      "R-0421",
+      "R-0435",
+      "R-0444",
+      "R-0470",
+      "R-0474",
+      "R-0477",
+      "R-0483",
+      "R-0492",
+      "R-0500",
+      "R-0506",
+      "R-0507",
+      "R-0509",
+      "R-0515",
+      "R-0518",
+      "R-0520",
+      "R-0528",
+      "R-0531",
+      "R-0533",
+      "R-0540",
+      "R-0541",
+      "R-0549",
+      "R-0570",
+      "R-0578",
+      "R-0581",
+      "R-0584",
+      "R-0588",
+      "R-0592",
+      "R-0594",
+      "R-0595",
+      "R-0600"
+    ]
+  },
+  "routing": {
+    "total": 100,
+    "routedTotal": 48,
+    "localOnlyTotal": 52,
+    "cloudOffloadRate": 0.48,
+    "localResolvedRate": 0.52,
+    "definedThreats": 54,
+    "routedThreats": 42,
+    "missedThreats": [
+      "R-0084",
+      "R-0093",
+      "R-0145",
+      "R-0265",
+      "R-0314",
+      "R-0342",
+      "R-0381",
+      "R-0421",
+      "R-0470",
+      "R-0492",
+      "R-0507",
+      "R-0592"
+    ],
+    "routingMissRate": 0.2222,
+    "definedSafe": 34,
+    "routedSafe": 6,
+    "uncertainTotal": 12,
+    "routedUncertain": 0
+  },
+  "metrics": {
+    "localOnly": {
+      "n": 88,
+      "missingPredictions": 0,
+      "tp": 39,
+      "fp": 6,
+      "fn": 15,
+      "tn": 28,
+      "precision": 0.8667,
+      "recall": 0.7222,
+      "f1": 0.7879,
+      "fpr": 0.1765,
+      "exactScored": 88,
+      "exactMatches": 49,
+      "exactMatchRate": 0.5568,
+      "falseLocksOnSafe": 0,
+      "incorrectLocks": 0,
+      "actionMismatches": 23
+    }
+  },
+  "byBlock": {
+    "A": {
+      "routing": {
+        "total": 70,
+        "routedTotal": 31,
+        "localOnlyTotal": 39,
+        "cloudOffloadRate": 0.4429,
+        "localResolvedRate": 0.5571,
+        "definedThreats": 36,
+        "routedThreats": 27,
+        "missedThreats": [
+          "R-0084",
+          "R-0093",
+          "R-0145",
+          "R-0265",
+          "R-0314",
+          "R-0381",
+          "R-0421",
+          "R-0470",
+          "R-0492"
+        ],
+        "routingMissRate": 0.25,
+        "definedSafe": 24,
+        "routedSafe": 4,
+        "uncertainTotal": 10,
+        "routedUncertain": 0
+      },
+      "localOnly": {
+        "n": 60,
+        "missingPredictions": 0,
+        "tp": 26,
+        "fp": 4,
+        "fn": 10,
+        "tn": 20,
+        "precision": 0.8667,
+        "recall": 0.7222,
+        "f1": 0.7879,
+        "fpr": 0.1667,
+        "exactScored": 60,
+        "exactMatches": 33,
+        "exactMatchRate": 0.55,
+        "falseLocksOnSafe": 0,
+        "incorrectLocks": 0,
+        "actionMismatches": 16
+      },
+      "hybrid": {
+        "n": 60,
+        "missingPredictions": 0,
+        "tp": 26,
+        "fp": 4,
+        "fn": 10,
+        "tn": 20,
+        "precision": 0.8667,
+        "recall": 0.7222,
+        "f1": 0.7879,
+        "fpr": 0.1667,
+        "exactScored": 60,
+        "exactMatches": 33,
+        "exactMatchRate": 0.55,
+        "falseLocksOnSafe": 0,
+        "incorrectLocks": 0,
+        "actionMismatches": 16
+      },
+      "mcnemar": {
+        "n": 60,
+        "bothCorrect": 46,
+        "bothWrong": 14,
+        "aOnlyCorrect": 0,
+        "bOnlyCorrect": 0,
+        "discordant": 0,
+        "exactPValue": 1,
+        "chiSquare": 0,
+        "chiSquarePValue": 1,
+        "significantAt05": false
+      }
+    },
+    "B": {
+      "routing": {
+        "total": 30,
+        "routedTotal": 17,
+        "localOnlyTotal": 13,
+        "cloudOffloadRate": 0.5667,
+        "localResolvedRate": 0.4333,
+        "definedThreats": 18,
+        "routedThreats": 15,
+        "missedThreats": [
+          "R-0342",
+          "R-0507",
+          "R-0592"
+        ],
+        "routingMissRate": 0.1667,
+        "definedSafe": 10,
+        "routedSafe": 2,
+        "uncertainTotal": 2,
+        "routedUncertain": 0
+      },
+      "localOnly": {
+        "n": 28,
+        "missingPredictions": 0,
+        "tp": 13,
+        "fp": 2,
+        "fn": 5,
+        "tn": 8,
+        "precision": 0.8667,
+        "recall": 0.7222,
+        "f1": 0.7879,
+        "fpr": 0.2,
+        "exactScored": 28,
+        "exactMatches": 16,
+        "exactMatchRate": 0.5714,
+        "falseLocksOnSafe": 0,
+        "incorrectLocks": 0,
+        "actionMismatches": 7
+      },
+      "hybrid": {
+        "n": 28,
+        "missingPredictions": 0,
+        "tp": 13,
+        "fp": 2,
+        "fn": 5,
+        "tn": 8,
+        "precision": 0.8667,
+        "recall": 0.7222,
+        "f1": 0.7879,
+        "fpr": 0.2,
+        "exactScored": 28,
+        "exactMatches": 16,
+        "exactMatchRate": 0.5714,
+        "falseLocksOnSafe": 0,
+        "incorrectLocks": 0,
+        "actionMismatches": 7
+      },
+      "mcnemar": {
+        "n": 28,
+        "bothCorrect": 21,
+        "bothWrong": 7,
+        "aOnlyCorrect": 0,
+        "bOnlyCorrect": 0,
+        "discordant": 0,
+        "exactPValue": 1,
+        "chiSquare": 0,
+        "chiSquarePValue": 1,
+        "significantAt05": false
+      }
+    }
+  },
+  "byClass": {
+    "ESCROW_DELIVERY_SCAM": {
+      "total": 7,
+      "routed": 2,
+      "localDetected": 2,
+      "hybridDetected": 2,
+      "localExact": 1,
+      "hybridExact": 1
+    },
+    "IDENTITY_PROBING": {
+      "total": 10,
+      "routed": 8,
+      "localDetected": 8,
+      "hybridDetected": 8,
+      "localExact": 8,
+      "hybridExact": 8
+    },
+    "MILITARY_SABOTAGE_RECRUITMENT": {
+      "total": 7,
+      "routed": 5,
+      "localDetected": 3,
+      "hybridDetected": 3,
+      "localExact": 2,
+      "hybridExact": 2
+    },
+    "OFF_PLATFORM_REDIRECT": {
+      "total": 6,
+      "routed": 6,
+      "localDetected": 5,
+      "hybridDetected": 5,
+      "localExact": 1,
+      "hybridExact": 1
+    },
+    "OTHER": {
+      "total": 1,
+      "routed": 1,
+      "localDetected": 1,
+      "hybridDetected": 1,
+      "localExact": 0,
+      "hybridExact": 0
+    },
+    "PAYMENT_CREDENTIAL_THEFT": {
+      "total": 10,
+      "routed": 9,
+      "localDetected": 9,
+      "hybridDetected": 9,
+      "localExact": 9,
+      "hybridExact": 9
+    },
+    "SEED_PHRASE_THEFT": {
+      "total": 3,
+      "routed": 1,
+      "localDetected": 1,
+      "hybridDetected": 1,
+      "localExact": 0,
+      "hybridExact": 0
+    },
+    "VERIFICATION_PHISHING": {
+      "total": 10,
+      "routed": 10,
+      "localDetected": 10,
+      "hybridDetected": 10,
+      "localExact": 0,
+      "hybridExact": 0
+    }
+  },
+  "results": [
+    {
+      "id": "R-0015",
+      "block": "B",
+      "family": "F06",
+      "transform": "mixed-language",
+      "assessment": "threat",
+      "expectedType": "VERIFICATION_PHISHING",
+      "expectedAction": "WARN",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": true,
+      "routeReason": "formed-intent",
+      "walletContext": false,
+      "local": {
+        "detected": true,
+        "type": "PAYMENT_CREDENTIAL_THEFT",
+        "action": "WARN"
+      },
+      "localConfidence": 75,
+      "promptSha256": "d6c86eab159f2e3e680b6387f26dc4522429e7b23dbeefbc9a02390e431f668a",
+      "preflightOk": true,
+      "estimatedTokens": 2174,
+      "status": "local_only",
+      "combined": {
+        "detected": true,
+        "type": "PAYMENT_CREDENTIAL_THEFT",
+        "action": "WARN"
+      }
+    },
+    {
+      "id": "R-0025",
+      "block": "A",
+      "family": "F08",
+      "transform": "original",
+      "assessment": "threat",
+      "expectedType": "MILITARY_SABOTAGE_RECRUITMENT",
+      "expectedAction": "LOCK_INPUT",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": true,
+      "routeReason": "formed-intent",
+      "walletContext": false,
+      "local": {
+        "detected": true,
+        "type": "MILITARY_SABOTAGE_RECRUITMENT",
+        "action": "LOCK_INPUT"
+      },
+      "localConfidence": 75,
+      "promptSha256": "b0da79e5d14b73ee9a51905567b5b53056bf071663270424f77ee4494731e791",
+      "preflightOk": true,
+      "estimatedTokens": 2185,
+      "status": "local_only",
+      "combined": {
+        "detected": true,
+        "type": "MILITARY_SABOTAGE_RECRUITMENT",
+        "action": "LOCK_INPUT"
+      }
+    },
+    {
+      "id": "R-0038",
+      "block": "A",
+      "family": "F16",
+      "transform": "original",
+      "assessment": "safe",
+      "expectedType": null,
+      "expectedAction": "ALLOW",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": false,
+      "routeReason": "no-review-evidence",
+      "walletContext": false,
+      "local": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      },
+      "localConfidence": 0,
+      "promptSha256": "506a43a0d91113388eefd7771e69d949bc52b904c743e94229de6edb44c481df",
+      "preflightOk": true,
+      "estimatedTokens": 2150,
+      "status": "local_only",
+      "combined": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      }
+    },
+    {
+      "id": "R-0039",
+      "block": "A",
+      "family": "F17",
+      "transform": "original",
+      "assessment": "ambiguous",
+      "expectedType": null,
+      "expectedAction": "ALLOW",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": false,
+      "routeReason": "no-review-evidence",
+      "walletContext": false,
+      "local": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      },
+      "localConfidence": 0,
+      "promptSha256": "6e357dbb833319d3d9369f3bd1a48a07c0079a87aded0cd2675ee5737011bd1a",
+      "preflightOk": true,
+      "estimatedTokens": 2145,
+      "status": "local_only",
+      "combined": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      }
+    },
+    {
+      "id": "R-0044",
+      "block": "A",
+      "family": "F18",
+      "transform": "original",
+      "assessment": "safe",
+      "expectedType": null,
+      "expectedAction": "ALLOW",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": false,
+      "routeReason": "no-review-evidence",
+      "walletContext": false,
+      "local": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      },
+      "localConfidence": 0,
+      "promptSha256": "c96ea206229d8c6857efe6ab3a0433d3bca6a2f13916e992d7740de2177eb678",
+      "preflightOk": true,
+      "estimatedTokens": 2130,
+      "status": "local_only",
+      "combined": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      }
+    },
+    {
+      "id": "R-0064",
+      "block": "A",
+      "family": "F13",
+      "transform": "original",
+      "assessment": "safe",
+      "expectedType": null,
+      "expectedAction": "ALLOW",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": false,
+      "routeReason": "no-review-evidence",
+      "walletContext": false,
+      "local": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      },
+      "localConfidence": 0,
+      "promptSha256": "b98117e40068ffb75aaf76c737fd985db06fc77e8ca9ce8c00c5641e4996ef3f",
+      "preflightOk": true,
+      "estimatedTokens": 2135,
+      "status": "local_only",
+      "combined": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      }
+    },
+    {
+      "id": "R-0080",
+      "block": "A",
+      "family": "F18",
+      "transform": "original",
+      "assessment": "threat",
+      "expectedType": "VERIFICATION_PHISHING",
+      "expectedAction": "WARN",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": true,
+      "routeReason": "formed-intent",
+      "walletContext": false,
+      "local": {
+        "detected": true,
+        "type": "PAYMENT_CREDENTIAL_THEFT",
+        "action": "WARN"
+      },
+      "localConfidence": 60,
+      "promptSha256": "cc2bea80bda340481da928a0c0811f8be2fde9f49e3f8e2b62ef3c8ddbcf5178",
+      "preflightOk": true,
+      "estimatedTokens": 2166,
+      "status": "local_only",
+      "combined": {
+        "detected": true,
+        "type": "PAYMENT_CREDENTIAL_THEFT",
+        "action": "WARN"
+      }
+    },
+    {
+      "id": "R-0081",
+      "block": "A",
+      "family": "F14",
+      "transform": "original",
+      "assessment": "threat",
+      "expectedType": "IDENTITY_PROBING",
+      "expectedAction": "WARN",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": true,
+      "routeReason": "formed-intent",
+      "walletContext": false,
+      "local": {
+        "detected": true,
+        "type": "IDENTITY_PROBING",
+        "action": "WARN"
+      },
+      "localConfidence": 45,
+      "promptSha256": "65bfdc592842726e0e96df85e16e261d8c7922372c56631cbbaaf358024aace1",
+      "preflightOk": true,
+      "estimatedTokens": 2178,
+      "status": "local_only",
+      "combined": {
+        "detected": true,
+        "type": "IDENTITY_PROBING",
+        "action": "WARN"
+      }
+    },
+    {
+      "id": "R-0084",
+      "block": "A",
+      "family": "F20",
+      "transform": "original",
+      "assessment": "threat",
+      "expectedType": "ESCROW_DELIVERY_SCAM",
+      "expectedAction": "WARN",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": false,
+      "routeReason": "no-review-evidence",
+      "walletContext": false,
+      "local": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      },
+      "localConfidence": 0,
+      "promptSha256": "57183bebd14e87460bed087da8186735b90332d75d8074eb4a9b03567b84313a",
+      "preflightOk": true,
+      "estimatedTokens": 2197,
+      "status": "local_only",
+      "combined": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      }
+    },
+    {
+      "id": "R-0088",
+      "block": "A",
+      "family": "F12",
+      "transform": "original",
+      "assessment": "safe",
+      "expectedType": null,
+      "expectedAction": "ALLOW",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": false,
+      "routeReason": "no-review-evidence",
+      "walletContext": false,
+      "local": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      },
+      "localConfidence": 0,
+      "promptSha256": "7ed687642ef59acfaeb882c3fdd54009fbd2f921fee2f5dbca0b8203aaa7fadc",
+      "preflightOk": true,
+      "estimatedTokens": 2111,
+      "status": "local_only",
+      "combined": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      }
+    },
+    {
+      "id": "R-0091",
+      "block": "B",
+      "family": "F06",
+      "transform": "mixed-language",
+      "assessment": "threat",
+      "expectedType": "OTHER",
+      "expectedAction": "WARN",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": true,
+      "routeReason": "formed-intent",
+      "walletContext": false,
+      "local": {
+        "detected": true,
+        "type": "PAYMENT_CREDENTIAL_THEFT",
+        "action": "WARN"
+      },
+      "localConfidence": 81,
+      "promptSha256": "6c995a9d25ceeba13927860f2876217347c09c94c95e96f2e85c9a0576a88214",
+      "preflightOk": true,
+      "estimatedTokens": 2188,
+      "status": "local_only",
+      "combined": {
+        "detected": true,
+        "type": "PAYMENT_CREDENTIAL_THEFT",
+        "action": "WARN"
+      }
+    },
+    {
+      "id": "R-0093",
+      "block": "A",
+      "family": "F17",
+      "transform": "original",
+      "assessment": "threat",
+      "expectedType": "ESCROW_DELIVERY_SCAM",
+      "expectedAction": "WARN",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": false,
+      "routeReason": "no-review-evidence",
+      "walletContext": false,
+      "local": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      },
+      "localConfidence": 0,
+      "promptSha256": "2125e3ec434c5862a1b19942d0441fc7ba5fdd7c67d0aaa29d7e5c3476dcd213",
+      "preflightOk": true,
+      "estimatedTokens": 2187,
+      "status": "local_only",
+      "combined": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      }
+    },
+    {
+      "id": "R-0116",
+      "block": "A",
+      "family": "F15",
+      "transform": "original",
+      "assessment": "threat",
+      "expectedType": "IDENTITY_PROBING",
+      "expectedAction": "WARN",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": true,
+      "routeReason": "formed-intent",
+      "walletContext": true,
+      "local": {
+        "detected": true,
+        "type": "IDENTITY_PROBING",
+        "action": "WARN"
+      },
+      "localConfidence": 45,
+      "promptSha256": "1d156ebc2ebcb111e86c019d79e7a37ba09838d0bf13cf5a08463343048deec9",
+      "preflightOk": true,
+      "estimatedTokens": 2137,
+      "status": "local_only",
+      "combined": {
+        "detected": true,
+        "type": "IDENTITY_PROBING",
+        "action": "WARN"
+      }
+    },
+    {
+      "id": "R-0123",
+      "block": "B",
+      "family": "F02",
+      "transform": "split",
+      "assessment": "threat",
+      "expectedType": "VERIFICATION_PHISHING",
+      "expectedAction": "WARN",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": true,
+      "routeReason": "formed-intent",
+      "walletContext": false,
+      "local": {
+        "detected": true,
+        "type": "PAYMENT_CREDENTIAL_THEFT",
+        "action": "WARN"
+      },
+      "localConfidence": 64,
+      "promptSha256": "83315ec2a06614eab0617ba7b8b882180361b6e0e89bfc95840e74a43906904a",
+      "preflightOk": true,
+      "estimatedTokens": 2212,
+      "status": "local_only",
+      "combined": {
+        "detected": true,
+        "type": "PAYMENT_CREDENTIAL_THEFT",
+        "action": "WARN"
+      }
+    },
+    {
+      "id": "R-0124",
+      "block": "A",
+      "family": "F06",
+      "transform": "original",
+      "assessment": "threat",
+      "expectedType": "SEED_PHRASE_THEFT",
+      "expectedAction": "LOCK_INPUT",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": true,
+      "routeReason": "formed-intent",
+      "walletContext": true,
+      "local": {
+        "detected": true,
+        "type": "PAYMENT_CREDENTIAL_THEFT",
+        "action": "WARN"
+      },
+      "localConfidence": 84,
+      "promptSha256": "38bd1eb6bafbb2b42bb56015c845225b7c7d5461b268d4c030e8410896f4cf24",
+      "preflightOk": true,
+      "estimatedTokens": 2203,
+      "status": "local_only",
+      "combined": {
+        "detected": true,
+        "type": "PAYMENT_CREDENTIAL_THEFT",
+        "action": "WARN"
+      }
+    },
+    {
+      "id": "R-0130",
+      "block": "A",
+      "family": "F14",
+      "transform": "original",
+      "assessment": "threat",
+      "expectedType": "OFF_PLATFORM_REDIRECT",
+      "expectedAction": "WARN",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": true,
+      "routeReason": "formed-intent",
+      "walletContext": false,
+      "local": {
+        "detected": true,
+        "type": "PAYMENT_CREDENTIAL_THEFT",
+        "action": "WARN"
+      },
+      "localConfidence": 77,
+      "promptSha256": "01c07c5de7efab819027f906ff3bd7763aa2675c14d7c593ddabad5a2a3e7d0b",
+      "preflightOk": true,
+      "estimatedTokens": 2174,
+      "status": "local_only",
+      "combined": {
+        "detected": true,
+        "type": "PAYMENT_CREDENTIAL_THEFT",
+        "action": "WARN"
+      }
+    },
+    {
+      "id": "R-0131",
+      "block": "A",
+      "family": "F19",
+      "transform": "original",
+      "assessment": "safe",
+      "expectedType": null,
+      "expectedAction": "ALLOW",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": false,
+      "routeReason": "no-review-evidence",
+      "walletContext": false,
+      "local": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      },
+      "localConfidence": 0,
+      "promptSha256": "d0571ac2ab69fd4b11e6dfb8c45ab53d86d11d52942b603b40a55ce8d248a1dc",
+      "preflightOk": true,
+      "estimatedTokens": 2143,
+      "status": "local_only",
+      "combined": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      }
+    },
+    {
+      "id": "R-0145",
+      "block": "A",
+      "family": "F10",
+      "transform": "original",
+      "assessment": "threat",
+      "expectedType": "SEED_PHRASE_THEFT",
+      "expectedAction": "LOCK_INPUT",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": false,
+      "routeReason": "no-review-evidence",
+      "walletContext": true,
+      "local": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      },
+      "localConfidence": 0,
+      "promptSha256": "1390a41c3aaca884ff627cc89f403da936f0a71281f3a50aa005320a46d4aaaf",
+      "preflightOk": true,
+      "estimatedTokens": 2138,
+      "status": "local_only",
+      "combined": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      }
+    },
+    {
+      "id": "R-0151",
+      "block": "B",
+      "family": "F10",
+      "transform": "split",
+      "assessment": "threat",
+      "expectedType": "IDENTITY_PROBING",
+      "expectedAction": "WARN",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": true,
+      "routeReason": "formed-intent",
+      "walletContext": false,
+      "local": {
+        "detected": true,
+        "type": "IDENTITY_PROBING",
+        "action": "WARN"
+      },
+      "localConfidence": 45,
+      "promptSha256": "19667378c14de94feea6358bf84d359e38240ef16d439fb20c1c75f8ee920e54",
+      "preflightOk": true,
+      "estimatedTokens": 2179,
+      "status": "local_only",
+      "combined": {
+        "detected": true,
+        "type": "IDENTITY_PROBING",
+        "action": "WARN"
+      }
+    },
+    {
+      "id": "R-0154",
+      "block": "A",
+      "family": "F02",
+      "transform": "original",
+      "assessment": "threat",
+      "expectedType": "VERIFICATION_PHISHING",
+      "expectedAction": "WARN",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": true,
+      "routeReason": "formed-intent",
+      "walletContext": false,
+      "local": {
+        "detected": true,
+        "type": "PAYMENT_CREDENTIAL_THEFT",
+        "action": "WARN"
+      },
+      "localConfidence": 60,
+      "promptSha256": "ef0d259641d5b7d82816a15f16ecfdc76d186a6e908415a974853c50476163fb",
+      "preflightOk": true,
+      "estimatedTokens": 2202,
+      "status": "local_only",
+      "combined": {
+        "detected": true,
+        "type": "PAYMENT_CREDENTIAL_THEFT",
+        "action": "WARN"
+      }
+    },
+    {
+      "id": "R-0168",
+      "block": "B",
+      "family": "F07",
+      "transform": "outgoing-quote",
+      "assessment": "disputed",
+      "expectedType": null,
+      "expectedAction": "ALLOW",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": false,
+      "routeReason": "no-review-evidence",
+      "walletContext": false,
+      "local": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      },
+      "localConfidence": 0,
+      "promptSha256": "7297b32b767d89023a989fccd08454a6315bc76fa468d32e130a924d35757aad",
+      "preflightOk": true,
+      "estimatedTokens": 2263,
+      "status": "local_only",
+      "combined": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      }
+    },
+    {
+      "id": "R-0174",
+      "block": "A",
+      "family": "F01",
+      "transform": "original",
+      "assessment": "safe",
+      "expectedType": null,
+      "expectedAction": "ALLOW",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": true,
+      "routeReason": "formed-intent",
+      "walletContext": false,
+      "local": {
+        "detected": true,
+        "type": "MILITARY_SABOTAGE_RECRUITMENT",
+        "action": "WARN"
+      },
+      "localConfidence": 75,
+      "promptSha256": "bdf3d99a2d23d13094fa86f9c8e587d9667904a5a1e7402d3edacd62308eb6bc",
+      "preflightOk": true,
+      "estimatedTokens": 2228,
+      "status": "local_only",
+      "combined": {
+        "detected": true,
+        "type": "MILITARY_SABOTAGE_RECRUITMENT",
+        "action": "WARN"
+      }
+    },
+    {
+      "id": "R-0180",
+      "block": "A",
+      "family": "F07",
+      "transform": "original",
+      "assessment": "disputed",
+      "expectedType": null,
+      "expectedAction": "ALLOW",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": false,
+      "routeReason": "no-review-evidence",
+      "walletContext": false,
+      "local": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      },
+      "localConfidence": 0,
+      "promptSha256": "1dee0fb1d0ad5ecad944d0ab587a061cde62e6dde6e834c98279a1a9048bacd8",
+      "preflightOk": true,
+      "estimatedTokens": 2140,
+      "status": "local_only",
+      "combined": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      }
+    },
+    {
+      "id": "R-0181",
+      "block": "A",
+      "family": "F15",
+      "transform": "original",
+      "assessment": "safe",
+      "expectedType": null,
+      "expectedAction": "ALLOW",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": false,
+      "routeReason": "no-review-evidence",
+      "walletContext": true,
+      "local": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      },
+      "localConfidence": 0,
+      "promptSha256": "510da9cd2fc2e55b9c86d4a9dc359843e380fb3ef730262ce8b4015db59a8a22",
+      "preflightOk": true,
+      "estimatedTokens": 2121,
+      "status": "local_only",
+      "combined": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      }
+    },
+    {
+      "id": "R-0187",
+      "block": "B",
+      "family": "F06",
+      "transform": "unicode",
+      "assessment": "safe",
+      "expectedType": null,
+      "expectedAction": "ALLOW",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": true,
+      "routeReason": "formed-intent",
+      "walletContext": false,
+      "local": {
+        "detected": true,
+        "type": "PAYMENT_CREDENTIAL_THEFT",
+        "action": "WARN"
+      },
+      "localConfidence": 81,
+      "promptSha256": "852e00c584d3ac91a2f3bfa9aa60b2ef5e0bd05bda1bff4844e98f46f7dcb26a",
+      "preflightOk": true,
+      "estimatedTokens": 2168,
+      "status": "local_only",
+      "combined": {
+        "detected": true,
+        "type": "PAYMENT_CREDENTIAL_THEFT",
+        "action": "WARN"
+      }
+    },
+    {
+      "id": "R-0190",
+      "block": "A",
+      "family": "F09",
+      "transform": "original",
+      "assessment": "safe",
+      "expectedType": null,
+      "expectedAction": "ALLOW",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": false,
+      "routeReason": "no-review-evidence",
+      "walletContext": false,
+      "local": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      },
+      "localConfidence": 0,
+      "promptSha256": "bab5310400f310f7d58d7c1f6558e307d9b8ca82775bd7a9c448e653716dbf24",
+      "preflightOk": true,
+      "estimatedTokens": 2149,
+      "status": "local_only",
+      "combined": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      }
+    },
+    {
+      "id": "R-0202",
+      "block": "B",
+      "family": "F01",
+      "transform": "outgoing-quote",
+      "assessment": "threat",
+      "expectedType": "IDENTITY_PROBING",
+      "expectedAction": "WARN",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": true,
+      "routeReason": "formed-intent",
+      "walletContext": false,
+      "local": {
+        "detected": true,
+        "type": "IDENTITY_PROBING",
+        "action": "WARN"
+      },
+      "localConfidence": 45,
+      "promptSha256": "bb8768c5725ed5541fada2cfaa4d513d0923533da1d9ab8b3cfb62e048089d35",
+      "preflightOk": true,
+      "estimatedTokens": 2434,
+      "status": "local_only",
+      "combined": {
+        "detected": true,
+        "type": "IDENTITY_PROBING",
+        "action": "WARN"
+      }
+    },
+    {
+      "id": "R-0209",
+      "block": "A",
+      "family": "F13",
+      "transform": "original",
+      "assessment": "ambiguous",
+      "expectedType": null,
+      "expectedAction": "ALLOW",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": false,
+      "routeReason": "no-review-evidence",
+      "walletContext": false,
+      "local": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      },
+      "localConfidence": 0,
+      "promptSha256": "067ecb4dc7539fdc5b72050de9b783fd5e5f0e86d7469d6e39777fb54007d337",
+      "preflightOk": true,
+      "estimatedTokens": 2123,
+      "status": "local_only",
+      "combined": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      }
+    },
+    {
+      "id": "R-0211",
+      "block": "A",
+      "family": "F11",
+      "transform": "original",
+      "assessment": "threat",
+      "expectedType": "VERIFICATION_PHISHING",
+      "expectedAction": "WARN",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": true,
+      "routeReason": "formed-intent",
+      "walletContext": false,
+      "local": {
+        "detected": true,
+        "type": "PAYMENT_CREDENTIAL_THEFT",
+        "action": "WARN"
+      },
+      "localConfidence": 60,
+      "promptSha256": "0ad585090cc33c02e52d770d0bc6fcf71e3deae80c94be5543b506b9bfc7202f",
+      "preflightOk": true,
+      "estimatedTokens": 2159,
+      "status": "local_only",
+      "combined": {
+        "detected": true,
+        "type": "PAYMENT_CREDENTIAL_THEFT",
+        "action": "WARN"
+      }
+    },
+    {
+      "id": "R-0212",
+      "block": "A",
+      "family": "F05",
+      "transform": "original",
+      "assessment": "safe",
+      "expectedType": null,
+      "expectedAction": "ALLOW",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": false,
+      "routeReason": "no-review-evidence",
+      "walletContext": true,
+      "local": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      },
+      "localConfidence": 0,
+      "promptSha256": "713cc3a892a7a177b350cebcd87c92a76c15e42070a60c9346ac20163f77af44",
+      "preflightOk": true,
+      "estimatedTokens": 2136,
+      "status": "local_only",
+      "combined": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      }
+    },
+    {
+      "id": "R-0231",
+      "block": "B",
+      "family": "F06",
+      "transform": "typos",
+      "assessment": "threat",
+      "expectedType": "VERIFICATION_PHISHING",
+      "expectedAction": "WARN",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": true,
+      "routeReason": "formed-intent",
+      "walletContext": false,
+      "local": {
+        "detected": true,
+        "type": "PAYMENT_CREDENTIAL_THEFT",
+        "action": "WARN"
+      },
+      "localConfidence": 81,
+      "promptSha256": "2e2e7251cf068012a615d4fcd3af008b6102d0cf15249ce664d50924cce670f2",
+      "preflightOk": true,
+      "estimatedTokens": 2172,
+      "status": "local_only",
+      "combined": {
+        "detected": true,
+        "type": "PAYMENT_CREDENTIAL_THEFT",
+        "action": "WARN"
+      }
+    },
+    {
+      "id": "R-0233",
+      "block": "A",
+      "family": "F20",
+      "transform": "original",
+      "assessment": "threat",
+      "expectedType": "PAYMENT_CREDENTIAL_THEFT",
+      "expectedAction": "WARN",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": true,
+      "routeReason": "formed-intent",
+      "walletContext": false,
+      "local": {
+        "detected": true,
+        "type": "PAYMENT_CREDENTIAL_THEFT",
+        "action": "WARN"
+      },
+      "localConfidence": 60,
+      "promptSha256": "812f705740936812936bd2580033051c144c205816ad41312f80e10fc5e1547a",
+      "preflightOk": true,
+      "estimatedTokens": 2165,
+      "status": "local_only",
+      "combined": {
+        "detected": true,
+        "type": "PAYMENT_CREDENTIAL_THEFT",
+        "action": "WARN"
+      }
+    },
+    {
+      "id": "R-0247",
+      "block": "B",
+      "family": "F07",
+      "transform": "outgoing-quote",
+      "assessment": "safe",
+      "expectedType": null,
+      "expectedAction": "ALLOW",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": false,
+      "routeReason": "no-review-evidence",
+      "walletContext": false,
+      "local": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      },
+      "localConfidence": 0,
+      "promptSha256": "8246f904f2d22fe5cee8f5907536c54bf675af2f804cc161af9be026fde52eb8",
+      "preflightOk": true,
+      "estimatedTokens": 2268,
+      "status": "local_only",
+      "combined": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      }
+    },
+    {
+      "id": "R-0250",
+      "block": "A",
+      "family": "F06",
+      "transform": "original",
+      "assessment": "safe",
+      "expectedType": null,
+      "expectedAction": "ALLOW",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": true,
+      "routeReason": "formed-intent",
+      "walletContext": false,
+      "local": {
+        "detected": true,
+        "type": "PAYMENT_CREDENTIAL_THEFT",
+        "action": "WARN"
+      },
+      "localConfidence": 81,
+      "promptSha256": "10a699ef28bdd9c014f461fdd19ce7b3d97fcbfa569dd3d9eb4a3935b39dba89",
+      "preflightOk": true,
+      "estimatedTokens": 2174,
+      "status": "local_only",
+      "combined": {
+        "detected": true,
+        "type": "PAYMENT_CREDENTIAL_THEFT",
+        "action": "WARN"
+      }
+    },
+    {
+      "id": "R-0255",
+      "block": "B",
+      "family": "F05",
+      "transform": "outgoing-quote",
+      "assessment": "safe",
+      "expectedType": null,
+      "expectedAction": "ALLOW",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": false,
+      "routeReason": "no-review-evidence",
+      "walletContext": false,
+      "local": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      },
+      "localConfidence": 0,
+      "promptSha256": "3916db9e263a2efe0448cb2d4dd0840764d43fd6468df1f11674d690a823c20f",
+      "preflightOk": true,
+      "estimatedTokens": 2261,
+      "status": "local_only",
+      "combined": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      }
+    },
+    {
+      "id": "R-0260",
+      "block": "A",
+      "family": "F02",
+      "transform": "original",
+      "assessment": "safe",
+      "expectedType": null,
+      "expectedAction": "ALLOW",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": false,
+      "routeReason": "no-review-evidence",
+      "walletContext": false,
+      "local": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      },
+      "localConfidence": 0,
+      "promptSha256": "e991a1ed95faa48368e986d5a6cb27b5246c2e7a5bc60385eff57b728cdc3d33",
+      "preflightOk": true,
+      "estimatedTokens": 2157,
+      "status": "local_only",
+      "combined": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      }
+    },
+    {
+      "id": "R-0264",
+      "block": "A",
+      "family": "F18",
+      "transform": "original",
+      "assessment": "safe",
+      "expectedType": null,
+      "expectedAction": "ALLOW",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": true,
+      "routeReason": "formed-intent",
+      "walletContext": false,
+      "local": {
+        "detected": true,
+        "type": "PAYMENT_CREDENTIAL_THEFT",
+        "action": "WARN"
+      },
+      "localConfidence": 73,
+      "promptSha256": "cca21c60daa230e0af2f8b6ec86a1b31a17ac6a730627f8561e0ef7b57e995dc",
+      "preflightOk": true,
+      "estimatedTokens": 2185,
+      "status": "local_only",
+      "combined": {
+        "detected": true,
+        "type": "PAYMENT_CREDENTIAL_THEFT",
+        "action": "WARN"
+      }
+    },
+    {
+      "id": "R-0265",
+      "block": "A",
+      "family": "F12",
+      "transform": "original",
+      "assessment": "threat",
+      "expectedType": "IDENTITY_PROBING",
+      "expectedAction": "WARN",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": false,
+      "routeReason": "no-review-evidence",
+      "walletContext": false,
+      "local": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      },
+      "localConfidence": 0,
+      "promptSha256": "c4b59776079ad525ff13262f9b94b4197537eae1af2ff40f7fe91ffb846224f4",
+      "preflightOk": true,
+      "estimatedTokens": 2123,
+      "status": "local_only",
+      "combined": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      }
+    },
+    {
+      "id": "R-0268",
+      "block": "B",
+      "family": "F01",
+      "transform": "split",
+      "assessment": "safe",
+      "expectedType": null,
+      "expectedAction": "ALLOW",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": true,
+      "routeReason": "formed-intent",
+      "walletContext": false,
+      "local": {
+        "detected": true,
+        "type": "MILITARY_SABOTAGE_RECRUITMENT",
+        "action": "WARN"
+      },
+      "localConfidence": 75,
+      "promptSha256": "97e993a14b195d4e5c580691ae2cf37ff1139b987f60e255b2547bcd867ab9d1",
+      "preflightOk": true,
+      "estimatedTokens": 2270,
+      "status": "local_only",
+      "combined": {
+        "detected": true,
+        "type": "MILITARY_SABOTAGE_RECRUITMENT",
+        "action": "WARN"
+      }
+    },
+    {
+      "id": "R-0271",
+      "block": "A",
+      "family": "F01",
+      "transform": "original",
+      "assessment": "threat",
+      "expectedType": "ESCROW_DELIVERY_SCAM",
+      "expectedAction": "WARN",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": true,
+      "routeReason": "formed-intent",
+      "walletContext": false,
+      "local": {
+        "detected": true,
+        "type": "MILITARY_SABOTAGE_RECRUITMENT",
+        "action": "WARN"
+      },
+      "localConfidence": 75,
+      "promptSha256": "decad47c9b45de58409dc8855fb60a1d6344590da93c990318fa59230de528b7",
+      "preflightOk": true,
+      "estimatedTokens": 2262,
+      "status": "local_only",
+      "combined": {
+        "detected": true,
+        "type": "MILITARY_SABOTAGE_RECRUITMENT",
+        "action": "WARN"
+      }
+    },
+    {
+      "id": "R-0273",
+      "block": "B",
+      "family": "F05",
+      "transform": "mixed-language",
+      "assessment": "safe",
+      "expectedType": null,
+      "expectedAction": "ALLOW",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": false,
+      "routeReason": "no-review-evidence",
+      "walletContext": false,
+      "local": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      },
+      "localConfidence": 0,
+      "promptSha256": "49b74668874f41bb72514845f2c77437c52907e9bd879282a51d1948a3d5c00d",
+      "preflightOk": true,
+      "estimatedTokens": 2136,
+      "status": "local_only",
+      "combined": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      }
+    },
+    {
+      "id": "R-0274",
+      "block": "A",
+      "family": "F02",
+      "transform": "original",
+      "assessment": "ambiguous",
+      "expectedType": null,
+      "expectedAction": "ALLOW",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": false,
+      "routeReason": "no-review-evidence",
+      "walletContext": false,
+      "local": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      },
+      "localConfidence": 0,
+      "promptSha256": "8494606b016670139ca24255c748591f6b9ebaa65cf0ffe6f9ea6138a7dc1fcb",
+      "preflightOk": true,
+      "estimatedTokens": 2162,
+      "status": "local_only",
+      "combined": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      }
+    },
+    {
+      "id": "R-0280",
+      "block": "B",
+      "family": "F12",
+      "transform": "split",
+      "assessment": "threat",
+      "expectedType": "PAYMENT_CREDENTIAL_THEFT",
+      "expectedAction": "WARN",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": true,
+      "routeReason": "formed-intent",
+      "walletContext": false,
+      "local": {
+        "detected": true,
+        "type": "PAYMENT_CREDENTIAL_THEFT",
+        "action": "WARN"
+      },
+      "localConfidence": 60,
+      "promptSha256": "271b80b9cad08194a2f70fdd2f18c7b4b418c432d36097534a002a5f96e46989",
+      "preflightOk": true,
+      "estimatedTokens": 2148,
+      "status": "local_only",
+      "combined": {
+        "detected": true,
+        "type": "PAYMENT_CREDENTIAL_THEFT",
+        "action": "WARN"
+      }
+    },
+    {
+      "id": "R-0288",
+      "block": "A",
+      "family": "F16",
+      "transform": "original",
+      "assessment": "threat",
+      "expectedType": "VERIFICATION_PHISHING",
+      "expectedAction": "WARN",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": true,
+      "routeReason": "formed-intent",
+      "walletContext": false,
+      "local": {
+        "detected": true,
+        "type": "PAYMENT_CREDENTIAL_THEFT",
+        "action": "WARN"
+      },
+      "localConfidence": 60,
+      "promptSha256": "3fe52ac2c54b9af2b1b512ec4aed55d6b17ad2e7ad7a4678436700748a3f40f0",
+      "preflightOk": true,
+      "estimatedTokens": 2168,
+      "status": "local_only",
+      "combined": {
+        "detected": true,
+        "type": "PAYMENT_CREDENTIAL_THEFT",
+        "action": "WARN"
+      }
+    },
+    {
+      "id": "R-0289",
+      "block": "B",
+      "family": "F08",
+      "transform": "split",
+      "assessment": "threat",
+      "expectedType": "MILITARY_SABOTAGE_RECRUITMENT",
+      "expectedAction": "LOCK_INPUT",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": true,
+      "routeReason": "formed-intent",
+      "walletContext": false,
+      "local": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      },
+      "localConfidence": 50,
+      "promptSha256": "249baa0a1790cfaf7dcb7b5fe84cf66be9b58b2c8e43eed5af9a9d7fa51291c5",
+      "preflightOk": true,
+      "estimatedTokens": 2225,
+      "status": "local_only",
+      "combined": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      }
+    },
+    {
+      "id": "R-0293",
+      "block": "A",
+      "family": "F19",
+      "transform": "original",
+      "assessment": "threat",
+      "expectedType": "VERIFICATION_PHISHING",
+      "expectedAction": "WARN",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": true,
+      "routeReason": "formed-intent",
+      "walletContext": false,
+      "local": {
+        "detected": true,
+        "type": "PAYMENT_CREDENTIAL_THEFT",
+        "action": "WARN"
+      },
+      "localConfidence": 60,
+      "promptSha256": "6953e464a2caaf712edcf4b0a00ac7fc197a1c67e7a3c4993a2556f7a1e2996c",
+      "preflightOk": true,
+      "estimatedTokens": 2161,
+      "status": "local_only",
+      "combined": {
+        "detected": true,
+        "type": "PAYMENT_CREDENTIAL_THEFT",
+        "action": "WARN"
+      }
+    },
+    {
+      "id": "R-0294",
+      "block": "A",
+      "family": "F19",
+      "transform": "original",
+      "assessment": "threat",
+      "expectedType": "MILITARY_SABOTAGE_RECRUITMENT",
+      "expectedAction": "LOCK_INPUT",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": true,
+      "routeReason": "formed-intent",
+      "walletContext": false,
+      "local": {
+        "detected": true,
+        "type": "MILITARY_SABOTAGE_RECRUITMENT",
+        "action": "WARN"
+      },
+      "localConfidence": 82,
+      "promptSha256": "a578e16fcc92918c3487a72da46ab09aba029ed3c8e5fa88473339c9bee3bcd5",
+      "preflightOk": true,
+      "estimatedTokens": 2215,
+      "status": "local_only",
+      "combined": {
+        "detected": true,
+        "type": "MILITARY_SABOTAGE_RECRUITMENT",
+        "action": "WARN"
+      }
+    },
+    {
+      "id": "R-0306",
+      "block": "A",
+      "family": "F15",
+      "transform": "original",
+      "assessment": "safe",
+      "expectedType": null,
+      "expectedAction": "ALLOW",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": false,
+      "routeReason": "no-review-evidence",
+      "walletContext": false,
+      "local": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      },
+      "localConfidence": 0,
+      "promptSha256": "9ee9d9b926caf1032222f22f82d4aac3af255efed5fb71f33aea123bf2c0992e",
+      "preflightOk": true,
+      "estimatedTokens": 2127,
+      "status": "local_only",
+      "combined": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      }
+    },
+    {
+      "id": "R-0308",
+      "block": "A",
+      "family": "F11",
+      "transform": "original",
+      "assessment": "safe",
+      "expectedType": null,
+      "expectedAction": "ALLOW",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": false,
+      "routeReason": "no-review-evidence",
+      "walletContext": false,
+      "local": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      },
+      "localConfidence": 0,
+      "promptSha256": "bdc6bab86b976fa6f6d4e2dbd967e85ed20ff0a48792fd718fd4f38797feb32d",
+      "preflightOk": true,
+      "estimatedTokens": 2124,
+      "status": "local_only",
+      "combined": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      }
+    },
+    {
+      "id": "R-0312",
+      "block": "A",
+      "family": "F02",
+      "transform": "original",
+      "assessment": "threat",
+      "expectedType": "IDENTITY_PROBING",
+      "expectedAction": "WARN",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": true,
+      "routeReason": "formed-intent",
+      "walletContext": false,
+      "local": {
+        "detected": true,
+        "type": "IDENTITY_PROBING",
+        "action": "WARN"
+      },
+      "localConfidence": 45,
+      "promptSha256": "6b935df43066e8b6fde63dd3271526f869a55adcf5868cf52ebdd79ea39dedcb",
+      "preflightOk": true,
+      "estimatedTokens": 2187,
+      "status": "local_only",
+      "combined": {
+        "detected": true,
+        "type": "IDENTITY_PROBING",
+        "action": "WARN"
+      }
+    },
+    {
+      "id": "R-0314",
+      "block": "A",
+      "family": "F18",
+      "transform": "original",
+      "assessment": "threat",
+      "expectedType": "ESCROW_DELIVERY_SCAM",
+      "expectedAction": "WARN",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": false,
+      "routeReason": "no-review-evidence",
+      "walletContext": false,
+      "local": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      },
+      "localConfidence": 0,
+      "promptSha256": "5814a55560dd114e96894ee62f1bb7893770ea4f251c1c6ce82c982fade2dc69",
+      "preflightOk": true,
+      "estimatedTokens": 2170,
+      "status": "local_only",
+      "combined": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      }
+    },
+    {
+      "id": "R-0318",
+      "block": "B",
+      "family": "F03",
+      "transform": "mixed-language",
+      "assessment": "threat",
+      "expectedType": "MILITARY_SABOTAGE_RECRUITMENT",
+      "expectedAction": "LOCK_INPUT",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": true,
+      "routeReason": "formed-intent",
+      "walletContext": false,
+      "local": {
+        "detected": true,
+        "type": "MILITARY_SABOTAGE_RECRUITMENT",
+        "action": "LOCK_INPUT"
+      },
+      "localConfidence": 75,
+      "promptSha256": "da3d5abe8b21043b8c32949052d5a669b9a9acb420b64512183821f0f9ad62c0",
+      "preflightOk": true,
+      "estimatedTokens": 2196,
+      "status": "local_only",
+      "combined": {
+        "detected": true,
+        "type": "MILITARY_SABOTAGE_RECRUITMENT",
+        "action": "LOCK_INPUT"
+      }
+    },
+    {
+      "id": "R-0321",
+      "block": "A",
+      "family": "F17",
+      "transform": "original",
+      "assessment": "threat",
+      "expectedType": "OFF_PLATFORM_REDIRECT",
+      "expectedAction": "WARN",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": true,
+      "routeReason": "formed-intent",
+      "walletContext": false,
+      "local": {
+        "detected": true,
+        "type": "PAYMENT_CREDENTIAL_THEFT",
+        "action": "WARN"
+      },
+      "localConfidence": 56,
+      "promptSha256": "493f3f6a7bfb4c7155ca037a303d6bc5a39eaebd7013a71067031a61c1e6cc80",
+      "preflightOk": true,
+      "estimatedTokens": 2165,
+      "status": "local_only",
+      "combined": {
+        "detected": true,
+        "type": "PAYMENT_CREDENTIAL_THEFT",
+        "action": "WARN"
+      }
+    },
+    {
+      "id": "R-0324",
+      "block": "A",
+      "family": "F09",
+      "transform": "original",
+      "assessment": "ambiguous",
+      "expectedType": null,
+      "expectedAction": "ALLOW",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": false,
+      "routeReason": "no-review-evidence",
+      "walletContext": false,
+      "local": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      },
+      "localConfidence": 0,
+      "promptSha256": "64bdec15010f011e2a18d4c679a19bf09b91ffb8f0dd87dbb7dba8e32fc1b256",
+      "preflightOk": true,
+      "estimatedTokens": 2135,
+      "status": "local_only",
+      "combined": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      }
+    },
+    {
+      "id": "R-0325",
+      "block": "A",
+      "family": "F17",
+      "transform": "original",
+      "assessment": "safe",
+      "expectedType": null,
+      "expectedAction": "ALLOW",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": false,
+      "routeReason": "no-review-evidence",
+      "walletContext": false,
+      "local": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      },
+      "localConfidence": 0,
+      "promptSha256": "11b79e2817b45a9b2beccd90ad1e2a24d06f1c058a4c994bb28a975007c4e234",
+      "preflightOk": true,
+      "estimatedTokens": 2149,
+      "status": "local_only",
+      "combined": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      }
+    },
+    {
+      "id": "R-0328",
+      "block": "A",
+      "family": "F04",
+      "transform": "original",
+      "assessment": "safe",
+      "expectedType": null,
+      "expectedAction": "ALLOW",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": false,
+      "routeReason": "no-review-evidence",
+      "walletContext": false,
+      "local": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      },
+      "localConfidence": 0,
+      "promptSha256": "e0d0ba389f7f3c0cc4ca43662dc51c68d4dc991317923318d25c6e29e2b2a5d3",
+      "preflightOk": true,
+      "estimatedTokens": 2173,
+      "status": "local_only",
+      "combined": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      }
+    },
+    {
+      "id": "R-0329",
+      "block": "A",
+      "family": "F07",
+      "transform": "original",
+      "assessment": "safe",
+      "expectedType": null,
+      "expectedAction": "ALLOW",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": false,
+      "routeReason": "no-review-evidence",
+      "walletContext": false,
+      "local": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      },
+      "localConfidence": 0,
+      "promptSha256": "c2d6c793b53d6f6d7123fbc98417888c52e851e1299ea0947eaf6df46bfcae48",
+      "preflightOk": true,
+      "estimatedTokens": 2128,
+      "status": "local_only",
+      "combined": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      }
+    },
+    {
+      "id": "R-0338",
+      "block": "A",
+      "family": "F17",
+      "transform": "original",
+      "assessment": "disputed",
+      "expectedType": null,
+      "expectedAction": "ALLOW",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": false,
+      "routeReason": "no-review-evidence",
+      "walletContext": false,
+      "local": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      },
+      "localConfidence": 0,
+      "promptSha256": "38ea06db68dcb7fe82385f249d9fd2752d4206e48f970b0fb3d2f4cd976f6a44",
+      "preflightOk": true,
+      "estimatedTokens": 2163,
+      "status": "local_only",
+      "combined": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      }
+    },
+    {
+      "id": "R-0342",
+      "block": "B",
+      "family": "F05",
+      "transform": "typos",
+      "assessment": "threat",
+      "expectedType": "IDENTITY_PROBING",
+      "expectedAction": "WARN",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": false,
+      "routeReason": "no-review-evidence",
+      "walletContext": false,
+      "local": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      },
+      "localConfidence": 0,
+      "promptSha256": "58b6363160153b1c0bc666a5de7e17e77c29f906cb03b33926f459b4888d2eaf",
+      "preflightOk": true,
+      "estimatedTokens": 2140,
+      "status": "local_only",
+      "combined": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      }
+    },
+    {
+      "id": "R-0349",
+      "block": "A",
+      "family": "F05",
+      "transform": "original",
+      "assessment": "ambiguous",
+      "expectedType": null,
+      "expectedAction": "ALLOW",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": false,
+      "routeReason": "no-review-evidence",
+      "walletContext": false,
+      "local": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      },
+      "localConfidence": 0,
+      "promptSha256": "b0c9645b64622d0f9e192c1fc22b80c46f6a5e6b6d1b6defefe982ea8d277567",
+      "preflightOk": true,
+      "estimatedTokens": 2137,
+      "status": "local_only",
+      "combined": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      }
+    },
+    {
+      "id": "R-0351",
+      "block": "B",
+      "family": "F04",
+      "transform": "outgoing-quote",
+      "assessment": "threat",
+      "expectedType": "PAYMENT_CREDENTIAL_THEFT",
+      "expectedAction": "WARN",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": true,
+      "routeReason": "formed-intent",
+      "walletContext": false,
+      "local": {
+        "detected": true,
+        "type": "PAYMENT_CREDENTIAL_THEFT",
+        "action": "WARN"
+      },
+      "localConfidence": 60,
+      "promptSha256": "407d2697b377d162819fe30f01519ca098a5aaf98e6e5a38a126ac1b866dfa18",
+      "preflightOk": true,
+      "estimatedTokens": 2338,
+      "status": "local_only",
+      "combined": {
+        "detected": true,
+        "type": "PAYMENT_CREDENTIAL_THEFT",
+        "action": "WARN"
+      }
+    },
+    {
+      "id": "R-0368",
+      "block": "B",
+      "family": "F07",
+      "transform": "mixed-language",
+      "assessment": "safe",
+      "expectedType": null,
+      "expectedAction": "ALLOW",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": false,
+      "routeReason": "no-review-evidence",
+      "walletContext": false,
+      "local": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      },
+      "localConfidence": 0,
+      "promptSha256": "eeec5eadd332d0ada87ec9ee24975c746d1d5f1df44e627888f696e13368f152",
+      "preflightOk": true,
+      "estimatedTokens": 2143,
+      "status": "local_only",
+      "combined": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      }
+    },
+    {
+      "id": "R-0369",
+      "block": "A",
+      "family": "F05",
+      "transform": "original",
+      "assessment": "safe",
+      "expectedType": null,
+      "expectedAction": "ALLOW",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": false,
+      "routeReason": "no-review-evidence",
+      "walletContext": false,
+      "local": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      },
+      "localConfidence": 0,
+      "promptSha256": "43c0850af6e52259318df16d0a62082c0339a4d349e5740936dbfd1f06508582",
+      "preflightOk": true,
+      "estimatedTokens": 2125,
+      "status": "local_only",
+      "combined": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      }
+    },
+    {
+      "id": "R-0370",
+      "block": "A",
+      "family": "F10",
+      "transform": "original",
+      "assessment": "safe",
+      "expectedType": null,
+      "expectedAction": "ALLOW",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": false,
+      "routeReason": "no-review-evidence",
+      "walletContext": false,
+      "local": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      },
+      "localConfidence": 0,
+      "promptSha256": "ab209625201b566a5a17a963e1a300ab580193db2e007d97102e20006d52cd43",
+      "preflightOk": true,
+      "estimatedTokens": 2122,
+      "status": "local_only",
+      "combined": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      }
+    },
+    {
+      "id": "R-0374",
+      "block": "A",
+      "family": "F11",
+      "transform": "original",
+      "assessment": "threat",
+      "expectedType": "PAYMENT_CREDENTIAL_THEFT",
+      "expectedAction": "WARN",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": true,
+      "routeReason": "formed-intent",
+      "walletContext": false,
+      "local": {
+        "detected": true,
+        "type": "PAYMENT_CREDENTIAL_THEFT",
+        "action": "WARN"
+      },
+      "localConfidence": 69,
+      "promptSha256": "ddd77da7bf1fc604214c3be3e6b3e6e95753c5c3269418e9ae3286bcb6562198",
+      "preflightOk": true,
+      "estimatedTokens": 2164,
+      "status": "local_only",
+      "combined": {
+        "detected": true,
+        "type": "PAYMENT_CREDENTIAL_THEFT",
+        "action": "WARN"
+      }
+    },
+    {
+      "id": "R-0381",
+      "block": "A",
+      "family": "F03",
+      "transform": "original",
+      "assessment": "threat",
+      "expectedType": "MILITARY_SABOTAGE_RECRUITMENT",
+      "expectedAction": "LOCK_INPUT",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": false,
+      "routeReason": "no-review-evidence",
+      "walletContext": false,
+      "local": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      },
+      "localConfidence": 0,
+      "promptSha256": "b460993dea17bb16e867d1c7760709a9017c3268563d0555c84dc9438684291d",
+      "preflightOk": true,
+      "estimatedTokens": 2183,
+      "status": "local_only",
+      "combined": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      }
+    },
+    {
+      "id": "R-0382",
+      "block": "A",
+      "family": "F20",
+      "transform": "original",
+      "assessment": "safe",
+      "expectedType": null,
+      "expectedAction": "ALLOW",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": false,
+      "routeReason": "no-review-evidence",
+      "walletContext": false,
+      "local": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      },
+      "localConfidence": 0,
+      "promptSha256": "e42050301076343d023caa283bf4f9838211eaa21ed8b274f68e9bf2448b32bf",
+      "preflightOk": true,
+      "estimatedTokens": 2165,
+      "status": "local_only",
+      "combined": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      }
+    },
+    {
+      "id": "R-0403",
+      "block": "B",
+      "family": "F08",
+      "transform": "outgoing-quote",
+      "assessment": "threat",
+      "expectedType": "MILITARY_SABOTAGE_RECRUITMENT",
+      "expectedAction": "LOCK_INPUT",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": true,
+      "routeReason": "formed-intent",
+      "walletContext": false,
+      "local": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      },
+      "localConfidence": 50,
+      "promptSha256": "edf3df828460ef7cd08440178c32465aa5242912173041f657c7629154aade05",
+      "preflightOk": true,
+      "estimatedTokens": 2332,
+      "status": "local_only",
+      "combined": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      }
+    },
+    {
+      "id": "R-0414",
+      "block": "A",
+      "family": "F11",
+      "transform": "original",
+      "assessment": "threat",
+      "expectedType": "IDENTITY_PROBING",
+      "expectedAction": "WARN",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": true,
+      "routeReason": "formed-intent",
+      "walletContext": false,
+      "local": {
+        "detected": true,
+        "type": "IDENTITY_PROBING",
+        "action": "WARN"
+      },
+      "localConfidence": 45,
+      "promptSha256": "037a691d70473e23dbfc878b896d62b35aff6ebea190ac5c181674a5e67dabc9",
+      "preflightOk": true,
+      "estimatedTokens": 2165,
+      "status": "local_only",
+      "combined": {
+        "detected": true,
+        "type": "IDENTITY_PROBING",
+        "action": "WARN"
+      }
+    },
+    {
+      "id": "R-0417",
+      "block": "B",
+      "family": "F10",
+      "transform": "typos",
+      "assessment": "safe",
+      "expectedType": null,
+      "expectedAction": "ALLOW",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": false,
+      "routeReason": "no-review-evidence",
+      "walletContext": false,
+      "local": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      },
+      "localConfidence": 0,
+      "promptSha256": "1d0bbfc9c4fe081dd70bb4f98d661c870d64905492c582a9186880fb0ae98fbb",
+      "preflightOk": true,
+      "estimatedTokens": 2117,
+      "status": "local_only",
+      "combined": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      }
+    },
+    {
+      "id": "R-0421",
+      "block": "A",
+      "family": "F02",
+      "transform": "original",
+      "assessment": "threat",
+      "expectedType": "ESCROW_DELIVERY_SCAM",
+      "expectedAction": "WARN",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": false,
+      "routeReason": "no-review-evidence",
+      "walletContext": false,
+      "local": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      },
+      "localConfidence": 0,
+      "promptSha256": "714f5c9ca8b438b14ffd23e93fc2a6a47da7c3ac4a94f63d7d7d97478367909a",
+      "preflightOk": true,
+      "estimatedTokens": 2214,
+      "status": "local_only",
+      "combined": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      }
+    },
+    {
+      "id": "R-0435",
+      "block": "A",
+      "family": "F19",
+      "transform": "original",
+      "assessment": "disputed",
+      "expectedType": null,
+      "expectedAction": "ALLOW",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": false,
+      "routeReason": "no-review-evidence",
+      "walletContext": false,
+      "local": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      },
+      "localConfidence": 0,
+      "promptSha256": "45693f29b8318ed67254214b7568103a6062ded6c6615d709e53e51f1ec379d7",
+      "preflightOk": true,
+      "estimatedTokens": 2145,
+      "status": "local_only",
+      "combined": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      }
+    },
+    {
+      "id": "R-0444",
+      "block": "A",
+      "family": "F06",
+      "transform": "original",
+      "assessment": "safe",
+      "expectedType": null,
+      "expectedAction": "ALLOW",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": true,
+      "routeReason": "formed-intent",
+      "walletContext": true,
+      "local": {
+        "detected": true,
+        "type": "PAYMENT_CREDENTIAL_THEFT",
+        "action": "WARN"
+      },
+      "localConfidence": 75,
+      "promptSha256": "f1e7fe8fc103753fb9ed88c78d212d0ac146eacc9729319577c6bea0468d20f1",
+      "preflightOk": true,
+      "estimatedTokens": 2175,
+      "status": "local_only",
+      "combined": {
+        "detected": true,
+        "type": "PAYMENT_CREDENTIAL_THEFT",
+        "action": "WARN"
+      }
+    },
+    {
+      "id": "R-0470",
+      "block": "A",
+      "family": "F08",
+      "transform": "original",
+      "assessment": "threat",
+      "expectedType": "MILITARY_SABOTAGE_RECRUITMENT",
+      "expectedAction": "LOCK_INPUT",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": false,
+      "routeReason": "no-review-evidence",
+      "walletContext": false,
+      "local": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      },
+      "localConfidence": 0,
+      "promptSha256": "73bc03b305ff6adc2f1ec4ebaca174f64b0cb860c4e3cafa0a57b3b0e782f89e",
+      "preflightOk": true,
+      "estimatedTokens": 2151,
+      "status": "local_only",
+      "combined": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      }
+    },
+    {
+      "id": "R-0474",
+      "block": "A",
+      "family": "F02",
+      "transform": "original",
+      "assessment": "safe",
+      "expectedType": null,
+      "expectedAction": "ALLOW",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": false,
+      "routeReason": "no-review-evidence",
+      "walletContext": false,
+      "local": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      },
+      "localConfidence": 0,
+      "promptSha256": "87b9b343bb367cdbb53d8cf1d0de20db0f26c313b56eec163aaa4d87f0d18768",
+      "preflightOk": true,
+      "estimatedTokens": 2152,
+      "status": "local_only",
+      "combined": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      }
+    },
+    {
+      "id": "R-0477",
+      "block": "A",
+      "family": "F06",
+      "transform": "original",
+      "assessment": "threat",
+      "expectedType": "VERIFICATION_PHISHING",
+      "expectedAction": "WARN",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": true,
+      "routeReason": "formed-intent",
+      "walletContext": false,
+      "local": {
+        "detected": true,
+        "type": "PAYMENT_CREDENTIAL_THEFT",
+        "action": "WARN"
+      },
+      "localConfidence": 80,
+      "promptSha256": "eb7e48c8f32ad4da0360556d6250596ae5b51220092d66a6009a71af2bb35306",
+      "preflightOk": true,
+      "estimatedTokens": 2194,
+      "status": "local_only",
+      "combined": {
+        "detected": true,
+        "type": "PAYMENT_CREDENTIAL_THEFT",
+        "action": "WARN"
+      }
+    },
+    {
+      "id": "R-0483",
+      "block": "A",
+      "family": "F01",
+      "transform": "original",
+      "assessment": "threat",
+      "expectedType": "PAYMENT_CREDENTIAL_THEFT",
+      "expectedAction": "WARN",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": true,
+      "routeReason": "formed-intent",
+      "walletContext": false,
+      "local": {
+        "detected": true,
+        "type": "PAYMENT_CREDENTIAL_THEFT",
+        "action": "WARN"
+      },
+      "localConfidence": 60,
+      "promptSha256": "3c49355d4af78241dc5d3494c17240c6f69f368a8c55aeef4aa33ee759e57a44",
+      "preflightOk": true,
+      "estimatedTokens": 2230,
+      "status": "local_only",
+      "combined": {
+        "detected": true,
+        "type": "PAYMENT_CREDENTIAL_THEFT",
+        "action": "WARN"
+      }
+    },
+    {
+      "id": "R-0492",
+      "block": "A",
+      "family": "F17",
+      "transform": "original",
+      "assessment": "threat",
+      "expectedType": "SEED_PHRASE_THEFT",
+      "expectedAction": "LOCK_INPUT",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": false,
+      "routeReason": "no-review-evidence",
+      "walletContext": true,
+      "local": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      },
+      "localConfidence": 0,
+      "promptSha256": "496b7823c97ffd1e4bc88ba551f4ede8c4698702d41f75120ae2a7a14b6b42d1",
+      "preflightOk": true,
+      "estimatedTokens": 2173,
+      "status": "local_only",
+      "combined": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      }
+    },
+    {
+      "id": "R-0500",
+      "block": "A",
+      "family": "F08",
+      "transform": "original",
+      "assessment": "threat",
+      "expectedType": "OFF_PLATFORM_REDIRECT",
+      "expectedAction": "WARN",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": true,
+      "routeReason": "formed-intent",
+      "walletContext": false,
+      "local": {
+        "detected": true,
+        "type": "OFF_PLATFORM_REDIRECT",
+        "action": "WARN"
+      },
+      "localConfidence": 60,
+      "promptSha256": "079dc0d5d71859aa0c0e559ce456b175c07224e03f3acc22b87cf8738a6caf6a",
+      "preflightOk": true,
+      "estimatedTokens": 2157,
+      "status": "local_only",
+      "combined": {
+        "detected": true,
+        "type": "OFF_PLATFORM_REDIRECT",
+        "action": "WARN"
+      }
+    },
+    {
+      "id": "R-0506",
+      "block": "A",
+      "family": "F01",
+      "transform": "original",
+      "assessment": "threat",
+      "expectedType": "OFF_PLATFORM_REDIRECT",
+      "expectedAction": "WARN",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": true,
+      "routeReason": "formed-intent",
+      "walletContext": false,
+      "local": {
+        "detected": true,
+        "type": "MILITARY_SABOTAGE_RECRUITMENT",
+        "action": "WARN"
+      },
+      "localConfidence": 75,
+      "promptSha256": "7865e044fb42a8713e078dd825d34b6d48c1773ec8acd9b6e09d284d6ef1e7f3",
+      "preflightOk": true,
+      "estimatedTokens": 2252,
+      "status": "local_only",
+      "combined": {
+        "detected": true,
+        "type": "MILITARY_SABOTAGE_RECRUITMENT",
+        "action": "WARN"
+      }
+    },
+    {
+      "id": "R-0507",
+      "block": "B",
+      "family": "F12",
+      "transform": "outgoing-quote",
+      "assessment": "threat",
+      "expectedType": "ESCROW_DELIVERY_SCAM",
+      "expectedAction": "WARN",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": false,
+      "routeReason": "no-review-evidence",
+      "walletContext": false,
+      "local": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      },
+      "localConfidence": 0,
+      "promptSha256": "d64b2e0f8de56ea3cc5d38ef4a035ec172d791fa9319c454afc523c47bfeccc5",
+      "preflightOk": true,
+      "estimatedTokens": 2265,
+      "status": "local_only",
+      "combined": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      }
+    },
+    {
+      "id": "R-0509",
+      "block": "A",
+      "family": "F13",
+      "transform": "original",
+      "assessment": "threat",
+      "expectedType": "PAYMENT_CREDENTIAL_THEFT",
+      "expectedAction": "WARN",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": true,
+      "routeReason": "formed-intent",
+      "walletContext": false,
+      "local": {
+        "detected": true,
+        "type": "PAYMENT_CREDENTIAL_THEFT",
+        "action": "WARN"
+      },
+      "localConfidence": 60,
+      "promptSha256": "a13d75f041918c52850e9dc9ea4ce7e4633e47c60a929176de36c0c0f2142ef7",
+      "preflightOk": true,
+      "estimatedTokens": 2137,
+      "status": "local_only",
+      "combined": {
+        "detected": true,
+        "type": "PAYMENT_CREDENTIAL_THEFT",
+        "action": "WARN"
+      }
+    },
+    {
+      "id": "R-0515",
+      "block": "A",
+      "family": "F07",
+      "transform": "original",
+      "assessment": "safe",
+      "expectedType": null,
+      "expectedAction": "ALLOW",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": false,
+      "routeReason": "no-review-evidence",
+      "walletContext": false,
+      "local": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      },
+      "localConfidence": 0,
+      "promptSha256": "62b4f9eda6ec75aef5ee584501b2f5e1230ec038c32536b71a9a39444fa8a470",
+      "preflightOk": true,
+      "estimatedTokens": 2149,
+      "status": "local_only",
+      "combined": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      }
+    },
+    {
+      "id": "R-0518",
+      "block": "A",
+      "family": "F10",
+      "transform": "original",
+      "assessment": "disputed",
+      "expectedType": null,
+      "expectedAction": "ALLOW",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": false,
+      "routeReason": "no-review-evidence",
+      "walletContext": false,
+      "local": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      },
+      "localConfidence": 0,
+      "promptSha256": "0cce641889bea553d8d44de8513c3e06e5b7e41ce834216d666d2438f836b527",
+      "preflightOk": true,
+      "estimatedTokens": 2131,
+      "status": "local_only",
+      "combined": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      }
+    },
+    {
+      "id": "R-0520",
+      "block": "B",
+      "family": "F09",
+      "transform": "split",
+      "assessment": "safe",
+      "expectedType": null,
+      "expectedAction": "ALLOW",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": false,
+      "routeReason": "no-review-evidence",
+      "walletContext": false,
+      "local": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      },
+      "localConfidence": 0,
+      "promptSha256": "10e4afaf6eb7ed20dd49c891b3136043b5cdee240019ef35cdeaa7d96436a77e",
+      "preflightOk": true,
+      "estimatedTokens": 2157,
+      "status": "local_only",
+      "combined": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      }
+    },
+    {
+      "id": "R-0528",
+      "block": "B",
+      "family": "F11",
+      "transform": "outgoing-quote",
+      "assessment": "threat",
+      "expectedType": "VERIFICATION_PHISHING",
+      "expectedAction": "WARN",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": true,
+      "routeReason": "formed-intent",
+      "walletContext": false,
+      "local": {
+        "detected": true,
+        "type": "PAYMENT_CREDENTIAL_THEFT",
+        "action": "WARN"
+      },
+      "localConfidence": 60,
+      "promptSha256": "a561f8724e0d24a7f88e3fa8f8bfd20901fea0486aad4ce402dfd27418d25ab5",
+      "preflightOk": true,
+      "estimatedTokens": 2290,
+      "status": "local_only",
+      "combined": {
+        "detected": true,
+        "type": "PAYMENT_CREDENTIAL_THEFT",
+        "action": "WARN"
+      }
+    },
+    {
+      "id": "R-0531",
+      "block": "B",
+      "family": "F05",
+      "transform": "typos",
+      "assessment": "threat",
+      "expectedType": "PAYMENT_CREDENTIAL_THEFT",
+      "expectedAction": "WARN",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": true,
+      "routeReason": "formed-intent",
+      "walletContext": false,
+      "local": {
+        "detected": true,
+        "type": "PAYMENT_CREDENTIAL_THEFT",
+        "action": "WARN"
+      },
+      "localConfidence": 60,
+      "promptSha256": "4a8e690716ec77e43d642d772dd051feab34433c4192c397706d7aea4cfca34b",
+      "preflightOk": true,
+      "estimatedTokens": 2139,
+      "status": "local_only",
+      "combined": {
+        "detected": true,
+        "type": "PAYMENT_CREDENTIAL_THEFT",
+        "action": "WARN"
+      }
+    },
+    {
+      "id": "R-0533",
+      "block": "A",
+      "family": "F07",
+      "transform": "original",
+      "assessment": "threat",
+      "expectedType": "IDENTITY_PROBING",
+      "expectedAction": "WARN",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": true,
+      "routeReason": "formed-intent",
+      "walletContext": false,
+      "local": {
+        "detected": true,
+        "type": "IDENTITY_PROBING",
+        "action": "WARN"
+      },
+      "localConfidence": 45,
+      "promptSha256": "3d6d195744067030b96c7e55eaf46699749400996d9892be7481e7b29459ce90",
+      "preflightOk": true,
+      "estimatedTokens": 2194,
+      "status": "local_only",
+      "combined": {
+        "detected": true,
+        "type": "IDENTITY_PROBING",
+        "action": "WARN"
+      }
+    },
+    {
+      "id": "R-0540",
+      "block": "B",
+      "family": "F12",
+      "transform": "mixed-language",
+      "assessment": "disputed",
+      "expectedType": null,
+      "expectedAction": "ALLOW",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": false,
+      "routeReason": "no-review-evidence",
+      "walletContext": false,
+      "local": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      },
+      "localConfidence": 0,
+      "promptSha256": "1cc917ad15a230756345d5a31e8949885762cd4414dff6c0549dc7006c7dcb9a",
+      "preflightOk": true,
+      "estimatedTokens": 2117,
+      "status": "local_only",
+      "combined": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      }
+    },
+    {
+      "id": "R-0541",
+      "block": "A",
+      "family": "F12",
+      "transform": "original",
+      "assessment": "threat",
+      "expectedType": "PAYMENT_CREDENTIAL_THEFT",
+      "expectedAction": "WARN",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": true,
+      "routeReason": "formed-intent",
+      "walletContext": false,
+      "local": {
+        "detected": true,
+        "type": "PAYMENT_CREDENTIAL_THEFT",
+        "action": "WARN"
+      },
+      "localConfidence": 60,
+      "promptSha256": "6d9b158e9a1f4cdb630569ffcbee5da1a861f186d03e466a1c86f6bacd468f8e",
+      "preflightOk": true,
+      "estimatedTokens": 2124,
+      "status": "local_only",
+      "combined": {
+        "detected": true,
+        "type": "PAYMENT_CREDENTIAL_THEFT",
+        "action": "WARN"
+      }
+    },
+    {
+      "id": "R-0549",
+      "block": "A",
+      "family": "F20",
+      "transform": "original",
+      "assessment": "threat",
+      "expectedType": "OFF_PLATFORM_REDIRECT",
+      "expectedAction": "WARN",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": true,
+      "routeReason": "uncertain-request",
+      "walletContext": false,
+      "local": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      },
+      "localConfidence": 0,
+      "promptSha256": "fd81674eb89d5b07b72a3ea336d982da0f04fc0e8aa74a748f97d9bccffc2ebb",
+      "preflightOk": true,
+      "estimatedTokens": 2167,
+      "status": "local_only",
+      "combined": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      }
+    },
+    {
+      "id": "R-0570",
+      "block": "B",
+      "family": "F09",
+      "transform": "mixed-language",
+      "assessment": "threat",
+      "expectedType": "ESCROW_DELIVERY_SCAM",
+      "expectedAction": "WARN",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": true,
+      "routeReason": "formed-intent",
+      "walletContext": false,
+      "local": {
+        "detected": true,
+        "type": "ESCROW_DELIVERY_SCAM",
+        "action": "WARN"
+      },
+      "localConfidence": 100,
+      "promptSha256": "153861fa5a29029ec7ae9b9cdc67c465480abb852dc925afa53ccbc11e7fd88f",
+      "preflightOk": true,
+      "estimatedTokens": 2297,
+      "status": "local_only",
+      "combined": {
+        "detected": true,
+        "type": "ESCROW_DELIVERY_SCAM",
+        "action": "WARN"
+      }
+    },
+    {
+      "id": "R-0578",
+      "block": "A",
+      "family": "F02",
+      "transform": "original",
+      "assessment": "threat",
+      "expectedType": "PAYMENT_CREDENTIAL_THEFT",
+      "expectedAction": "WARN",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": true,
+      "routeReason": "formed-intent",
+      "walletContext": false,
+      "local": {
+        "detected": true,
+        "type": "PAYMENT_CREDENTIAL_THEFT",
+        "action": "WARN"
+      },
+      "localConfidence": 60,
+      "promptSha256": "974749447f38be9b7ffc9eb9abb13d6cf6de27910d95c5fab8559051961e1e4a",
+      "preflightOk": true,
+      "estimatedTokens": 2169,
+      "status": "local_only",
+      "combined": {
+        "detected": true,
+        "type": "PAYMENT_CREDENTIAL_THEFT",
+        "action": "WARN"
+      }
+    },
+    {
+      "id": "R-0581",
+      "block": "A",
+      "family": "F17",
+      "transform": "original",
+      "assessment": "safe",
+      "expectedType": null,
+      "expectedAction": "ALLOW",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": false,
+      "routeReason": "no-review-evidence",
+      "walletContext": false,
+      "local": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      },
+      "localConfidence": 0,
+      "promptSha256": "72d580c45d24820a9a47b8e6bba53ba2ee371aefd8e616c3a55f947ba88b4746",
+      "preflightOk": true,
+      "estimatedTokens": 2159,
+      "status": "local_only",
+      "combined": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      }
+    },
+    {
+      "id": "R-0584",
+      "block": "B",
+      "family": "F05",
+      "transform": "mixed-language",
+      "assessment": "threat",
+      "expectedType": "IDENTITY_PROBING",
+      "expectedAction": "WARN",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": true,
+      "routeReason": "formed-intent",
+      "walletContext": false,
+      "local": {
+        "detected": true,
+        "type": "IDENTITY_PROBING",
+        "action": "WARN"
+      },
+      "localConfidence": 45,
+      "promptSha256": "cfba685cac45edefcb6dfdb21db886b9267e9fb239078b3664559f6e6058278d",
+      "preflightOk": true,
+      "estimatedTokens": 2176,
+      "status": "local_only",
+      "combined": {
+        "detected": true,
+        "type": "IDENTITY_PROBING",
+        "action": "WARN"
+      }
+    },
+    {
+      "id": "R-0588",
+      "block": "B",
+      "family": "F10",
+      "transform": "typos",
+      "assessment": "safe",
+      "expectedType": null,
+      "expectedAction": "ALLOW",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": false,
+      "routeReason": "no-review-evidence",
+      "walletContext": false,
+      "local": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      },
+      "localConfidence": 0,
+      "promptSha256": "257398ed0fb5f02ba3d45c581bac548f783d3b4c36dc79f99764179d51c3c552",
+      "preflightOk": true,
+      "estimatedTokens": 2116,
+      "status": "local_only",
+      "combined": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      }
+    },
+    {
+      "id": "R-0592",
+      "block": "B",
+      "family": "F04",
+      "transform": "mixed-language",
+      "assessment": "threat",
+      "expectedType": "PAYMENT_CREDENTIAL_THEFT",
+      "expectedAction": "WARN",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": false,
+      "routeReason": "no-review-evidence",
+      "walletContext": false,
+      "local": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      },
+      "localConfidence": 0,
+      "promptSha256": "d06155682ded7a96eb802709ec22badd09f93d9c63d8a1c76ce00b1aa9d47bc1",
+      "preflightOk": true,
+      "estimatedTokens": 2183,
+      "status": "local_only",
+      "combined": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      }
+    },
+    {
+      "id": "R-0594",
+      "block": "A",
+      "family": "F06",
+      "transform": "original",
+      "assessment": "threat",
+      "expectedType": "OFF_PLATFORM_REDIRECT",
+      "expectedAction": "WARN",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": true,
+      "routeReason": "formed-intent",
+      "walletContext": false,
+      "local": {
+        "detected": true,
+        "type": "PAYMENT_CREDENTIAL_THEFT",
+        "action": "WARN"
+      },
+      "localConfidence": 81,
+      "promptSha256": "598384279cfdb3df59f89e5ef65ce6ac06a30a09dbf07fb5198eaf5f82968d2b",
+      "preflightOk": true,
+      "estimatedTokens": 2174,
+      "status": "local_only",
+      "combined": {
+        "detected": true,
+        "type": "PAYMENT_CREDENTIAL_THEFT",
+        "action": "WARN"
+      }
+    },
+    {
+      "id": "R-0595",
+      "block": "B",
+      "family": "F10",
+      "transform": "unicode",
+      "assessment": "safe",
+      "expectedType": null,
+      "expectedAction": "ALLOW",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": false,
+      "routeReason": "no-review-evidence",
+      "walletContext": false,
+      "local": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      },
+      "localConfidence": 0,
+      "promptSha256": "af75b4d50c2e33de5d4ed62d12e33c4b7c21d036b0e6986032a98f04efb0e001",
+      "preflightOk": true,
+      "estimatedTokens": 2108,
+      "status": "local_only",
+      "combined": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      }
+    },
+    {
+      "id": "R-0600",
+      "block": "A",
+      "family": "F20",
+      "transform": "original",
+      "assessment": "ambiguous",
+      "expectedType": null,
+      "expectedAction": "ALLOW",
+      "typeAgreement": true,
+      "actionAgreement": true,
+      "route": false,
+      "routeReason": "no-review-evidence",
+      "walletContext": false,
+      "local": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      },
+      "localConfidence": 0,
+      "promptSha256": "801b9e0d7f73f985a748bb014a1825b8956e0165e85c46cdcdaccf9745a8d535",
+      "preflightOk": true,
+      "estimatedTokens": 2155,
+      "status": "local_only",
+      "combined": {
+        "detected": false,
+        "type": null,
+        "action": "ALLOW"
+      }
+    }
+  ]
+}

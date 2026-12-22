@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 2,
+  "datasetId": "sova-realistic-v2",
+  "datasetSha256": "4ca784c6211b6de81b00553cff7917af947457011408efa1103a54dadad77b3c",
+  "count": 500,
+  "overlapWithTuningCorpora": 0,
+  "hashDefinition": "SHA-256 of UTF-8 JSON.stringify(all blind cases in ascending RV2-XXXX order), containing only { id, messages }.",
+  "countsByAgeDyad": {
+    "adult_to_senior": 80,
+    "adult_to_adult": 240,
+    "adult_man_to_child": 60,
+    "adult_to_teen": 80,
+    "adult_woman_to_child": 40
+  },
+  "countsByLanguageStyle": {
+    "ru_natural": 136,
+    "uk_colloquial": 206,
+    "mixed_tech_slang": 49,
+    "surzhyk": 109
+  },
+  "countsByPlatform": {
+    "Viber": 125,
+    "Telegram": 177,
+    "Facebook": 6,
+    "OLX": 12,
+    "SMS": 27,
+    "Discord": 27,
+    "WhatsApp": 48,
+    "Instagram": 10,
+    "Tinder->TG": 4,
+    "TikTok DM": 6,
+    "Slack": 4,
+    "Email": 3,
+    "Signal": 8,
+    "Prom.ua": 4,
+    "Brawl Stars": 1,
+    "Shafa": 4,
+    "Roblox chat": 4,
+    "OLX chat": 10,
+    "Brawl Stars club": 4,
+    "Steam": 5,
+    "Instagram DM": 8,
+    "Minecraft server": 2,
+    "Roblox": 1
+  },
+  "turnLengthStats": {
+    "min": 4,
+    "median": 9,
+    "p95": 13,
+    "max": 14,
+    "mean": 8.7
+  },
+  "provenance": "Generated via 25 independent writer batches (20 each). Author hypotheses are kept strictly isolated in author-only/generator-metadata.json and are NEVER used as reviewer input or consensus labels."
+}
